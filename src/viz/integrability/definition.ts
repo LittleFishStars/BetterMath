@@ -68,38 +68,42 @@ const SEGMENTS: readonly VizSegment[] = [
 
 const KEYFRAMES = [0, 0.18, 0.45, 0.68, 0.86, 1] as const;
 
-// ── 场景切换的时间边界 ──
-//
-// 关键帧（0 / 0.18 / 0.45 / 0.68 / 0.86 / 1）既是段边界，也是场景切换点。
-// 交叉淡化一律安排在「这一幕演完（= 段边界 = 暂停点）之后」才开始：
-// 暂停那一刻画面上必须是上一幕的完整结果，不能已经淡成一半。
-// 时长 0.05 不足一段的 1/10，播放时感觉是瞬时切换。
-const CROSSFADE = 0.05;
+/**
+ * 每一幕的**结尾**时刻（= 段边界），全部从 SEGMENTS 推出来。
+ *
+ * 这是「这一幕演完了」的唯一真源：
+ *   · 暂停点直接读它 —— 要停，就停在段边界上
+ *   · 交叉淡化也读它 —— 但那是淡化自己的排期（它必须等这一幕演完才开始）
+ * 两者各取所需，谁也不定义谁。之前把暂停点写成「淡化起点」，
+ * 才会出现「进度条没走满、画面却已经到结论」的毛病。
+ */
+const SEG_END = SEGMENTS.map((s) => s.tTo); // [0.18, 0.45, 0.68, 0.86, 1]
 
-const T_KF_JUDGE = 0.18;
-const T_KF_DIRICHLET = 0.45;
-const T_KF_UNBOUNDED = 0.68;
-const T_KF_CONCLUDE = 0.86;
+const T_END_PROBLEM = SEG_END[0]; //   0.18  问题讲完
+const T_END_CRITERION = SEG_END[1]; // 0.45  判据讲完
+const T_END_CASE1 = SEG_END[2]; //     0.68  反例一讲完
+const T_END_CASE2 = SEG_END[3]; //     0.86  反例二讲完
 
 /** 场景一淡入：只留一句导入语、图完全空着，点第一帧会以为没加载 */
 const T_A_IN_START = 0.02;
 const T_A_IN_END = 0.12;
 
-/**
- * 三处交叉淡化的起点都是**暂停点本身**，终点在它之后 CROSSFADE 处。
- *
- * 为什么不是「边界前开始、边界处完成」：那样暂停时画面已经淡成一半，
- * 而且进度条那一段只走了 (边界 − CROSSFADE) 的比例，看起来像「没演完就停了」。
- * 挪到暂停点之后，停下时进度条正好走满这一段，画面也还是这一幕的完整结果。
- */
-const T_AB_START = T_KF_DIRICHLET;
-const T_AB_END = T_KF_DIRICHLET + CROSSFADE;
+// ── 场景切换 ──
+//
+// 淡化排在「这一幕演完」之后：起点是该幕的段边界，终点在它之后 CROSSFADE 处。
+// 为什么不是「边界前开始、边界处完成」：那样暂停时画面已经淡成一半，
+// 进度条那一段也只走了 (边界 − CROSSFADE) 的比例，看起来像「没演完就停」。
+// 时长 0.05 不足一段的 1/10，播放时感觉是瞬时切换。
+const CROSSFADE = 0.05;
 
-const T_BC_START = T_KF_UNBOUNDED;
-const T_BC_END = T_KF_UNBOUNDED + CROSSFADE;
+const T_AB_START = T_END_CRITERION;
+const T_AB_END = T_END_CRITERION + CROSSFADE;
 
-const T_CD_START = T_KF_CONCLUDE;
-const T_CD_END = T_KF_CONCLUDE + CROSSFADE;
+const T_BC_START = T_END_CASE1;
+const T_BC_END = T_END_CASE1 + CROSSFADE;
+
+const T_CD_START = T_END_CASE2;
+const T_CD_END = T_END_CASE2 + CROSSFADE;
 
 /**
  * ε 的取值范围。
@@ -215,8 +219,8 @@ export function createIntegrabilityViz(): VizPart {
    */
   const nForDisplay = (t: number): number => {
     const target = Math.min(A_N_DRAW_CAP, minNForGap(eps) ?? A_N_DRAW_CAP);
-    if (t < T_KF_JUDGE) {
-      const p = smoothstep(0, T_KF_JUDGE, t);
+    if (t < T_END_PROBLEM) {
+      const p = smoothstep(0, T_END_PROBLEM, t);
       return Math.max(1, Math.round(1 + (target - 1) * p));
     }
     return target;
@@ -264,7 +268,7 @@ export function createIntegrabilityViz(): VizPart {
 
   // 说明文字里的 $...$ 由 KaTeX 渲染（见 math-text.ts）
   const captionFor = (t: number): string => {
-    if (t < T_KF_JUDGE) return '黎曼和给了一个数。但要称它「积分」，得先说明什么时候它真的收敛。';
+    if (t < T_END_PROBLEM) return '黎曼和给了一个数。但要称它「积分」，得先说明什么时候它真的收敛。';
     // 用 T_AB_END（0.5）而不是关键帧 0.45：A→B 的切换挪到了 0.45 之后，
     // 停在 0.45 那一刻画面上还是判据那一幕，文字不能先跑掉
     if (t < T_AB_END) {
@@ -291,21 +295,21 @@ export function createIntegrabilityViz(): VizPart {
     intro: INTRO,
 
     /**
-     * 只在需要停下来消化/动手的几幕结尾自动暂停 —— **不是每一幕都停**。
+     * 暂停点：**段边界**，与交叉淡化没有关系。
      *
-     * 停哪几幕：
+     * 只在需要停下来消化/动手的几幕结尾停 —— **不是每一幕都停**：
      *   · 0.45 判据讲完：这一部分的核心是「自己动手调 ε 感受一下」，
      *     自动播过去等于白讲，用户还没来得及拖滑块画面就切走了
      *   · 0.68 / 0.86 两个反例讲完：各自的结论（差恒为 1 / 上和不存在）
      *     要停留几秒才看得清
+     * 第一幕（0.18）不停：开场只交代问题，停了反而打断节奏；
+     * 最后一幕也不用停 —— 播到 1 本来就是终点。
      *
-     * 第一幕（0.18）不停：开场只交代问题，没有需要上手的东西，
-     * 停了反而打断节奏；最后一幕也不用停 —— 播到 1 本来就是终点。
-     *
-     * 一旦停，就必须停在**段边界**（这一幕演完那一刻），不能停在淡化中途：
-     * 那时进度条这一段正好走满，画面也还是这一幕的完整结果。
+     * 这三个值取自 SEG_END（SEGMENTS 的 tTo），不是 T_AB_START 那类淡化常量。
+     * 淡化只是**恰好**也从段边界起步（它必须排在暂停之后），
+     * 哪天要调淡化，不该连带把暂停点挪走。
      */
-    pauseAt: [T_KF_DIRICHLET, T_KF_UNBOUNDED, T_KF_CONCLUDE],
+    pauseAt: [T_END_CRITERION, T_END_CASE1, T_END_CASE2],
 
     mountFigure(host: HTMLElement): void {
       const svg = el('svg', {
@@ -472,7 +476,7 @@ export function createIntegrabilityViz(): VizPart {
         metricNote.textContent =
           need === null
             ? 'ε 太小，n 到上限仍不满足'
-            : t < T_KF_JUDGE
+            : t < T_END_PROBLEM
               ? `正在细分到 ${need} 段`
               : calcN > A_N_DRAW_CAP
                 ? `实际差 ${fmtEps(upper - lower)} ≤ ε ✓（图上按 ${A_N_DRAW_CAP} 段画）`
