@@ -586,7 +586,14 @@ export function createIntegrabilityViz(): VizPart {
       // 面板看不见时，把它的 grid 列宽也收掉。
       // 只归零 opacity 的话，第二列仍占 0.7fr，图只在左列里居中 ——
       // 结论幕那排卡片看起来就是偏左的。
-      const hidePanelCol = panelOpacity < 0.08;
+      // 判据只看「场景切换完了没有」，不看 opacity：
+      // 开场时面板本来就在淡入（opacity 从 0 起），按 opacity 判断会
+      // 在前几帧误收列宽，图突然变宽、整页高度跳动。
+      //
+      // 用 T_CD_END 而不是 T_CD_START：0.86 是反例二的暂停点，
+      // 用户会停在那儿拖 ε 和 n，那一刻画面还是场景 C，面板必须还能用。
+      // 等场景 D 完全淡入（0.91）再收列。
+      const hidePanelCol = t >= T_CD_END;
       if (hidePanelCol !== panelColHidden) {
         panelColHidden = hidePanelCol;
         panelEl.closest('.viz__stage')?.classList.toggle('is-panel-hidden', hidePanelCol);

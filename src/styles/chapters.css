@@ -926,13 +926,24 @@
   min-height: 0;
   /* 面板不可见时把它的列宽一起收掉（.is-panel-hidden）。
      只把 opacity 归零是不够的：第二列仍占着 0.7fr，
-     图就只在左列里居中，整页看是偏左的。 */
-  transition: grid-template-columns 360ms var(--bm-ease-standard), gap 360ms var(--bm-ease-standard);
+     图就只在左列里居中，整页看是偏左的。
+
+     这里**刻意不给 grid-template-columns 加过渡**：display 是瞬间切换的，
+     若列宽还在 360ms 里慢慢收，中间会出现「面板已 display:flex、列宽却仍是 0」
+     的帧 —— 那几帧里说明文字退化成每行一个字，高度暴涨，
+     进度条会被挤出屏幕。宁可瞬间跳一档，也不要有这个中间态。 */
 }
 
 .viz__stage.is-panel-hidden {
   grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
   gap: 0;
+}
+
+/* 关键：面板必须整块移出布局，不能只把列宽压到 0。
+   宽度为 0 时说明文字会退化成「每行一个字」，纵向撑到 600 多像素，
+   把 stage 顶得比视口还高，进度条直接被挤出屏幕。 */
+.viz__stage.is-panel-hidden .viz__panel {
+  display: none;
 }
 
 .viz__plot {
