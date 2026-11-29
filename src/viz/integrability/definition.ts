@@ -366,7 +366,10 @@ export function createIntegrabilityViz(): VizPart {
     if (t < T_CD_END) {
       return '换成 $1/\\sqrt{x}$：它在 0 附近无界，上和 $M_i$ 根本没有有限值。';
     }
-    return '有界 + 间断点集零测，才是可积。间断点「多」不等于「测度大」。';
+    // 结论幕：判据已经印在图上的标题里（「有界 + 间断点集零测 ⇔ 黎曼可积」），
+    // 右侧再说一遍就是重复，而且那时面板已经淡出、旁边只剩这一句更显孤零。
+    // 留空，让三张对比卡片单独成为这一屏的焦点。
+    return '';
   };
 
   return {
@@ -571,7 +574,10 @@ export function createIntegrabilityViz(): VizPart {
       axesLayer.style.opacity = String(Math.max(aOpacity, cOpacity));
 
       // ── 面板：ε 滑块始终在，下面的读数随场景变 ──
-      const panelOpacity = smoothstep(0.06, 0.18, t);
+      // 例外是结论幕：那一幕是一排对比卡片，右侧的 ε、判据、上和/下和
+      // 在那里没有对应物，留着只是一排「—」。跟着场景 C 一起淡出。
+      const panelFade = 1 - smoothstep(T_CD_START, T_CD_END, t);
+      const panelOpacity = smoothstep(0.06, 0.18, t) * panelFade;
       panelEl.style.opacity = String(panelOpacity);
       // 滑块要能拖，不能像纯展示面板那样关掉 pointer-events
       panelEl.style.pointerEvents = panelOpacity < 0.5 ? 'none' : 'auto';
@@ -979,12 +985,26 @@ function buildSummary(): SVGGElement {
       tone: 'bad' as const,
       draw: (x: number, y: number, w: number, h: number) => {
         const frag = document.createDocumentFragment();
-        // 一小段冲向顶端的曲线 + 箭头
+        // 1/√x 的缩略形状：左端冲向顶、往右逐渐摊平。
+        //
+        // 早先写的是 min(1, 1/(0.25+0.9t))：那个 min 把 t < 0.83 的部分全压成
+        // 常数 1，画出来是一条贴着顶的水平线，只有末尾才折下去 ——
+        // 完全不是 1/√x 的样子。现在直接按函数值归一化到卡片高度。
+        const x0 = 0.05;                       // 不从 0 起：那里画到卡片外，交给 ∞ 标记
+        const vTop = 1 / Math.sqrt(x0);        // ≈ 4.47
+        const vBottom = 1;                     // x = 1 处的值
+        const baseline = y + h - 12;
+        const plotH = h - 24;
+        const px0 = x + 10;
+        const pw = w - 24;
         const points: string[] = [];
-        for (let i = 0; i <= 24; i += 1) {
-          const t = i / 24;
-          const px = x + 10 + t * (w - 24);
-          const py = y + h - 12 - Math.min(1, 1 / (0.25 + t * 0.9)) * (h - 20);
+        // 取样按 t² 分布：左端变化最快，均匀取样会让陡降段只剩两三个点，看着像折线
+        for (let i = 0; i <= 40; i += 1) {
+          const t = i / 40;
+          const xx = x0 + (1 - x0) * t;
+          const value = 1 / Math.sqrt(xx);
+          const px = px0 + pw * t;
+          const py = baseline - ((value - vBottom) / (vTop - vBottom)) * plotH;
           points.push(`${i === 0 ? 'M' : 'L'}${px.toFixed(1)},${py.toFixed(1)}`);
         }
         frag.append(el('path', { d: points.join(' '), class: 'viz__curve' }));
