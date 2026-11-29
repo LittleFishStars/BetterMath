@@ -57,7 +57,8 @@ const bY = scale([0, 1.35], [PLOT.bottom, PLOT.top]);
 
 /** 场景三：1/√x 在 (0, 1] 上，y 画到 3 为止，再往上用箭头示意 */
 const cX = scale([0, 1], [PLOT.left, PLOT.right]);
-const cY = scale([0, 3], [PLOT.bottom, PLOT.top]);
+// 场景三的 y 轴不是固定的：它随分割数 n 自适应（见 buildUnbounded），
+// 所以这里不设常量，免得有人顺手拿来用。
 
 // ── 分段与关键帧 ──
 
@@ -199,17 +200,36 @@ function gapPath(x0: number, x1: number, min: number, max: number): string {
   ].join(' ');
 }
 
-/** 场景三的曲线：只画 y ≤ 3 的部分，超出视口的那截交给箭头 */
-function unboundedCurvePath(): string {
+/**
+ * 场景三的曲线：只画 y ≤ yMax 的那截。
+ *
+ * yMax 随 n 变化（见 buildUnbounded），所以这里不能写死 3 ——
+ * 写死的话 n 一大，曲线刚出图顶就没了，右侧只剩一条水平线。
+ */
+function unboundedCurvePathFor(yMax: number): string {
+  const yTo = scale([0, yMax], [PLOT.bottom, PLOT.top]);
   const points: string[] = [];
-  const yTop = 3;
-  const xStart = 1 / (yTop * yTop); // y = 1/√x = 3 时 x = 1/9
+  const xStart = Math.min(1, 1 / (yMax * yMax)); // y = yMax 时对应的 x
   const steps = 160;
   for (let i = 0; i <= steps; i += 1) {
     const x = xStart + ((1 - xStart) * i) / steps;
-    points.push(`${i === 0 ? 'M' : 'L'}${cX(x).toFixed(2)},${cY(unbounded(x)).toFixed(2)}`);
+    points.push(`${i === 0 ? 'M' : 'L'}${cX(x).toFixed(2)},${yTo(unbounded(x)).toFixed(2)}`);
   }
   return points.join(' ');
+}
+
+/** 刻度步长：按上限挑一个 1/2/5×10^k，让图上落 4 格左右，别挤成一片 */
+function niceStep(yMax: number): number {
+  const raw = yMax / 4;
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const norm = raw / pow;
+  const mult = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+  return mult * pow;
+}
+
+/** 刻度数字：整数不带小数点，半格保留一位 */
+function fmtTick(v: number): string {
+  return Number.isInteger(v) ? String(v) : v.toFixed(1);
 }
 
 export function createIntegrabilityViz(): VizPart {
@@ -766,47 +786,108 @@ function buildDirichlet(n: number): SVGGElement {
 /**
  * 场景三：1/√x 冲向无穷。
  *
- * n 是**用户自己拖**的分割数。第一段 [0, 1/n] 的上确界永远是 ∞ ——
- * 段再窄，左端点依然贴在 0 上，1/√x 在那里没有有限值。
- * 所以矩形不随 n 变矮，只随 n 变窄：这就是「细化不救命」。
+ * 画法与黎曼和一致：下和是实心矩形、上和是虚线框，两者的夹缝用暖色标出来 ——
+ * 那道缝就是「和的误差」。差别只在一个地方：
+ * 第一段 [0, 1/n] 的上确界是 **∞**（左端点贴 0），
+ * 它不随 n 变矮，只随 n 变窄，所以那一段永远顶到图顶外，用 ∞ 标明。
+ *
+ * y 轴随 n 自适应：上限取第二段的上确界 √n 再留一点余量。
+ * 固定视口（比如 [0,3]）时，n 一过 10，几乎每一段的上和都冲出去，
+ * 整幅图只剩一条曲线和一堆竖线 —— 看不出「每段都有上和」。
+ * 缩放之后第一段照样是 ∞，但其余各段都完整落在图里。
  */
 function buildUnbounded(n: number): SVGGElement {
   const g = el('g', { class: 'viz__unbounded' });
   const step = 1 / n;
 
-  // 先把分割线画出来，让「切成了 n 段」看得见
-  for (let i = 1; i < n; i += 1) {
-    const x = cX(i * step);
+  // 第二段 [1/n, 2/n] 的上确界 = 1/√(1/n) = √n，是除第一段外最大的一个。
+  // 留 25% 余量：第一段的 ∞ 只能画成「下和顶上到图顶」的一条带子，
+  // 余量太小那条带子就薄得看不出来（1.12 倍时只有 0.4 个单位高）。
+  const yMax = Math.sqrt(n) * 1.25;
+  const yTo = scale([0, yMax], [PLOT.bottom, PLOT.top]);
+
+  // 第 k 段（k 从 1 起）是 [x_{k-1}, x_k]。1/√x 递减，
+  // 所以左端点给出该段的 sup、右端点给出 inf。
+  const supOf = (k: number): number =>
+    k === 1 ? Number.POSITIVE_INFINITY : 1 / Math.sqrt((k - 1) / n);
+  const infOf = (k: number): number => 1 / Math.sqrt(k / n);
+
+  const leftOf = (k: number): number => cX((k - 1) * step);
+  const widthOf = (k: number): number => Math.max(0.5, cX(k * step) - leftOf(k));
+
+  const bar = (k: number, height: number, cls: string): SVGGElement =>
+    el('rect', {
+      x: leftOf(k).toFixed(2),
+      y: yTo(Math.min(height, yMax)).toFixed(2),
+      width: widthOf(k).toFixed(2),
+      height: (PLOT.bottom - yTo(Math.min(height, yMax))).toFixed(2),
+      class: cls,
+    });
+
+  // 下和：每段都取右端点，全部有限 —— 这是「下和好好存在」的视觉证据
+  for (let k = 1; k <= n; k += 1) g.append(bar(k, infOf(k), 'viz__rect viz__rect--lower'));
+
+  // 误差缝：每段 sup 与 inf 之间那块。第一段上方是 ∞，画不出来，跳过。
+  for (let k = 2; k <= n; k += 1) {
+    const yTop = yTo(Math.min(supOf(k), yMax));
+    const yBottom = yTo(Math.min(infOf(k), yMax));
     g.append(
-      el('line', {
-        x1: x.toFixed(2),
-        y1: PLOT.top,
-        x2: x.toFixed(2),
-        y2: PLOT.bottom,
-        class: 'viz__guide',
+      el('rect', {
+        x: leftOf(k).toFixed(2),
+        y: yTop.toFixed(2),
+        width: widthOf(k).toFixed(2),
+        height: Math.max(0, yBottom - yTop).toFixed(2),
+        class: 'viz__gap-area',
       }),
     );
   }
 
-  // 上和的示意矩形：第一段（贴 0）画到视口顶端，并用箭头表示还在往上。
-  // 宽度跟着 1/n 缩，但高度不变 —— 它的上确界根本不在这儿。
-  const firstLeft = cX(0);
-  const firstRight = cX(step);
+  // 上和：第 2..n 段有限
+  for (let k = 2; k <= n; k += 1) g.append(bar(k, supOf(k), 'viz__rect viz__rect--upper'));
+
+  // 第一段的上和是 ∞：只画「下和顶上一直到图顶」那一段。
+  // 整段涂满会把底下的下和矩形盖成一片棕褐色，反而看不出下和有多高。
+  const yFirstInf = yTo(Math.min(infOf(1), yMax));
   g.append(
     el('rect', {
-      x: firstLeft.toFixed(2),
+      x: cX(0).toFixed(2),
       y: PLOT.top,
-      width: Math.max(0.8, firstRight - firstLeft).toFixed(2),
-      height: (PLOT.bottom - PLOT.top).toFixed(2),
+      width: widthOf(1).toFixed(2),
+      height: Math.max(0, yFirstInf - PLOT.top).toFixed(2),
       class: 'viz__rect viz__rect--upper viz__rect--runaway',
     }),
   );
 
-  g.append(el('path', { d: unboundedCurvePath(), class: 'viz__curve' }));
+  g.append(el('path', { d: unboundedCurvePathFor(yMax), class: 'viz__curve' }));
 
-  // 顶部箭头 + ∞ 标注：曲线在视口之外还在继续上升。
-  // 位置跟着第一段右缘走，但不许贴到 y 轴上（否则箭头和轴线叠在一起）。
-  const arrowX = Math.max(cX(step), PLOT.left + 12);
+  // ── y 轴刻度 ──
+  // 只画轴左侧的一小截短线加数字：横贯全图的网格线会和矩形、缝抢视线。
+  const tickStep = niceStep(yMax);
+  // 从 i = 1 起：0 那个位置留给 x 轴，两个 0 挤在一起读着别扭
+  for (let i = 1; i * tickStep <= yMax + 1e-9; i += 1) {
+    const v = i * tickStep;
+    const y = yTo(v);
+    g.append(
+      el('line', {
+        x1: (PLOT.left - 6).toFixed(2),
+        y1: y.toFixed(2),
+        x2: PLOT.left.toFixed(2),
+        y2: y.toFixed(2),
+        class: 'viz__tick',
+      }),
+    );
+    const label = el('text', {
+      x: (PLOT.left - 11).toFixed(2),
+      y: (y + 4).toFixed(2),
+      'text-anchor': 'end',
+      class: 'viz__tick-label',
+    });
+    label.textContent = fmtTick(v);
+    g.append(label);
+  }
+
+  // ── 第一段的 ∞ 标记 ──
+  const arrowX = Math.max(cX(step * 0.5), PLOT.left + 10);
   g.append(
     el('line', {
       x1: arrowX,
@@ -820,35 +901,28 @@ function buildUnbounded(n: number): SVGGElement {
       class: 'viz__runaway-arrow',
     }),
   );
-
   const inf = el('text', { x: arrowX + 12, y: PLOT.top + 12, class: 'viz__runaway-label' });
   inf.textContent = '∞';
   g.append(inf);
 
-  // 放在曲线下方：曲线在 y≈200 以上铺开，y=bottom-26 这块是空的，
-  // 摆在原来 top+96 的位置会横穿曲线，字读不清。
-  const note = el('text', { x: PLOT.left + 16, y: PLOT.bottom - 26, class: 'viz__scene-tag' });
-  note.textContent = `第 1 段宽 1/${n}，M₁ 仍是 ∞ → 上和不存在`;
-  g.append(note);
-
-  const axisZero = el('text', {
-    x: cX(0),
-    y: PLOT.bottom + 24,
-    class: 'viz__axis-label',
-    'text-anchor': 'middle',
-  });
-  axisZero.textContent = '0';
-  const axisOne = el('text', {
-    x: cX(1),
-    y: PLOT.bottom + 24,
-    class: 'viz__axis-label',
-    'text-anchor': 'middle',
-  });
-  axisOne.textContent = '1';
-  g.append(axisZero, axisOne);
+  // ── x 轴两端 ──
+  for (const [x, text] of [
+    [cX(0), '0'],
+    [cX(1), '1'],
+  ] as const) {
+    const label = el('text', {
+      x: x.toFixed(2),
+      y: PLOT.bottom + 24,
+      class: 'viz__axis-label',
+      'text-anchor': 'middle',
+    });
+    label.textContent = text;
+    g.append(label);
+  }
 
   return g;
 }
+
 
 /** 最大公约数：Thomae 缩略图只画最简分数，否则同一个点会被画好几次 */
 function gcd(a: number, b: number): number {
