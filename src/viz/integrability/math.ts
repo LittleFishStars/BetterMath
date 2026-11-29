@@ -168,6 +168,30 @@ export function boundOnTail(epsilon: number): number {
   return unbounded(Math.max(epsilon, 1e-6));
 }
 
+/**
+ * 分成 n 等份时，第一段 [0, 1/n] 的**右端点值**：1/√(1/n) = √n。
+ *
+ * 注意这不是第一段的上确界（那是 ∞，因为左端点贴在 0 上）。
+ * 它是「把 n 调大以后，第一段能看见的那一端有多高」——
+ * n 越大段越窄，这个值反而越大，正是「细化分割不救命」的直观证据。
+ */
+export function unboundedFirstEdge(n: number): number {
+  return Math.sqrt(n);
+}
+
+/**
+ * 分成 n 等份时的**下和**：Σ (1/√x_i)·Δx，x_i = i/n。
+ *
+ * 每一项都取每段的右端点值（1/√x 递减，右端点即 inf），乘段宽。
+ * n 增大时它单调上升、趋于 2 —— 下和是好好存在的，
+ * 卡住的只有上和。这个对照正是要讲的东西。
+ */
+export function unboundedLowerSum(n: number): number {
+  let sum = 0;
+  for (let i = 1; i <= n; i += 1) sum += 1 / Math.sqrt(i / n);
+  return sum / n;
+}
+
 // ── 格式化 ──
 
 /** 面积与差值统一保留三位小数 */

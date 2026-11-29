@@ -35,8 +35,11 @@ import {
   goodBounds,
   goodLower,
   goodUpper,
+  fmtBound,
   minNForGap,
   unbounded,
+  unboundedFirstEdge,
+  unboundedLowerSum,
 } from './math';
 
 /** 绘图区在 viewBox 里的边界（与黎曼和保持一致，换页时图形位置不跳） */
@@ -145,11 +148,27 @@ const B_N = 6;
  */
 const DIRICHLET_MAX_N = 32;
 
-/** 用户拖 n 时的引导语：先鼓励调大，调到顶就点破「再大也没用」 */
-function hintForN(n: number): string {
-  if (n >= DIRICHLET_MAX_N) return '已经切到最细，差还是 1。每一段里两种点依然都在。';
+/** 反例二（1/√x）默认切成几段。比 6 稍细，一上来就能看出第一段贴着 y 轴 */
+const C_N = 8;
+
+/** 反例一的引导语：先鼓励调大，调到顶就点破「再大也没用」 */
+function hintForDirichlet(n: number): string {
+  if (n >= DIRICHLET_MAX_N) return '已经切到最细，差还是 1。每段里两种点都还在。';
   if (n <= B_N) return '把 n 往右拖大，看看差会不会变小。';
-  return '差没变。继续往右拖。';
+  return '差没变。区间再小，两种点也都还在。';
+}
+
+/**
+ * 反例二的引导语。
+ *
+ * 要点是让用户发现方向搞反了：调大 n 是让第一段**变窄**，
+ * 但 1/√x 在段左端点冲向无穷，所以上确界一点没降 ——
+ * 反而是「右端点」那个数字在涨。细化的直觉在这里第一次失效。
+ */
+function hintForUnbounded(n: number): string {
+  if (n >= DIRICHLET_MAX_N) return '段已经切到最细 —— 第 1 段更窄，M₁ 却还是 ∞。';
+  if (n <= C_N) return '把 n 往右拖大，看看第 1 段的上确界会不会变小。';
+  return '第 1 段变窄了，可它右端点的值反而在变大。';
 }
 
 const INTRO =
@@ -234,6 +253,18 @@ export function createIntegrabilityViz(): VizPart {
    * 这就是「自己找，然后发现找不到」。
    */
   let userN = B_N;
+
+  /** 反例二里用户自己试的分割数。和 userN 分开记：两个反例各拖各的 */
+  let userC = C_N;
+
+  /**
+   * n 滑块当前服务的是哪一幕。
+   *
+   * 两个反例共用同一个滑块（面板里放不下两个），但值要分开存，
+   * 所以得知道「此刻拖的是谁」。null = 不在任何反例幕，滑块隐藏。
+   */
+  let nMode: 'dirichlet' | 'unbounded' | null = null;
+
   let nBlock: HTMLElement;
   let nRange: HTMLInputElement;
   let nOut: HTMLElement;
@@ -396,7 +427,7 @@ export function createIntegrabilityViz(): VizPart {
 
       // ── 场景三：无界函数 ──
       sceneC = el('g', { class: 'viz__scene viz__scene--c' });
-      sceneC.append(buildUnbounded());
+      sceneC.append(buildUnbounded(userC));
 
       // ── 场景四：三例对比 ──
       sceneD = el('g', { class: 'viz__scene viz__scene--d' });
@@ -459,17 +490,23 @@ export function createIntegrabilityViz(): VizPart {
       lowerValue = panelEl.querySelector('[data-sum="lower"]') as HTMLElement;
       gapValue = panelEl.querySelector('[data-sum="gap"]') as HTMLElement;
 
-      // 用户自己拖 n：重画这一段的点阵，读数由 update 跟着刷新。
-      // 差永远是 1，所以拖的过程中只有「段数」在变，数字纹丝不动 ——
-      // 这正是要让人发现的那件事。
+      // 用户自己拖 n：重画当前那一幕，读数由 update 跟着刷新。
+      // 两个反例共用这个滑块，值分开记（userN / userC）。
       nRange.addEventListener('input', () => {
-        userN = Number(nRange.value);
-        nOut.textContent = String(userN);
-        nHint.textContent = hintForN(userN);
-        sceneB.replaceChildren(buildDirichlet(userN));
+        const v = Number(nRange.value);
+        nOut.textContent = String(v);
+        if (nMode === 'unbounded') {
+          userC = v;
+          nHint.textContent = hintForUnbounded(v);
+          sceneC.replaceChildren(buildUnbounded(v));
+        } else {
+          userN = v;
+          nHint.textContent = hintForDirichlet(v);
+          sceneB.replaceChildren(buildDirichlet(v));
+        }
         ctx.setProgress(ctx.progress);
       });
-      nHint.textContent = hintForN(userN);
+      nHint.textContent = hintForDirichlet(userN);
 
       epsRange.addEventListener('input', () => {
         eps = sliderToEps(Number(epsRange.value));
@@ -520,9 +557,29 @@ export function createIntegrabilityViz(): VizPart {
       panelEl.style.pointerEvents = panelOpacity < 0.5 ? 'none' : 'auto';
       epsValue.textContent = fmtEps(eps);
 
-      // n 滑块只在反例一幕露面：那一幕才需要用户自己动手去「找」。
-      // 判断条件用淡化完成点（T_AB_END），保证场景二完全可见时滑块才可用。
-      const showNRange = t >= T_AB_END && t < T_BC_END;
+      // n 滑块在两个反例幕都露面：那是要用户自己动手去「找」的两幕。
+      // 判断条件用淡化完成点，保证场景完全可见时滑块才可用。
+      const nModeNow: 'dirichlet' | 'unbounded' | null =
+        t >= T_AB_END && t < T_BC_END
+          ? 'dirichlet'
+          : t >= T_BC_END && t < T_CD_END
+            ? 'unbounded'
+            : null;
+
+      // 只在「换幕」那一刻同步滑块，不能每帧写 value ——
+      // 那会把用户正拖着的把手弹回去。
+      if (nMode !== nModeNow) {
+        nMode = nModeNow;
+        if (nModeNow !== null) {
+          const v = nModeNow === 'dirichlet' ? userN : userC;
+          nRange.value = String(v);
+          nOut.textContent = String(v);
+          nHint.textContent =
+            nModeNow === 'dirichlet' ? hintForDirichlet(v) : hintForUnbounded(v);
+        }
+      }
+
+      const showNRange = nModeNow !== null;
       if (nBlock.hidden === showNRange) nBlock.hidden = !showNRange;
 
       if (t < T_AB_END) {
@@ -547,23 +604,26 @@ export function createIntegrabilityViz(): VizPart {
         lowerValue.textContent = fmt(lower);
         gapValue.textContent = fmtEps(upper - lower);
       } else if (t < T_BC_END) {
-        // 场景二：处处不连续的那个反例 —— 差恒为 1，ε 再大也没用
-        metricLabel.textContent = '需要分割数 n';
+        // 场景二：处处不连续的那个反例 —— 差恒为 1，ε 再大也没用。
+        // 大数字报「找不到」是结论；note 交代用户试到哪儿，让他看见「n 变了、差没变」。
+        metricLabel.textContent = '满足 ε 的 n';
         nValue.textContent = '找不到';
-        // 大数字仍报「找不到」—— 那是结论；
-        // 注释交代用户当前试到哪儿，让他看见「n 变了、差没变」。
         metricNote.textContent = `n = ${userN}，差 1.000 仍大于 ε = ${fmtEps(eps)} ✗`;
         upperValue.textContent = fmt(DIRICHLET_UPPER);
         lowerValue.textContent = fmt(DIRICHLET_LOWER);
         gapValue.textContent = fmt(DIRICHLET_GAP);
       } else if (t < T_CD_END) {
-        // 场景三：无界 —— 连上和都没有有限值
-        metricLabel.textContent = '需要分割数 n';
-        nValue.textContent = '不存在';
-        metricNote.textContent = 'x → 0⁺ 时 1/√x → ∞，上和没有有限值';
+        // 场景三：无界 —— 上和那一条根本没有有限值，下和却好好存在着。
+        // 两个数摆在一起，用户才看得出卡住的是哪一边。
+        const edge = unboundedFirstEdge(userC);
+        metricLabel.textContent = '第 1 段的上确界';
+        nValue.textContent = '∞';
+        metricNote.textContent =
+          `n = ${userC}：第 1 段只剩 1/${userC} 宽，右端点已经涨到 ${fmtBound(edge)}，` +
+          '可上确界看的是更靠左的那一端 —— 那里是 ∞';
         upperValue.textContent = '∞';
-        lowerValue.textContent = '不存在';
-        gapValue.textContent = '—';
+        lowerValue.textContent = fmt(unboundedLowerSum(userC));
+        gapValue.textContent = '∞';
       } else {
         // 场景四：判据
         metricLabel.textContent = '可积的判据';
@@ -657,14 +717,24 @@ function buildDirichlet(n: number): SVGGElement {
   bottom.textContent = 'D=0';
   g.append(top, bottom);
 
-  // 夹层标注：上下两排点之间那段距离永远是 1
-  const bracket = el('text', {
+  // 两句话就是这一幕的整个论证：
+  //   稠密 → 每段的 sup 恒为 1、inf 恒为 0 → 上和/下和不随 n 变化。
+  // 分别贴在上排点上方与下排点下方，离它解释的那排点最近。
+  const upperNote = el('text', {
     x: PLOT.left + 12,
-    y: bY(0.5),
+    y: bY(1) - 16,
     class: 'viz__scene-tag',
   });
-  bracket.textContent = '每一段里上下两排点都在';
-  g.append(bracket);
+  upperNote.textContent = '无论区间多小，都有有理点 → 上和 = 1';
+
+  const lowerNote = el('text', {
+    x: PLOT.left + 12,
+    y: bY(0) + 26,
+    class: 'viz__scene-tag',
+  });
+  lowerNote.textContent = '无论区间多小，都有无理点 → 下和 = 0';
+
+  g.append(upperNote, lowerNote);
 
   // 夹层高度：一段竖直双箭头，标「差 = 1」。
   // 这比画矩形更贴切 —— 这里的上下和之差就是这两排点之间的整段距离。
@@ -693,18 +763,40 @@ function buildDirichlet(n: number): SVGGElement {
   return g;
 }
 
-/** 场景三：1/√x 冲向无穷 */
-function buildUnbounded(): SVGGElement {
+/**
+ * 场景三：1/√x 冲向无穷。
+ *
+ * n 是**用户自己拖**的分割数。第一段 [0, 1/n] 的上确界永远是 ∞ ——
+ * 段再窄，左端点依然贴在 0 上，1/√x 在那里没有有限值。
+ * 所以矩形不随 n 变矮，只随 n 变窄：这就是「细化不救命」。
+ */
+function buildUnbounded(n: number): SVGGElement {
   const g = el('g', { class: 'viz__unbounded' });
+  const step = 1 / n;
 
-  // 上和的示意矩形：第一段（贴 0）画到视口顶端，并用箭头表示还在往上
+  // 先把分割线画出来，让「切成了 n 段」看得见
+  for (let i = 1; i < n; i += 1) {
+    const x = cX(i * step);
+    g.append(
+      el('line', {
+        x1: x.toFixed(2),
+        y1: PLOT.top,
+        x2: x.toFixed(2),
+        y2: PLOT.bottom,
+        class: 'viz__guide',
+      }),
+    );
+  }
+
+  // 上和的示意矩形：第一段（贴 0）画到视口顶端，并用箭头表示还在往上。
+  // 宽度跟着 1/n 缩，但高度不变 —— 它的上确界根本不在这儿。
   const firstLeft = cX(0);
-  const firstRight = cX(0.12);
+  const firstRight = cX(step);
   g.append(
     el('rect', {
       x: firstLeft.toFixed(2),
       y: PLOT.top,
-      width: Math.max(0, firstRight - firstLeft).toFixed(2),
+      width: Math.max(0.8, firstRight - firstLeft).toFixed(2),
       height: (PLOT.bottom - PLOT.top).toFixed(2),
       class: 'viz__rect viz__rect--upper viz__rect--runaway',
     }),
@@ -712,8 +804,9 @@ function buildUnbounded(): SVGGElement {
 
   g.append(el('path', { d: unboundedCurvePath(), class: 'viz__curve' }));
 
-  // 顶部箭头 + ∞ 标注：曲线在视口之外还在继续上升
-  const arrowX = cX(1 / 9);
+  // 顶部箭头 + ∞ 标注：曲线在视口之外还在继续上升。
+  // 位置跟着第一段右缘走，但不许贴到 y 轴上（否则箭头和轴线叠在一起）。
+  const arrowX = Math.max(cX(step), PLOT.left + 12);
   g.append(
     el('line', {
       x1: arrowX,
@@ -732,8 +825,10 @@ function buildUnbounded(): SVGGElement {
   inf.textContent = '∞';
   g.append(inf);
 
-  const note = el('text', { x: PLOT.left + 16, y: PLOT.top + 96, class: 'viz__scene-tag' });
-  note.textContent = 'M₁ 没有有限值 → 上和不存在';
+  // 放在曲线下方：曲线在 y≈200 以上铺开，y=bottom-26 这块是空的，
+  // 摆在原来 top+96 的位置会横穿曲线，字读不清。
+  const note = el('text', { x: PLOT.left + 16, y: PLOT.bottom - 26, class: 'viz__scene-tag' });
+  note.textContent = `第 1 段宽 1/${n}，M₁ 仍是 ∞ → 上和不存在`;
   g.append(note);
 
   const axisZero = el('text', {
