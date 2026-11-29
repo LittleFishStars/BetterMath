@@ -924,6 +924,15 @@
   gap: clamp(1.2rem, 3vw, 2.2rem);
   align-items: center;
   min-height: 0;
+  /* 面板不可见时把它的列宽一起收掉（.is-panel-hidden）。
+     只把 opacity 归零是不够的：第二列仍占着 0.7fr，
+     图就只在左列里居中，整页看是偏左的。 */
+  transition: grid-template-columns 360ms var(--bm-ease-standard), gap 360ms var(--bm-ease-standard);
+}
+
+.viz__stage.is-panel-hidden {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+  gap: 0;
 }
 
 .viz__plot {
@@ -1024,6 +1033,8 @@
   justify-content: center;
   gap: 0.9rem;
   min-height: 220px;
+  /* 列宽收到 0 时，里面的内容不能顶出来 */
+  overflow: hidden;
 }
 
 /* 每一幕的说明文字 */

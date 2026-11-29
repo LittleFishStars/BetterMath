@@ -285,6 +285,9 @@ export function createIntegrabilityViz(): VizPart {
    */
   let nMode: 'dirichlet' | 'unbounded' | null = null;
 
+  /** 面板列宽是否已收起（结论幕图占满整幅） */
+  let panelColHidden = false;
+
   let nBlock: HTMLElement;
   let nRange: HTMLInputElement;
   let nOut: HTMLElement;
@@ -579,6 +582,15 @@ export function createIntegrabilityViz(): VizPart {
       const panelFade = 1 - smoothstep(T_CD_START, T_CD_END, t);
       const panelOpacity = smoothstep(0.06, 0.18, t) * panelFade;
       panelEl.style.opacity = String(panelOpacity);
+
+      // 面板看不见时，把它的 grid 列宽也收掉。
+      // 只归零 opacity 的话，第二列仍占 0.7fr，图只在左列里居中 ——
+      // 结论幕那排卡片看起来就是偏左的。
+      const hidePanelCol = panelOpacity < 0.08;
+      if (hidePanelCol !== panelColHidden) {
+        panelColHidden = hidePanelCol;
+        panelEl.closest('.viz__stage')?.classList.toggle('is-panel-hidden', hidePanelCol);
+      }
       // 滑块要能拖，不能像纯展示面板那样关掉 pointer-events
       panelEl.style.pointerEvents = panelOpacity < 0.5 ? 'none' : 'auto';
       epsValue.textContent = fmtEps(eps);
