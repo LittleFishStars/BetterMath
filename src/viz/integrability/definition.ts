@@ -110,6 +110,20 @@ const T_CD_START = T_END_CASE2;
 const T_CD_END = T_END_CASE2 + CROSSFADE;
 
 /**
+ * 反例二 → 结论：几乎硬切。
+ *
+ * 若照常交叉淡化，两幕会叠将近一秒 —— 卡片渐显时背后全是反例二的
+ * 点阵、曲线和 ∞，整屏糊成一团，看着不像「结论幕在出现」。
+ * 结论幕本来就不依赖上一幕的图形，所以让场景 C 在 0.005（约 0.16 秒）
+ * 内退干净，D 再从 0.86 一路显到 0.91：过渡过程基本就是
+ * 「干净背景上的卡片渐显」。
+ *
+ * 不能再靠缩到 0 来做「完全硬切」：0.86 是暂停点，那一帧 C 必须还是完整的，
+ * 所以只能在 t 略大于 0.86 之后再退，留一个极短但非零的窗口。
+ */
+const T_C_OUT_END = T_CD_START + 0.005;
+
+/**
  * ε 的取值范围。
  *
  * 用对数刻度：从 0.5 拖到 0.005，滑块的等长位移对应 ε 的等比例缩小 ——
@@ -564,7 +578,7 @@ export function createIntegrabilityViz(): VizPart {
 
       // ── 场景三 ──
       const cOpacity =
-        smoothstep(T_BC_START, T_BC_END, t) * (1 - smoothstep(T_CD_START, T_CD_END, t));
+        smoothstep(T_BC_START, T_BC_END, t) * (1 - smoothstep(T_CD_START, T_C_OUT_END, t));
       sceneC.style.opacity = String(cOpacity);
 
       // ── 场景四 ──
@@ -586,14 +600,19 @@ export function createIntegrabilityViz(): VizPart {
       // 面板看不见时，把它的 grid 列宽也收掉。
       // 只归零 opacity 的话，第二列仍占 0.7fr，图只在左列里居中 ——
       // 结论幕那排卡片看起来就是偏左的。
-      // 判据只看「场景切换完了没有」，不看 opacity：
+      // 判据只看进度，不看 opacity：
       // 开场时面板本来就在淡入（opacity 从 0 起），按 opacity 判断会
       // 在前几帧误收列宽，图突然变宽、整页高度跳动。
       //
-      // 用 T_CD_END 而不是 T_CD_START：0.86 是反例二的暂停点，
-      // 用户会停在那儿拖 ε 和 n，那一刻画面还是场景 C，面板必须还能用。
-      // 等场景 D 完全淡入（0.91）再收列。
-      const hidePanelCol = t >= T_CD_END;
+      // 用严格大于 T_CD_START：
+      //   · t == 0.86（暂停点）保持两列 —— 那一刻画面还是场景 C，
+      //     用户要拖 ε 和 n，面板必须在
+      //   · 一按播放 t 就大于 0.86，立刻收列，卡片从第一帧起就是居中位置
+      //
+      // 若拖到 T_CD_END 才收（0.91），0.86→0.91 这段会变成
+      // 「卡片半透明 + 反例二还在背后 + 面板还占着右列」，卡片停在左列；
+      // 到 0.91 才猛地跳到居中放大，看着就是「从图一直接跳到图二」。
+      const hidePanelCol = t > T_CD_START;
       if (hidePanelCol !== panelColHidden) {
         panelColHidden = hidePanelCol;
         panelEl.closest('.viz__stage')?.classList.toggle('is-panel-hidden', hidePanelCol);
