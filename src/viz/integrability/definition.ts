@@ -948,7 +948,13 @@ function buildSummary(): SVGGElement {
   const gap = 26;
   const totalW = colW * 3 + gap * 2;
   const startX = (VIEW_W - totalW) / 2;
-  const top = 92;
+  // 卡片组整体在 viewBox 里垂直居中：
+  // 组 = 一行判据 + 30px 间隔 + 卡片，把它当一块算中心，
+  // 写死 top=92 时组中心落在 161，比 viewBox 中心（210）高了近 50px。
+  const CARD_H = 168;
+  const RULE_GAP = 30;
+  const ruleY = (VIEW_H - (CARD_H + RULE_GAP)) / 2;
+  const top = ruleY + RULE_GAP;
 
   const columns = [
     {
@@ -1076,7 +1082,7 @@ function buildSummary(): SVGGElement {
         x,
         y: top,
         width: colW,
-        height: 168,
+        height: CARD_H,
         rx: 16,
         class: col.tone === 'bad' ? 'viz__card viz__card--bad' : 'viz__card',
       }),
@@ -1125,7 +1131,7 @@ function buildSummary(): SVGGElement {
   });
 
   // 顶部判据
-  const rule = el('text', { x: VIEW_W / 2, y: 62, class: 'viz__scene-rule' });
+  const rule = el('text', { x: VIEW_W / 2, y: ruleY, class: 'viz__scene-rule' });
   rule.textContent = '有界 + 间断点集测度为 0 ⟺ 黎曼可积';
   rule.setAttribute('text-anchor', 'middle');
   g.append(rule);
