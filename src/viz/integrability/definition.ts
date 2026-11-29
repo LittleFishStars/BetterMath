@@ -137,6 +137,21 @@ function fmtEps(eps: number): string {
 /** 场景二固定用 6 段 —— 要能看清每段里「上下两排点都在」 */
 const B_N = 6;
 
+/**
+ * 反例一幕里用户能把 n 拖到多大。
+ *
+ * 上限不是技术限制（画得下），是**可读性**：段再窄，
+ * 「每段里上下两排点都在」就退化成一团阴影，看不出想表达的东西。
+ */
+const DIRICHLET_MAX_N = 32;
+
+/** 用户拖 n 时的引导语：先鼓励调大，调到顶就点破「再大也没用」 */
+function hintForN(n: number): string {
+  if (n >= DIRICHLET_MAX_N) return '已经切到最细，差还是 1。每一段里两种点依然都在。';
+  if (n <= B_N) return '把 n 往右拖大，看看差会不会变小。';
+  return '差没变。继续往右拖。';
+}
+
 const INTRO =
   '黎曼和逼近出一个数，但「收敛」需要一条能动手检验的判据。' +
   '这一节看这条判据，以及两种让它彻底失效的函数。';
@@ -209,6 +224,20 @@ export function createIntegrabilityViz(): VizPart {
   let epsRange: HTMLInputElement;
   let epsValue: HTMLElement;
   let nValue: HTMLElement;
+
+  /**
+   * 反例一幕里**用户自己试**的分割数。
+   *
+   * 好函数那一幕的 n 是系统反解出来的（给定 ε 报一个 n），用户只需看；
+   * 到了 狄利克雷这里反过来 —— 没有正确答案可报，
+   * 所以把 n 交给用户拖，让他亲眼看到「切得再细，差还是 1」。
+   * 这就是「自己找，然后发现找不到」。
+   */
+  let userN = B_N;
+  let nBlock: HTMLElement;
+  let nRange: HTMLInputElement;
+  let nOut: HTMLElement;
+  let nHint: HTMLElement;
 
   /**
    * 场景一当前该画多少段。
@@ -387,6 +416,18 @@ export function createIntegrabilityViz(): VizPart {
           <output class="viz__eps-value" for="viz-eps">${fmtEps(eps)}</output>
         </div>
 
+        <!-- id 必须和黎曼和那一部分的 viz-n 区分开：
+             两个 part 同时在 DOM 里，重名会让 label 关联到错误的滑块 -->
+        <div class="viz__n-block" data-n-block hidden>
+          <label class="viz__n-label" for="viz-dn">分割数 n</label>
+          <div class="viz__n-row">
+            <input class="viz__n-range" id="viz-dn" type="range"
+                   min="1" max="${DIRICHLET_MAX_N}" step="1" value="${userN}">
+            <output class="viz__n-value" for="viz-dn">${userN}</output>
+          </div>
+          <p class="viz__n-hint" data-n-hint></p>
+        </div>
+
         <p class="viz__metric-label">需要分割数 n</p>
         <p class="viz__metric-value" data-metric="n">—</p>
         <p class="viz__metric-note" data-metric="note"></p>
@@ -408,11 +449,27 @@ export function createIntegrabilityViz(): VizPart {
       epsRange = panelEl.querySelector('#viz-eps') as HTMLInputElement;
       epsValue = panelEl.querySelector('.viz__eps-value') as HTMLElement;
       nValue = panelEl.querySelector('[data-metric="n"]') as HTMLElement;
+      nBlock = panelEl.querySelector('[data-n-block]') as HTMLElement;
+      nRange = panelEl.querySelector('#viz-dn') as HTMLInputElement;
+      nOut = panelEl.querySelector('.viz__n-value') as HTMLElement;
+      nHint = panelEl.querySelector('[data-n-hint]') as HTMLElement;
       metricLabel = panelEl.querySelector('.viz__metric-label') as HTMLElement;
       metricNote = panelEl.querySelector('[data-metric="note"]') as HTMLElement;
       upperValue = panelEl.querySelector('[data-sum="upper"]') as HTMLElement;
       lowerValue = panelEl.querySelector('[data-sum="lower"]') as HTMLElement;
       gapValue = panelEl.querySelector('[data-sum="gap"]') as HTMLElement;
+
+      // 用户自己拖 n：重画这一段的点阵，读数由 update 跟着刷新。
+      // 差永远是 1，所以拖的过程中只有「段数」在变，数字纹丝不动 ——
+      // 这正是要让人发现的那件事。
+      nRange.addEventListener('input', () => {
+        userN = Number(nRange.value);
+        nOut.textContent = String(userN);
+        nHint.textContent = hintForN(userN);
+        sceneB.replaceChildren(buildDirichlet(userN));
+        ctx.setProgress(ctx.progress);
+      });
+      nHint.textContent = hintForN(userN);
 
       epsRange.addEventListener('input', () => {
         eps = sliderToEps(Number(epsRange.value));
@@ -463,6 +520,11 @@ export function createIntegrabilityViz(): VizPart {
       panelEl.style.pointerEvents = panelOpacity < 0.5 ? 'none' : 'auto';
       epsValue.textContent = fmtEps(eps);
 
+      // n 滑块只在反例一幕露面：那一幕才需要用户自己动手去「找」。
+      // 判断条件用淡化完成点（T_AB_END），保证场景二完全可见时滑块才可用。
+      const showNRange = t >= T_AB_END && t < T_BC_END;
+      if (nBlock.hidden === showNRange) nBlock.hidden = !showNRange;
+
       if (t < T_AB_END) {
         // 场景一：能积。给定 ε，报出需要的 n —— 这就是「总能达到」
         const need = minNForGap(eps);
@@ -488,7 +550,9 @@ export function createIntegrabilityViz(): VizPart {
         // 场景二：处处不连续的那个反例 —— 差恒为 1，ε 再大也没用
         metricLabel.textContent = '需要分割数 n';
         nValue.textContent = '找不到';
-        metricNote.textContent = '差恒等于 1，无论 n 多大都 > ε ✗';
+        // 大数字仍报「找不到」—— 那是结论；
+        // 注释交代用户当前试到哪儿，让他看见「n 变了、差没变」。
+        metricNote.textContent = `n = ${userN}，差 1.000 仍大于 ε = ${fmtEps(eps)} ✗`;
         upperValue.textContent = fmt(DIRICHLET_UPPER);
         lowerValue.textContent = fmt(DIRICHLET_LOWER);
         gapValue.textContent = fmt(DIRICHLET_GAP);
@@ -543,8 +607,10 @@ function buildDirichlet(n: number): SVGGElement {
     );
   }
 
-  // 每一段里的两排点
-  const dotsPerSegment = 9;
+  // 每一段里的两排点。
+  // 段数一多，固定 9 个点会挤成一条线，总点数也会涨到上千 ——
+  // 按总量摊（每排约 54 个）让疏密始终可读。
+  const dotsPerSegment = Math.max(1, Math.round(54 / n));
   for (let i = 0; i < n; i += 1) {
     const x0 = i * step;
     for (let k = 0; k < dotsPerSegment; k += 1) {

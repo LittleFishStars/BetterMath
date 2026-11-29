@@ -1140,6 +1140,26 @@
   color: var(--bm-fg-strong);
 }
 
+/* 反例一幕的 n 滑块：让用户自己把分割调细，看差会不会变小 */
+.viz__n-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+}
+
+/* 面板是 flex 容器，[hidden] 会被 display:flex 盖掉，必须显式关掉 */
+.viz__n-block[hidden] {
+  display: none;
+}
+
+.viz__n-hint {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.6;
+  color: var(--bm-fg-muted);
+}
+
 /* ── 三个面积值 ── */
 .viz__sums {
   display: grid;
