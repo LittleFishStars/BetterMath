@@ -38,8 +38,11 @@
 | 样式 | 原生 CSS + 设计令牌，无预处理器 |
 | 公式 | KaTeX（按需加载，仅可视化页） |
 | 路由 | 手写 History API |
-| 主包产物 | ≈ 53 KB JS（gzip 18 KB）+ 27 KB CSS（gzip 7 KB） |
+| 主包产物 | ≈ 71 KB JS（gzip 24 KB）+ 30 KB CSS（gzip 7 KB） |
 | 按需产物 | KaTeX 262 KB（gzip 78 KB）+ 30 KB CSS，仅可视化页下载 |
+
+> 体积数字会随功能增长，不必照着抠；但**涨得离谱要能解释**（比如有人把
+> Three.js 打进了主包）。`npm run build` 会直接打印这些数。
 
 **为什么不用框架**：这个站的交互集中在少数几个可视化里，页面结构简单。引框架带来的抽象成本和体积，大于它省下的代码。请保持这个判断——**不要为了写一个可视化就引入 React**。
 
@@ -67,7 +70,7 @@ cd BetterMath
 
 ```bash
 npm install --cache ./.tmp/npm-cache   # 本机 npm 默认缓存路径有问题，必须指定
-npm run dev                            # http://127.0.0.1:5173
+npm run dev                            # http://127.0.0.1:5178
 npm run build                          # tsc --noEmit && vite build
 ```
 
@@ -87,14 +90,18 @@ src/
 │   ├── transitions.ts      首页 ⇄ 章节页的转场
 │   └── figures.ts          章节卡片上的小装饰图
 ├── viz/                    ← 可视化框架
-│   ├── types.ts            VizDefinition 契约
-│   ├── shell.ts            外壳：舞台、导入语、说明文字
+│   ├── types.ts            VizPart / VizContext 契约（务必先读）
+│   ├── shell.ts            外壳：舞台、导入语、说明文字、面板栏数
 │   ├── timeline.ts         分段进度条 + 播放控件
 │   ├── svg.ts              建节点、坐标映射、插值
+│   ├── math-text.ts        文本里的 $...$ → KaTeX（按需加载）
 │   ├── registry.ts         注册表
-│   └── riemann/            ← 唯一的参考实现
-│       ├── definition.ts   可视化本体
-│       └── math.ts         纯数学（无 DOM）
+│   ├── riemann/            ← 参考实现 A：定积分与黎曼和（5 幕）
+│   │   ├── definition.ts   可视化本体
+│   │   └── math.ts         纯数学（无 DOM）
+│   └── integrability/      ← 参考实现 B：可积判据（4 幕）
+│       ├── definition.ts   作为 riemann 的第二部分挂载
+│       └── math.ts
 ├── field/                  首页背景的符号场（Canvas）
 └── styles/
     ├── tokens.css          设计令牌（颜色/字体/缓动）
@@ -112,7 +119,7 @@ src/
 ```
 VizShell（外壳）        ← 你不用写
   ├─ 返回链接
-  ├─ 舞台布局（左图 / 右面板）
+  ├─ 舞台布局（左图 + 右侧 N 栏面板）
   ├─ 导入语
   ├─ 说明文字（每幕一句话）
   ├─ Timeline（分段进度条 + 播放/重置/下一节/倍速 + 拖动 + 键盘）
@@ -124,6 +131,17 @@ VizShell（外壳）        ← 你不用写
 ```
 
 **你只写 definition。** 进度条、播放、键盘、导入语淡出、说明文字淡入，外壳都包了。
+
+外壳通过 `ctx`（`VizContext`）给你三样能力：
+
+| 成员 | 用途 |
+| --- | --- |
+| `ctx.progress` | 当前进度，只读 |
+| `ctx.setProgress(t)` | 反向驱动进度（见第 8.2 节） |
+| `ctx.setPanelColumns(n)` | 右侧面板占几栏，见下 |
+
+> `update(t)` 的签名里没有 `ctx`。需要用到它时（比如结论幕声明「这一屏不要面板」），
+> 在 `mountPanel(host, ctx)` 里存一份引用再在 `update` 里用。
 
 ### 时间模型
 
@@ -140,13 +158,87 @@ const SEGMENTS = [
 
 进度条上每段的**物理宽度与秒数成正比**——拖到哪儿，看到的就是那一刻，不需要换算。
 
-`keyframes` 是段边界（外加 0 和 1），决定进度条上的圆点和「下一节」按钮的跳点：
+**推荐只写秒数、让边界自动推**，而不是手写 `tFrom`/`tTo`：
 
 ```ts
-const KEYFRAMES = [0, 0.2, 0.62, 0.8, 1];
+const SEGMENT_SECONDS = [2.2, 4.2, 2.2, 3.2];
+
+const SEGMENTS = (() => {
+  const total = SEGMENT_SECONDS.reduce((sum, s) => sum + s, 0);
+  let acc = 0;
+  return SEGMENT_SECONDS.map((seconds) => {
+    const tFrom = acc / total;
+    acc += seconds;
+    return { tFrom, tTo: acc / total, seconds };
+  });
+})();
+
+const KEYFRAMES = [0, ...SEGMENTS.map((s) => s.tTo)];
 ```
 
+两套数分别手写时，改节奏忘改一处就会出问题：进度条的**物理宽度按 `seconds` 分配**，
+而播放到的位置由 `t` 决定，两者错开就是「条的宽度和节奏对不上」。
+`integrability` 里就是这么写的，改时长只动一个数组。
+
 > **要点**：每一帧都必须是合法状态。不要写「拖到一半时特殊处理」——`update(t)` 被连续调用，中间态要能插值出来。这是这个站能拖动的根本原因。
+
+### 面板栏数：不要假设只有一栏
+
+右侧面板**不总是一栏**。外壳按 `ctx.setPanelColumns(n)` 决定：
+
+| n | 效果 |
+| --- | --- |
+| `0` | 不要面板，图占满整幅 |
+| `1` | 常规一栏（默认） |
+| `N` | 面板区整体变宽，内部均分成 N 栏 |
+
+多栏时，`mountPanel` 往 host 里 append 多个容器，每个占一栏：
+
+```ts
+mountPanel(host, ctx) {
+  const left = document.createElement('div');
+  const right = document.createElement('div');
+  host.append(left, right);        // 各占一栏
+  ctx.setPanelColumns(2);
+}
+```
+
+典型用法是**按幕切换**——结论幕只有一排卡片，右侧读数没有对应物：
+
+```ts
+// mountPanel 里存一份，update 里用
+ctxRef = ctx;
+
+// update 里
+ctxRef?.setPanelColumns(t > T_CONCLUDE ? 0 : 1);
+```
+
+调用幂等，每帧调也没关系：外壳只在栏数真的变了才碰 DOM。
+
+> **别自己动布局。** 早期为了「这一屏不要面板」，写过「把面板 opacity 归零
+> + 手动收窄 grid 列宽」的补丁，结果宽度为 0 时说明文字退化成**每行一个字**，
+> 纵向撑到六百多像素，把整页顶高、进度条直接被挤出屏幕。
+> 栏数是外壳的职责，声明意图就够了。
+
+### 暂停点：停在段边界，不要停在淡化中途
+
+`pauseAt` 列出「自动播到这里就停下」的位置。两条约定：
+
+1. **必须是某一幕的结尾**，不是「这一幕淡化到一半」。停在段边界时，进度条那一段正好走满，
+   画面也还是这一幕的完整结果，用户按播放才继续。
+2. **不要拿「交叉淡化起点」当暂停点**。淡化起点常被写成「边界 − 0.06」，
+   用它当暂停点就变成「还没演完就停」。
+
+```ts
+// ✅ 暂停点 = 段边界；淡化从边界之后才开始
+pauseAt: [SEG_END[0], SEG_END[1], SEG_END[2]],
+
+const T_AB_START = SEG_END[0];          // 淡化排在暂停点之后
+const T_AB_END = SEG_END[0] + CROSSFADE;
+```
+
+不是每一幕都要停——只停那些「需要用户动手调一调」或「结论要留几秒看清」的幕。
+其余让它自然播过去。
 
 ---
 
@@ -171,11 +263,18 @@ import { el, scale, smoothstep } from '../svg';
 import type { VizContext, VizDefinition } from '../types';
 import type { VizSegment } from '../timeline';
 
-const SEGMENTS: readonly VizSegment[] = [
-  { tFrom: 0,   tTo: 0.3, seconds: 2.4 },
-  { tFrom: 0.3, tTo: 1,   seconds: 5.6 },
-];
-const KEYFRAMES = [0, 0.3, 1] as const;
+// 只写秒数，边界自动推（见第 4 节「时间模型」）
+const SEGMENT_SECONDS = [2.4, 5.6];
+const SEGMENTS: readonly VizSegment[] = (() => {
+  const total = SEGMENT_SECONDS.reduce((sum, s) => sum + s, 0);
+  let acc = 0;
+  return SEGMENT_SECONDS.map((seconds) => {
+    const tFrom = acc / total;
+    acc += seconds;
+    return { tFrom, tTo: acc / total, seconds };
+  });
+})();
+const KEYFRAMES = [0, ...SEGMENTS.map((s) => s.tTo)];
 
 // 坐标映射：数学坐标 → 屏幕坐标。一次定义，处处可用。
 const xToPx = scale([-2, 2], [74, 700]);
@@ -229,9 +328,18 @@ export function createTaylorViz(): VizDefinition {
     },
 
     caption: captionFor,
+
+    // 可选：播到这一幕结尾自动停下（见第 4 节「暂停点」）
+    // pauseAt: [SEGMENTS[0].tTo],
   };
 }
 ```
+
+写完之后对一遍三件事，它们最容易被忘：
+
+- **暂停点**（`pauseAt`）—— 哪几幕需要用户停下来动手？停的位置是段边界吗？
+- **面板栏数**（`ctx.setPanelColumns`）—— 有没有「这一屏不该有面板」的幕？
+- **淡化与暂停的先后** —— 淡化是不是排在暂停点之后？（见第 4 节）
 
 ### 步骤 3：注册
 
@@ -424,23 +532,33 @@ export const CHAPTER_CONTENTS = {
 
 ---
 
-## 7. 叙事设计：五幕结构
+## 7. 叙事设计：幕数可变，但必须是因果链
 
 **这是这个站的灵魂，比代码风格更重要。**
 
-一个数学可视化不该是「一张可拖动的图」，而应该是一条**因果链**。现有黎曼和用的是：
+一个数学可视化不该是「一张可拖动的图」，而应该是一条**因果链**：
 
 ```
 问题 → 笨办法 → 改进 → 严格化 → 结论
 ```
 
-| 幕 | 职责 | 黎曼和的做法 |
+这是**通用骨架**，不是必须五幕。现有两个实现分别是 5 幕和 4 幕：
+
+| 幕 | 黎曼和（5 幕） | 可积判据（4 幕） |
 | --- | --- | --- |
-| 0 问题 | 说清楚「为什么需要这个东西」 | 曲线下的不规则区域，没有面积公式 |
-| 1 笨办法 | 先给一个明显不完美的方案 | 只画 1 个矩形，误差 55% |
-| 2 改进 | 让它变好，并让「变好」看得见 | 切细，误差降到 4.6% |
-| 3 严格化 | 引入更严谨的表述 | 上和/下和从两侧夹逼 |
-| 4 结论 | 收敛，给出定义 | n=128，误差 0.6%，这就是定积分 |
+| 问题 | 曲线下的不规则区域，没有面积公式 | 黎曼和给了一个数，但收敛需要条件 |
+| 笨办法 | 只画 1 个矩形，误差 55% | 狄利克雷函数：差恒为 1 |
+| 改进 | 切细，误差降到 4.6% | 1/√x：上和根本没有有限值 |
+| 严格化 | 上和/下和从两侧夹逼 | ——（并入了问题幕） |
+| 结论 | n=128，误差 0.6%，这就是定积分 | 有界 + 间断点零测 ⇔ 可积 |
+
+**判断该有几幕的标准**：每一幕都得提供上一幕没有的信息。
+
+可积判据原本是 5 幕，中间那幕讲「达布条件」——画面又是一张黎曼和，
+右栏只是把 ε 和 n 再报一遍，和前一幕没有实质差别，所以被删掉、时长并进问题幕。
+**两幕画面相同、只换了文字，就该合并。**
+
+反过来也别为了凑数硬加：三幕讲清楚的道理不要拆成五幕。
 
 ### 三条写作原则
 
@@ -622,6 +740,49 @@ caption: (t) => '这个极限就是 $\\int_0^a f(x)\\,dx$'
 > 背景符号场（`src/field/symbols.ts`）里那些装饰性公式**不要**换成 KaTeX ——
 > 它们是画在 canvas 上的纹理，用 KaTeX 渲染 200 个公式会让首页卡死。
 
+### 10.9 段边界和淡化的先后，别互相定义
+
+交叉淡化常被写成「边界前 N 处开始、边界处完成」，看着很自然。但一旦你还想让
+「播到这一幕结尾停一下」，这个写法就会出问题：
+
+- 暂停点如果取「淡化起点」，那暂停时进度条那一段才走了 74% —— 用户看着像**没演完就停**
+- 暂停点如果取「边界」，那时画面已经淡成一半 —— 用户看到**两张图叠在一起**
+
+正确顺序是**先演完、再淡化**：
+
+```ts
+const T_AB_START = SEG_END[0];           // 边界处还是完整的前一幕
+const T_AB_END = SEG_END[0] + CROSSFADE; // 之后才淡到下一幕
+pauseAt: [SEG_END[0], ...]               // 暂停就停在这个边界
+```
+
+唯一的例外是「宁可硬切」的场合（比如反例 → 结论，结论不依赖上一幕的图形）：
+把退场窗口压到 0.005，让旧场景几乎瞬间消失、新场景单独渐显。
+
+### 10.10 两个 part 同时在 DOM 里，id 会撞
+
+`VizShell` 会把**所有部分**的图和面板都建好，靠 `is-active` 切换显示。
+所以两个 part 里的 `id` 是同一个文档里的 —— 重名时 `<label for>` 会关联到
+**排在前面那个**，点标签会激活错误的控件。
+
+```html
+<!-- part A -->
+<input id="viz-n" type="range">
+<!-- part B：必须换个名字 -->
+<input id="viz-dn" type="range">
+```
+
+`querySelector` 在 `panelEl` 作用域内查是安全的，但 `for`/`aria-labelledby`
+这类跨元素引用只认 id，撞了就会静默出错。
+
+### 10.11 别把「隐藏」做成「宽度压到 0」
+
+想隐藏一个容器时，`width: 0` 不是隐藏 —— 里面的**文字会退化成每行一个字**，
+纵向高度暴涨（实测一句 30 字的话撑到 639px），把整个布局顶高。
+
+要么 `display: none`（移出布局），要么整块 `visibility: hidden`（保留占位但不可见）。
+宽度为 0 只适合「本来就是图标/单字符」的容器。
+
 ---
 
 ## 11. 验收清单
@@ -630,14 +791,16 @@ caption: (t) => '这个极限就是 $\\int_0^a f(x)\\,dx$'
 
 ### 功能
 
-- [ ] 五个关键帧逐一点击，状态都对
+- [ ] **每个**关键帧逐一点击，状态都对（幕数各不相同，别照别人的数）
 - [ ] 播放到底，动画连贯、不跳帧
 - [ ] 拖动进度条，任意位置都渲染正常（不会白屏/报错）
 - [ ] 暂停后进度真的停住
+- [ ] 设了 `pauseAt` 的位置：**每处都停在段边界**（进度条那一段正好走满）
 - [ ] 「下一节」逐段跳转正常
 - [ ] 倍速切换生效
 - [ ] 键盘：方向键 / Home / End / 空格
 - [ ] 面板上的控件改了，图形**立刻**响应
+- [ ] 需要「不要面板」的幕，图确实占满整幅、内容居中
 
 ### 视觉
 
@@ -653,14 +816,16 @@ caption: (t) => '这个极限就是 $\\int_0^a f(x)\\,dx$'
 - [ ] 768px / 1440px / 1920px：布局正常
 - [ ] 进度条在窄屏折成两行（外壳已处理，验证一下）
 - [ ] 系统开启「减少动态效果」时，动画不刺眼
+- [ ] **进度条始终在视口内**（内容变高时最容易把它顶出屏幕）
 
 ### 代码
 
 - [ ] `math.ts` 里没有 DOM 相关代码
 - [ ] 没有新增运行时依赖（现有只有 KaTeX）
 - [ ] `npm run build` 通过（含 `tsc --noEmit`）
-- [ ] 主包体积没有明显增长（基线：JS 53KB / gzip 18KB）
+- [ ] 主包体积没有明显增长（基线：JS 71KB / gzip 24KB）
 - [ ] Console 无报错
+- [ ] 新增的 `id` 在本 part 内唯一（别和另一个 part 撞）
 
 ### 收尾
 
@@ -708,10 +873,10 @@ git push origin viz/<slug>
 **PR 描述里必须写**：
 
 1. 这个可视化要讲清楚的道理（一句话）
-2. 五幕各是什么
-3. 关键帧截图——至少第 1 幕（笨办法）和第 4 幕（结论）
+2. 一共几幕、每一幕各是什么（幕数不固定，说清你自己的切法）
+3. 关键帧截图——至少「笨办法」和「结论」两幕
 4. 第 11 节验收清单的勾选情况
-5. 主包体积有没有变化（`npm run build` 会打印，基线 JS 53 KB / gzip 18 KB）
+5. 主包体积有没有变化（`npm run build` 会打印，基线 JS 71 KB / gzip 24 KB）
 
 **贡献者不要做的事**：
 
@@ -724,8 +889,8 @@ git push origin viz/<slug>
 
 **审 PR 至少做三件事**：
 
-1. **本地跑一遍**：`git switch <分支> && npm run dev`，五个关键帧逐一点过去，拖一遍进度条
-2. **看体积**：`npm run build`，对比基线（JS 53 KB / gzip 18 KB）。涨得离谱要问原因（比如有人把 Three.js 打进了主包）
+1. **本地跑一遍**：`git switch <分支> && npm run dev`，每个关键帧逐一点过去，拖一遍进度条
+2. **看体积**：`npm run build`，对比基线（JS 71 KB / gzip 24 KB）。涨得离谱要问原因（比如有人把 Three.js 打进了主包）
 3. **看风格**：对照第 6 节——有没有画框、有没有非蓝色、动效是不是太花
 
 三项都过再合并。
@@ -745,6 +910,10 @@ bash scripts/deploy.sh       # 构建 → 产物检查 → rsync 到服务器 �
 4. 修正属主
 5. 用 `--resolve` 绕过 Cloudflare 打源站，检查首页、`/chapters`、各内容页返回 200
 
+线上是 **Cloudflare → Caddy → 静态目录**，站点配置在服务器的
+`/etc/caddy/sites/41-math.caddy`（仓库内副本 `deploy/41-math.caddy`）。
+那一边只有维护者会动，改完要 `caddy validate` + `systemctl reload caddy`。
+
 **新增了路由就要更新自检列表**（`scripts/deploy.sh` 里的 `for route in ...`），否则线上 404 不会被发现。
 
 > 这一条是维护者的责任：PR 里加了新可视化，`deploy.sh` 的自检数组要跟着加一条
@@ -761,11 +930,11 @@ bash scripts/deploy.sh       # 构建 → 产物检查 → rsync 到服务器 �
 
 主题：<数学主题>
 要讲清楚的道理：<一句话>
-五幕规划：
+幕数规划（3~5 幕，按「每幕都要有新信息」自己定，不必凑五幕）：
   0 问题  ——
   1 笨办法 ——
   2 改进  ——
-  3 严格化 ——
+  3 严格化 ——（可省）
   4 结论  ——
 
 技术要求：
@@ -775,6 +944,9 @@ bash scripts/deploy.sh       # 构建 → 产物检查 → rsync 到服务器 �
 - 在 registry.ts 和 data.ts 各加一行注册
 - 不新增运行时依赖（KaTeX 已接入，公式直接写 $...$）
 - 每帧状态由 update(t) 连续插值，不要为中间态写特例
+- 分段只写秒数、让 t 边界自动推（见 AGENTS.md 第 4 节）
+- 需要暂停的幕用 pauseAt，位置必须落在段边界
+- 结论幕这种「不要右栏」的画面用 ctx.setPanelColumns(0)
 
 交付要求：
 - 在一个新分支上提交，不要推 main（见 AGENTS.md 第 12.1 节）
@@ -795,6 +967,8 @@ bash scripts/deploy.sh       # 构建 → 产物检查 → rsync 到服务器 �
 | 注册可视化 | `src/viz/registry.ts` |
 | 内容条目 | `src/chapters/data.ts` |
 | 路由 | `src/chapters/router.ts` |
+| 面板栏数 / 舞台网格 | `src/viz/shell.ts` 的 `applyPanelColumns` |
+| Caddy 站点配置 | `deploy/41-math.caddy`（服务器上同名文件为准） |
 | 部署 | `scripts/deploy.sh`（**仅维护者**） |
 
 **提 PR 前**：确认你的分支名符合第 12.1 节的规范，PR 描述里带上了关键帧截图和验收清单。
