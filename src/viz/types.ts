@@ -21,6 +21,22 @@ export interface VizContext {
   readonly progress: number;
   /** 请求跳到某个进度（会触发一次完整重绘） */
   setProgress(t: number): void;
+
+  /**
+   * 右侧面板占几栏。
+   *
+   *   · 0 —— 不要面板，图占满整幅（结论幕那种「只有一排卡片」的画面）
+   *   · 1 —— 常规一栏（默认）
+   *   · N —— 多栏，面板区内部均分成 N 列，part 在 mountPanel 里
+   *          按栏 append 多个容器即可
+   *
+   * 外壳据此设置 .viz__stage 的 grid-template-columns 与面板的显隐。
+   * 幂等，可以每帧调 —— 内部只在栏数真的变了才碰 DOM。
+   *
+   * 为什么是 part 主动声明、而不是外壳按内容猜：栏数取决于叙事
+   * （这一屏要不要读数字），只有写那一幕的人知道。
+   */
+  setPanelColumns(count: number): void;
 }
 
 /**

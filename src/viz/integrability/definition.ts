@@ -299,8 +299,11 @@ export function createIntegrabilityViz(): VizPart {
    */
   let nMode: 'dirichlet' | 'unbounded' | null = null;
 
-  /** 面板列宽是否已收起（结论幕图占满整幅） */
-  let panelColHidden = false;
+  /**
+   * 外壳给的上下文。update() 的签名里没有它，所以在 mountPanel 存一份 ——
+   * 结论幕要声明「这一屏不要面板」，得通过它告诉外壳。
+   */
+  let ctxRef: VizContext | null = null;
 
   let nBlock: HTMLElement;
   let nRange: HTMLInputElement;
@@ -478,6 +481,7 @@ export function createIntegrabilityViz(): VizPart {
     },
 
     mountPanel(host: HTMLElement, ctx: VizContext): void {
+      ctxRef = ctx;
       panelEl = h('div', { class: 'viz__panel-a' });
       panelEl.innerHTML = `
         <label class="viz__n-label" for="viz-eps">允许的差距 ε</label>
@@ -591,32 +595,18 @@ export function createIntegrabilityViz(): VizPart {
       axesLayer.style.opacity = String(Math.max(aOpacity, cOpacity));
 
       // ── 面板：ε 滑块始终在，下面的读数随场景变 ──
-      // 例外是结论幕：那一幕是一排对比卡片，右侧的 ε、判据、上和/下和
-      // 在那里没有对应物，留着只是一排「—」。跟着场景 C 一起淡出。
-      const panelFade = 1 - smoothstep(T_CD_START, T_CD_END, t);
-      const panelOpacity = smoothstep(0.06, 0.18, t) * panelFade;
-      panelEl.style.opacity = String(panelOpacity);
-
-      // 面板看不见时，把它的 grid 列宽也收掉。
-      // 只归零 opacity 的话，第二列仍占 0.7fr，图只在左列里居中 ——
-      // 结论幕那排卡片看起来就是偏左的。
-      // 判据只看进度，不看 opacity：
-      // 开场时面板本来就在淡入（opacity 从 0 起），按 opacity 判断会
-      // 在前几帧误收列宽，图突然变宽、整页高度跳动。
+      //
+      // 结论幕是一排对比卡片，右侧的 ε、判据、上和/下和在那里都没有对应物，
+      // 所以整块不要 —— 直接跟外壳说「这一屏 0 栏」，图会顺势占满整幅。
       //
       // 用严格大于 T_CD_START：
-      //   · t == 0.86（暂停点）保持两列 —— 那一刻画面还是场景 C，
+      //   · t == 0.86（反例二的暂停点）仍是 1 栏 —— 那一刻画面还是场景 C，
       //     用户要拖 ε 和 n，面板必须在
-      //   · 一按播放 t 就大于 0.86，立刻收列，卡片从第一帧起就是居中位置
-      //
-      // 若拖到 T_CD_END 才收（0.91），0.86→0.91 这段会变成
-      // 「卡片半透明 + 反例二还在背后 + 面板还占着右列」，卡片停在左列；
-      // 到 0.91 才猛地跳到居中放大，看着就是「从图一直接跳到图二」。
-      const hidePanelCol = t > T_CD_START;
-      if (hidePanelCol !== panelColHidden) {
-        panelColHidden = hidePanelCol;
-        panelEl.closest('.viz__stage')?.classList.toggle('is-panel-hidden', hidePanelCol);
-      }
+      //   · 一按播放 t 就大于 0.86，立刻 0 栏，卡片从第一帧起就是居中位置
+      ctxRef?.setPanelColumns(t > T_CD_START ? 0 : 1);
+
+      const panelOpacity = smoothstep(0.06, 0.18, t);
+      panelEl.style.opacity = String(panelOpacity);
       // 滑块要能拖，不能像纯展示面板那样关掉 pointer-events
       panelEl.style.pointerEvents = panelOpacity < 0.5 ? 'none' : 'auto';
       epsValue.textContent = fmtEps(eps);

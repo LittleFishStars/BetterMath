@@ -1261,10 +1261,14 @@
   display: none;
 }
 
+/* 栏数由 VizContext.setPanelColumns 决定，外壳写 --viz-panel-cols。
+   一栏时就是原来那根竖列；多栏时各栏等宽并排，part 在 mountPanel 里
+   按栏 append 多个容器即可。 */
 .viz__part-panel.is-active {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
+  display: grid;
+  grid-template-columns: repeat(var(--viz-panel-cols, 1), minmax(0, 1fr));
+  gap: clamp(0.9rem, 2vw, 1.6rem);
+  align-items: start;
 }
 
 /* ── 「深入」入口 ──

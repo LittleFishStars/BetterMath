@@ -40,6 +40,10 @@ function smoothstep(a: number, b: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/** 单栏面板的最小宽度与弹性系数：一栏 238px / 0.7fr，两栏就翻倍 */
+const PANEL_COL_MIN = 238;
+const PANEL_COL_FR = 0.7;
+
 export class VizShell {
   readonly root: HTMLElement;
 
@@ -57,6 +61,13 @@ export class VizShell {
   private readonly cleanups: (() => void)[] = [];
 
   private currentPart = 0;
+
+  /** 舞台与右侧面板：栏数变化时要直接改这两个 */
+  private readonly stage: HTMLElement;
+  private readonly panel: HTMLElement;
+
+  /** 当前已应用的栏数，-1 表示未知（下次调用强制重算） */
+  private panelCols = -1;
 
   private readonly figure: HTMLElement;
   private readonly panelSlot: HTMLElement;
@@ -94,6 +105,8 @@ export class VizShell {
     `;
 
     const q = <T extends Element>(sel: string): T => this.root.querySelector(sel) as T;
+    this.stage = q<HTMLElement>('.viz__stage');
+    this.panel = q<HTMLElement>('.viz__panel');
     this.figure = q<HTMLElement>('.viz__figure');
     this.panelSlot = q<HTMLElement>('.viz__panel-slot');
     this.caption = q<HTMLElement>('.viz__caption');
@@ -144,6 +157,7 @@ export class VizShell {
           return self.timelines[index].progress;
         },
         setProgress: (t) => self.timelines[index].setT(t),
+        setPanelColumns: (cols) => self.applyPanelColumns(cols),
       };
 
       const cleanup = part.mountFigure(this.figureHosts[index], ctx);
@@ -195,12 +209,48 @@ export class VizShell {
 
     this.timelines.forEach((timeline) => timeline.stop());
     this.currentPart = index;
+    // 换部分后栏数可能完全不同（0 栏 / 1 栏 / 多栏）。
+    // 先作废旧值再落到默认的一栏：不是所有 part 都会声明栏数，
+    // 上一个 part 留下的 0 栏状态必须清掉，否则切回来会没有面板。
+    this.panelCols = -1;
+    this.applyPanelColumns(1);
     this.applyPartVisibility();
 
     this.lastCaption = '';
     this.timelines[index].setT(0);
     this.render(index, 0);
     this.focus();
+  }
+
+  /**
+   * 设置右侧面板占几栏。
+   *
+   * 取代了早先「面板 opacity 到 0 就手动收列宽」的补丁 ——
+   * 那种写法要求列宽瞬间切成 0，中间态里说明文字会退化成
+   * 每行一个字，把整页撑高、进度条挤出屏幕。
+   * 现在由各部分主动声明栏数，外壳只负责换算成网格。
+   *
+   *   0 栏 → 图占满，面板整块 display:none
+   *   N 栏 → 图 2.15fr + N 个 0.7fr 的栏
+   */
+  private applyPanelColumns(count: number): void {
+    const cols = Math.max(0, Math.floor(count));
+    if (cols === this.panelCols) return;
+    this.panelCols = cols;
+
+    // 注意：舞台只分两列（图 + 面板区），面板区**整体**随栏数变宽，
+    // 再由 .viz__part-panel 内部均分成 N 栏。
+    // 若这里直接给 N 列、panel 内部再分 N 份，同一块宽度会被切两次，
+    // 两栏时每栏只剩一百来像素。
+    this.stage.style.gridTemplateColumns =
+      cols === 0
+        ? 'minmax(0, 1fr)'
+        : `minmax(0, 2.15fr) minmax(${PANEL_COL_MIN * cols}px, ${PANEL_COL_FR * cols}fr)`;
+
+    // 0 栏时整块移出布局，而不是把宽度压到 0 —— 宽度为 0 会让里面的
+    // 说明文字逐字换行，高度暴涨
+    this.panel.style.display = cols === 0 ? 'none' : '';
+    this.panel.style.setProperty('--viz-panel-cols', String(Math.max(1, cols)));
   }
 
   /** 只让当前部分的容器、面板与进度条可见 */
