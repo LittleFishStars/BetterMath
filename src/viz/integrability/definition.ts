@@ -63,14 +63,13 @@ const cX = scale([0, 1], [PLOT.left, PLOT.right]);
 // ── 分段与关键帧 ──
 
 const SEGMENTS: readonly VizSegment[] = [
-  { tFrom: 0, tTo: 0.18, seconds: 3.2 }, // 0 问题
-  { tFrom: 0.18, tTo: 0.45, seconds: 5.4 }, // 1 判据
-  { tFrom: 0.45, tTo: 0.68, seconds: 5.0 }, // 2 反例一
-  { tFrom: 0.68, tTo: 0.86, seconds: 4.2 }, // 3 反例二
-  { tFrom: 0.86, tTo: 1, seconds: 4.6 }, // 4 结论
+  { tFrom: 0, tTo: 0.45, seconds: 8.6 }, //   0 问题：好函数切细就收敛
+  { tFrom: 0.45, tTo: 0.68, seconds: 5.0 }, // 1 反例一
+  { tFrom: 0.68, tTo: 0.86, seconds: 4.2 }, // 2 反例二
+  { tFrom: 0.86, tTo: 1, seconds: 4.6 }, //   3 结论
 ];
 
-const KEYFRAMES = [0, 0.18, 0.45, 0.68, 0.86, 1] as const;
+const KEYFRAMES = [0, 0.45, 0.68, 0.86, 1] as const;
 
 /**
  * 每一幕的**结尾**时刻（= 段边界），全部从 SEGMENTS 推出来。
@@ -81,12 +80,11 @@ const KEYFRAMES = [0, 0.18, 0.45, 0.68, 0.86, 1] as const;
  * 两者各取所需，谁也不定义谁。之前把暂停点写成「淡化起点」，
  * 才会出现「进度条没走满、画面却已经到结论」的毛病。
  */
-const SEG_END = SEGMENTS.map((s) => s.tTo); // [0.18, 0.45, 0.68, 0.86, 1]
+const SEG_END = SEGMENTS.map((s) => s.tTo); // [0.45, 0.68, 0.86, 1]
 
-const T_END_PROBLEM = SEG_END[0]; //   0.18  问题讲完
-const T_END_CRITERION = SEG_END[1]; // 0.45  判据讲完
-const T_END_CASE1 = SEG_END[2]; //     0.68  反例一讲完
-const T_END_CASE2 = SEG_END[3]; //     0.86  反例二讲完
+const T_END_PROBLEM = SEG_END[0]; //   0.45  问题讲完（好函数切细到满足 ε）
+const T_END_CASE1 = SEG_END[1]; //     0.68  反例一讲完
+const T_END_CASE2 = SEG_END[2]; //     0.86  反例二讲完
 
 /** 场景一淡入：只留一句导入语、图完全空着，点第一帧会以为没加载 */
 const T_A_IN_START = 0.02;
@@ -100,8 +98,8 @@ const T_A_IN_END = 0.12;
 // 时长 0.05 不足一段的 1/10，播放时感觉是瞬时切换。
 const CROSSFADE = 0.05;
 
-const T_AB_START = T_END_CRITERION;
-const T_AB_END = T_END_CRITERION + CROSSFADE;
+const T_AB_START = T_END_PROBLEM;
+const T_AB_END = T_END_PROBLEM + CROSSFADE;
 
 const T_BC_START = T_END_CASE1;
 const T_BC_END = T_END_CASE1 + CROSSFADE;
@@ -368,15 +366,11 @@ export function createIntegrabilityViz(): VizPart {
 
   // 说明文字里的 $...$ 由 KaTeX 渲染（见 math-text.ts）
   const captionFor = (t: number): string => {
-    if (t < T_END_PROBLEM) return '黎曼和给了一个数。但要称它「积分」，得先说明什么时候它真的收敛。';
-    // 用 T_AB_END（0.5）而不是关键帧 0.45：A→B 的切换挪到了 0.45 之后，
-    // 停在 0.45 那一刻画面上还是判据那一幕，文字不能先跑掉
-    if (t < T_AB_END) {
-      return (
-        '判据是达布条件：把区间切细，上和的夹层能压到任意小，' +
-        '即 $\\overline{\\int} f=\\underline{\\int} f$。'
-      );
-    }
+    // 用 T_AB_END（0.50）而不是段边界 0.45：A→B 的淡化从 0.45 才开始，
+    // 停在 0.45 那一帧画面上还是场景 A，文案不能先跳成反例。
+    if (t < T_AB_END) return '黎曼和给了一个数。但要称它「积分」，得先说明什么时候它真的收敛。';
+    // 这一幕演完直接进反例。原来中间还有一幕专门讲达布条件
+    // （「上和和的夹层能压到任意小」），和上一幕的黎曼和演示重复，已删。
     if (t < T_BC_END) {
       return (
         '狄利克雷函数：有理点取 1、无理点取 0。' +
@@ -412,7 +406,7 @@ export function createIntegrabilityViz(): VizPart {
      * 淡化只是**恰好**也从段边界起步（它必须排在暂停之后），
      * 哪天要调淡化，不该连带把暂停点挪走。
      */
-    pauseAt: [T_END_CRITERION, T_END_CASE1, T_END_CASE2],
+    pauseAt: [T_END_PROBLEM, T_END_CASE1, T_END_CASE2],
 
     mountFigure(host: HTMLElement): void {
       const svg = el('svg', {
