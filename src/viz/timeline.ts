@@ -73,7 +73,11 @@ export class Timeline {
     this.keyframes = options.keyframes;
     this.pauseAt = [...(options.pauseAt ?? [])].sort((a, b) => a - b);
     this.onProgress = options.onProgress;
-    this.totalSeconds = options.segments.reduce((sum, s) => sum + s.seconds, 0);
+    // 秒数是小数，直接累加会带出 18.799999999999997 这种噪声，
+    // 它会出现在进度条的 aria-valuemax 上。取两位小数即可。
+    this.totalSeconds = Number(
+      options.segments.reduce((sum, s) => sum + s.seconds, 0).toFixed(2),
+    );
 
     this.root = h('div', { class: 'viz__timeline' });
     this.root.innerHTML = `

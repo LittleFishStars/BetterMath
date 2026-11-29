@@ -62,14 +62,32 @@ const cX = scale([0, 1], [PLOT.left, PLOT.right]);
 
 // ── 分段与关键帧 ──
 
-const SEGMENTS: readonly VizSegment[] = [
-  { tFrom: 0, tTo: 0.45, seconds: 8.6 }, //   0 问题：好函数切细就收敛
-  { tFrom: 0.45, tTo: 0.68, seconds: 5.0 }, // 1 反例一
-  { tFrom: 0.68, tTo: 0.86, seconds: 4.2 }, // 2 反例二
-  { tFrom: 0.86, tTo: 1, seconds: 4.6 }, //   3 结论
-];
+/**
+ * 每一幕的**播放秒数**。t 边界由它按比例推出来，不要手写。
+ *
+ * 早先 tFrom/tTo 是字面量，和 seconds 两套数各自维护 ——
+ * 改一处忘了另一处，进度条上每段的物理宽度就和播放节奏对不上了。
+ * 现在只改这个数组，边界与关键帧都会跟着走。
+ */
+const SEGMENT_SECONDS = [
+  5.0, // 0 问题：好函数切细就收敛（原来是两幕合并，8.6 秒太拖）
+  5.0, // 1 反例一
+  4.2, // 2 反例二
+  4.6, // 3 结论
+] as const;
 
-const KEYFRAMES = [0, 0.45, 0.68, 0.86, 1] as const;
+const SEGMENTS: readonly VizSegment[] = (() => {
+  const total = SEGMENT_SECONDS.reduce((sum, s) => sum + s, 0);
+  let acc = 0;
+  return SEGMENT_SECONDS.map((seconds) => {
+    const tFrom = acc / total;
+    acc += seconds;
+    return { tFrom, tTo: acc / total, seconds };
+  });
+})();
+
+/** 段边界 + 首尾：0, 每段的 tTo */
+const KEYFRAMES: readonly number[] = [0, ...SEGMENTS.map((s) => s.tTo)];
 
 /**
  * 每一幕的**结尾**时刻（= 段边界），全部从 SEGMENTS 推出来。
