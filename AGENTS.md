@@ -837,6 +837,34 @@ this.stage.style.setProperty('--viz-panel-flex', `${PANEL_COL_FR * lanes}fr`);
 判断标准：**用 `getComputedStyle(stage).gridTemplateColumns` 检查**，
 窄视口下必须只有一个值（单列）、宽视口下是两段（`xxxpx 238px`）。
 
+### 10.13 窄屏读不出的插图，用「两套 SVG 布局 + 媒体查询」
+
+画在 SVG 里的卡片、表格、并排缩略图，窄屏下会被整体等比缩小 ——
+三张 178 宽的卡片挤进 356px，14px 的字只剩 6px，屏幕上根本读不出来。
+
+这时**不要**用 JS 监听 resize 重排：断点来回拖会闪，还要管监听器与销毁时机。
+更省事的做法是两套布局同时画进 DOM，靠 CSS 决定显示哪套：
+
+```ts
+function buildSummary(): SVGGElement {
+  const g = el('g', { class: 'viz__summary' });
+  g.append(buildSummaryRow(CARDS), buildSummaryStack(CARDS));  // 横排 / 竖排
+  return g;
+}
+```
+
+```css
+.viz__summary--stack { display: none; }
+
+@media (max-width: 40rem) {
+  .viz__summary--row { display: none; }
+  .viz__summary--stack { display: inline; }
+}
+```
+
+竖排那套的卡片要**更宽更矮**，字号按 viewBox 单位放大（26 / 20，缩到 356px 时
+仍有 12 / 9px）。多出来的图元是几十到一两百个，静态 SVG 里不构成负担。
+
 ---
 
 ## 11. 验收清单

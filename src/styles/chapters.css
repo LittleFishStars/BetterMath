@@ -1453,6 +1453,26 @@
   fill: var(--bm-fg-muted);
 }
 
+/* ── 收尾三张卡片：宽屏横排、窄屏竖排 ──
+   两套布局都在 DOM 里，靠媒体查询切换（见文件末尾的窄屏段）。
+   竖排卡片更宽，字号按 viewBox 单位放大，缩到手机宽度才不会小到读不出。 */
+.viz__summary--stack {
+  display: none;
+}
+
+.viz__summary--stack .viz__card-title,
+.viz__summary--stack .viz__card-verdict {
+  font-size: 26px;
+}
+
+.viz__summary--stack .viz__card-why {
+  font-size: 20px;
+}
+
+.viz__summary--stack .viz__scene-rule {
+  font-size: 24px;
+}
+
 .viz__timeline {
   flex: none;
   display: flex;
@@ -1714,9 +1734,19 @@
   }
 
   /* 结论幕（0 栏）在窄屏只有图这一行，居中比贴顶稳 —— 贴顶会在
-     下方留出一大片空白，看着像内容没加载完 */
+    下方留出一大片空白，看着像内容没加载完 */
   .viz__stage[data-panel-cols='0'] {
     align-content: center;
+  }
+
+  /* 收尾三张卡片折成竖排：横排三列在手机上每张只剩八十来像素，
+     14px 的字缩成 6px。竖排那套见 .viz__summary--stack。 */
+  .viz__summary--row {
+    display: none;
+  }
+
+  .viz__summary--stack {
+    display: inline;
   }
 
   /* 多栏面板在窄屏折成一列：两栏并排时每栏只剩一百来像素 */

@@ -984,155 +984,166 @@ function gcd(a: number, b: number): number {
  * 每列：标题 → 缩略示意 → 判定。
  * 「不可积」用暖色（这是状态色，不是装饰色），可积用品牌蓝。
  */
-function buildSummary(): SVGGElement {
-  const g = el('g', { class: 'viz__summary' });
+/** 收尾三张卡片的数据。draw 只负责把缩略图画进给定矩形，摆在哪由布局决定 */
+interface SummaryCard {
+  title: string;
+  verdict: string;
+  tone: 'good' | 'bad';
+  draw: (x: number, y: number, w: number, h: number) => DocumentFragment;
+  why: string;
+}
 
-  const colW = 178;
-  const gap = 26;
-  const totalW = colW * 3 + gap * 2;
+const SUMMARY_CARDS: readonly SummaryCard[] = [
+  {
+    title: '狄利克雷函数',
+    verdict: '不可积',
+    tone: 'bad' as const,
+    draw: (x: number, y: number, w: number, h: number) => {
+      // 密集点阵：上下两排一直并存
+      const frag = document.createDocumentFragment();
+      const rows = 5;
+      const cols = 11;
+      for (let r = 0; r < rows; r += 1) {
+        for (let c = 0; c < cols; c += 1) {
+          const cx = x + 8 + ((w - 16) * c) / (cols - 1);
+          const cy = y + 8 + ((h - 16) * r) / (rows - 1);
+          const isTop = r % 2 === 0;
+          frag.append(
+            el('circle', {
+              cx: cx.toFixed(1),
+              cy: cy.toFixed(1),
+              r: 1.7,
+              class: isTop ? 'viz__dot-rational' : 'viz__dot-irrational',
+            }),
+          );
+        }
+      }
+      return frag;
+    },
+    why: '差恒为 1',
+  },
+  {
+    title: '1/√x 在 [0,1]',
+    verdict: '不可积',
+    tone: 'bad' as const,
+    draw: (x: number, y: number, w: number, h: number) => {
+      const frag = document.createDocumentFragment();
+      // 1/√x 的缩略形状：左端冲向顶、往右逐渐摊平。
+      //
+      // 早先写的是 min(1, 1/(0.25+0.9t))：那个 min 把 t < 0.83 的部分全压成
+      // 常数 1，画出来是一条贴着顶的水平线，只有末尾才折下去 ——
+      // 完全不是 1/√x 的样子。现在直接按函数值归一化到卡片高度。
+      const x0 = 0.05;                       // 不从 0 起：那里画到卡片外，交给 ∞ 标记
+      const vTop = 1 / Math.sqrt(x0);        // ≈ 4.47
+      const vBottom = 1;                     // x = 1 处的值
+      const baseline = y + h - 12;
+      const plotH = h - 24;
+      const px0 = x + 10;
+      const pw = w - 24;
+      const points: string[] = [];
+      // 取样按 t² 分布：左端变化最快，均匀取样会让陡降段只剩两三个点，看着像折线
+      for (let i = 0; i <= 40; i += 1) {
+        const t = i / 40;
+        const xx = x0 + (1 - x0) * t;
+        const value = 1 / Math.sqrt(xx);
+        const px = px0 + pw * t;
+        const py = baseline - ((value - vBottom) / (vTop - vBottom)) * plotH;
+        points.push(`${i === 0 ? 'M' : 'L'}${px.toFixed(1)},${py.toFixed(1)}`);
+      }
+      frag.append(el('path', { d: points.join(' '), class: 'viz__curve' }));
+      frag.append(
+        el('line', {
+          x1: x + 10,
+          y1: y + 20,
+          x2: x + 10,
+          y2: y + 4,
+          class: 'viz__runaway-arrow',
+        }),
+      );
+      const inf = el('text', { x: x + 16, y: y + 12, class: 'viz__runaway-label' });
+      inf.textContent = '∞';
+      frag.append(inf);
+      return frag;
+    },
+    why: '上和不存在',
+  },
+  {
+    title: 'Thomae 函数',
+    verdict: '可积',
+    tone: 'good' as const,
+    draw: (x: number, y: number, w: number, h: number) => {
+      const frag = document.createDocumentFragment();
+      // 只画最简分数 p/q（q ≤ 8）处的尖峰。
+      // 早先是沿 x 均匀采样 —— 采样点恰好落在一串有理数上，
+      // 高低相连就成了一个平滑的「山峰」，看起来像正态分布，完全误导。
+      // 改成逐根柱子画，才是 Thomae 函数本来的样子：一堆孤立的尖峰。
+      const baseline = y + h - 10;
+      frag.append(
+        el('line', { x1: x + 6, y1: baseline, x2: x + w - 6, y2: baseline, class: 'viz__guide' }),
+      );
+      for (let q = 2; q <= 8; q += 1) {
+        for (let p = 1; p < q; p += 1) {
+          if (gcd(p, q) !== 1) continue;
+          const value = 1 / q;
+          const px = x + 6 + (p / q) * (w - 12);
+          const py = baseline - value * 2.3 * (h - 22);
+          frag.append(
+            el('line', {
+              x1: px.toFixed(1),
+              y1: baseline,
+              x2: px.toFixed(1),
+              y2: py.toFixed(1),
+              class: 'viz__spike',
+            }),
+            el('circle', {
+              cx: px.toFixed(1),
+              cy: py.toFixed(1),
+              r: 1.5,
+              class: 'viz__dot-rational',
+            }),
+          );
+        }
+      }
+      return frag;
+    },
+    why: '间断点零测',
+  },
+];
+
+/** 宽屏横排：三列并排 */
+const ROW_CARD_W = 178;
+const ROW_CARD_GAP = 26;
+const ROW_CARD_H = 168;
+
+function buildSummaryRow(cards: readonly SummaryCard[]): SVGGElement {
+  const g = el('g', { class: 'viz__summary--row' });
+
+  const totalW = ROW_CARD_W * cards.length + ROW_CARD_GAP * (cards.length - 1);
   const startX = (VIEW_W - totalW) / 2;
   // 卡片组整体在 viewBox 里垂直居中：
   // 组 = 一行判据 + 30px 间隔 + 卡片，把它当一块算中心，
   // 写死 top=92 时组中心落在 161，比 viewBox 中心（210）高了近 50px。
-  const CARD_H = 168;
   const RULE_GAP = 30;
-  const ruleY = (VIEW_H - (CARD_H + RULE_GAP)) / 2;
+  const ruleY = (VIEW_H - (ROW_CARD_H + RULE_GAP)) / 2;
   const top = ruleY + RULE_GAP;
 
-  const columns = [
-    {
-      title: '狄利克雷函数',
-      verdict: '不可积',
-      tone: 'bad' as const,
-      draw: (x: number, y: number, w: number, h: number) => {
-        // 密集点阵：上下两排一直并存
-        const frag = document.createDocumentFragment();
-        const rows = 5;
-        const cols = 11;
-        for (let r = 0; r < rows; r += 1) {
-          for (let c = 0; c < cols; c += 1) {
-            const cx = x + 8 + ((w - 16) * c) / (cols - 1);
-            const cy = y + 8 + ((h - 16) * r) / (rows - 1);
-            const isTop = r % 2 === 0;
-            frag.append(
-              el('circle', {
-                cx: cx.toFixed(1),
-                cy: cy.toFixed(1),
-                r: 1.7,
-                class: isTop ? 'viz__dot-rational' : 'viz__dot-irrational',
-              }),
-            );
-          }
-        }
-        return frag;
-      },
-      why: '差恒为 1',
-    },
-    {
-      title: '1/√x 在 [0,1]',
-      verdict: '不可积',
-      tone: 'bad' as const,
-      draw: (x: number, y: number, w: number, h: number) => {
-        const frag = document.createDocumentFragment();
-        // 1/√x 的缩略形状：左端冲向顶、往右逐渐摊平。
-        //
-        // 早先写的是 min(1, 1/(0.25+0.9t))：那个 min 把 t < 0.83 的部分全压成
-        // 常数 1，画出来是一条贴着顶的水平线，只有末尾才折下去 ——
-        // 完全不是 1/√x 的样子。现在直接按函数值归一化到卡片高度。
-        const x0 = 0.05;                       // 不从 0 起：那里画到卡片外，交给 ∞ 标记
-        const vTop = 1 / Math.sqrt(x0);        // ≈ 4.47
-        const vBottom = 1;                     // x = 1 处的值
-        const baseline = y + h - 12;
-        const plotH = h - 24;
-        const px0 = x + 10;
-        const pw = w - 24;
-        const points: string[] = [];
-        // 取样按 t² 分布：左端变化最快，均匀取样会让陡降段只剩两三个点，看着像折线
-        for (let i = 0; i <= 40; i += 1) {
-          const t = i / 40;
-          const xx = x0 + (1 - x0) * t;
-          const value = 1 / Math.sqrt(xx);
-          const px = px0 + pw * t;
-          const py = baseline - ((value - vBottom) / (vTop - vBottom)) * plotH;
-          points.push(`${i === 0 ? 'M' : 'L'}${px.toFixed(1)},${py.toFixed(1)}`);
-        }
-        frag.append(el('path', { d: points.join(' '), class: 'viz__curve' }));
-        frag.append(
-          el('line', {
-            x1: x + 10,
-            y1: y + 20,
-            x2: x + 10,
-            y2: y + 4,
-            class: 'viz__runaway-arrow',
-          }),
-        );
-        const inf = el('text', { x: x + 16, y: y + 12, class: 'viz__runaway-label' });
-        inf.textContent = '∞';
-        frag.append(inf);
-        return frag;
-      },
-      why: '上和不存在',
-    },
-    {
-      title: 'Thomae 函数',
-      verdict: '可积',
-      tone: 'good' as const,
-      draw: (x: number, y: number, w: number, h: number) => {
-        const frag = document.createDocumentFragment();
-        // 只画最简分数 p/q（q ≤ 8）处的尖峰。
-        // 早先是沿 x 均匀采样 —— 采样点恰好落在一串有理数上，
-        // 高低相连就成了一个平滑的「山峰」，看起来像正态分布，完全误导。
-        // 改成逐根柱子画，才是 Thomae 函数本来的样子：一堆孤立的尖峰。
-        const baseline = y + h - 10;
-        frag.append(
-          el('line', { x1: x + 6, y1: baseline, x2: x + w - 6, y2: baseline, class: 'viz__guide' }),
-        );
-        for (let q = 2; q <= 8; q += 1) {
-          for (let p = 1; p < q; p += 1) {
-            if (gcd(p, q) !== 1) continue;
-            const value = 1 / q;
-            const px = x + 6 + (p / q) * (w - 12);
-            const py = baseline - value * 2.3 * (h - 22);
-            frag.append(
-              el('line', {
-                x1: px.toFixed(1),
-                y1: baseline,
-                x2: px.toFixed(1),
-                y2: py.toFixed(1),
-                class: 'viz__spike',
-              }),
-              el('circle', {
-                cx: px.toFixed(1),
-                cy: py.toFixed(1),
-                r: 1.5,
-                class: 'viz__dot-rational',
-              }),
-            );
-          }
-        }
-        return frag;
-      },
-      why: '间断点零测',
-    },
-  ];
-
-  columns.forEach((col, index) => {
-    const x = startX + index * (colW + gap);
+  cards.forEach((col, index) => {
+    const x = startX + index * (ROW_CARD_W + ROW_CARD_GAP);
 
     // 卡片底（用填充色阶，不画边框）
     g.append(
       el('rect', {
         x,
         y: top,
-        width: colW,
-        height: CARD_H,
+        width: ROW_CARD_W,
+        height: ROW_CARD_H,
         rx: 16,
         class: col.tone === 'bad' ? 'viz__card viz__card--bad' : 'viz__card',
       }),
     );
 
     // 标题
-    const title = el('text', { x: x + colW / 2, y: top + 26, class: 'viz__card-title' });
+    const title = el('text', { x: x + ROW_CARD_W / 2, y: top + 26, class: 'viz__card-title' });
     title.textContent = col.title;
     title.setAttribute('text-anchor', 'middle');
     g.append(title);
@@ -1144,17 +1155,17 @@ function buildSummary(): SVGGElement {
       el('rect', {
         x: x + 12,
         y: plotY,
-        width: colW - 24,
+        width: ROW_CARD_W - 24,
         height: plotH,
         rx: 10,
         class: 'viz__card-plot',
       }),
     );
-    g.append(col.draw(x + 12, plotY, colW - 24, plotH));
+    g.append(col.draw(x + 12, plotY, ROW_CARD_W - 24, plotH));
 
     // 判定
     const verdict = el('text', {
-      x: x + colW / 2,
+      x: x + ROW_CARD_W / 2,
       y: top + 146,
       class: col.tone === 'bad' ? 'viz__card-verdict viz__card-verdict--bad' : 'viz__card-verdict',
     });
@@ -1164,7 +1175,7 @@ function buildSummary(): SVGGElement {
 
     // 理由
     const why = el('text', {
-      x: x + colW / 2,
+      x: x + ROW_CARD_W / 2,
       y: top + 164,
       class: 'viz__card-why',
     });
@@ -1173,11 +1184,100 @@ function buildSummary(): SVGGElement {
     g.append(why);
   });
 
-  // 顶部判据
-  const rule = el('text', { x: VIEW_W / 2, y: ruleY, class: 'viz__scene-rule' });
+  appendRule(g, ruleY);
+  return g;
+}
+
+/**
+ * 窄屏竖排：三张卡片列成一列。
+ *
+ * 手机上三列并排会把每张卡压到八十来像素，14px 的字缩成 6px 根本读不了。
+ * 竖排把卡片撑到 560 宽、104 高，缩略图挪到左边、文字放右边，
+ * 字号按 viewBox 单位放大到 26 / 20 —— 缩到 356px 时还有 12px / 9px。
+ */
+const STACK_CARD_W = 560;
+const STACK_CARD_H = 104;
+const STACK_CARD_GAP = 10;
+
+function buildSummaryStack(cards: readonly SummaryCard[]): SVGGElement {
+  const g = el('g', { class: 'viz__summary--stack' });
+
+  const x = (VIEW_W - STACK_CARD_W) / 2;
+  const RULE_GAP = 26;
+  const stackH = STACK_CARD_H * cards.length + STACK_CARD_GAP * (cards.length - 1);
+  const ruleY = (VIEW_H - (stackH + RULE_GAP)) / 2;
+  const top = ruleY + RULE_GAP;
+
+  cards.forEach((col, index) => {
+    const y = top + index * (STACK_CARD_H + STACK_CARD_GAP);
+
+    g.append(
+      el('rect', {
+        x,
+        y,
+        width: STACK_CARD_W,
+        height: STACK_CARD_H,
+        rx: 18,
+        class: col.tone === 'bad' ? 'viz__card viz__card--bad' : 'viz__card',
+      }),
+    );
+
+    // 缩略图在左
+    const plotX = x + 16;
+    const plotY = y + 14;
+    const plotW = 118;
+    const plotH = STACK_CARD_H - 28;
+    g.append(
+      el('rect', {
+        x: plotX,
+        y: plotY,
+        width: plotW,
+        height: plotH,
+        rx: 10,
+        class: 'viz__card-plot',
+      }),
+    );
+    g.append(col.draw(plotX, plotY, plotW, plotH));
+
+    // 文字在右，左对齐
+    const textX = plotX + plotW + 20;
+
+    const title = el('text', { x: textX, y: y + 38, class: 'viz__card-title' });
+    title.textContent = col.title;
+
+    const verdict = el('text', {
+      x: textX,
+      y: y + 72,
+      class: col.tone === 'bad' ? 'viz__card-verdict viz__card-verdict--bad' : 'viz__card-verdict',
+    });
+    verdict.textContent = col.verdict;
+
+    const why = el('text', { x: textX, y: y + 96, class: 'viz__card-why' });
+    why.textContent = col.why;
+
+    g.append(title, verdict, why);
+  });
+
+  appendRule(g, ruleY);
+  return g;
+}
+
+/** 顶部判据：两种布局共用一句话，字号由 CSS 按布局区分 */
+function appendRule(g: SVGGElement, y: number): void {
+  const rule = el('text', { x: VIEW_W / 2, y, class: 'viz__scene-rule' });
   rule.textContent = '有界 + 间断点集测度为 0 ⟺ 黎曼可积';
   rule.setAttribute('text-anchor', 'middle');
   g.append(rule);
+}
 
+/**
+ * 两套布局都放进 DOM，显示哪套交给 CSS 的媒体查询。
+ *
+ * 不用 JS 监听 resize：断点切换时不会闪一下，也没有监听器要收拾。
+ * 多出来的那套是十几张卡片 / 一两百个图元，静态 SVG 里不构成负担。
+ */
+function buildSummary(): SVGGElement {
+  const g = el('g', { class: 'viz__summary' });
+  g.append(buildSummaryRow(SUMMARY_CARDS), buildSummaryStack(SUMMARY_CARDS));
   return g;
 }
