@@ -98,11 +98,11 @@ const KEYFRAMES: readonly number[] = [0, ...SEGMENTS.map((s) => s.tTo)];
  * 两者各取所需，谁也不定义谁。之前把暂停点写成「淡化起点」，
  * 才会出现「进度条没走满、画面却已经到结论」的毛病。
  */
-const SEG_END = SEGMENTS.map((s) => s.tTo); // [0.45, 0.68, 0.86, 1]
+const SEG_END = SEGMENTS.map((s) => s.tTo); // [0.266, 0.532, 0.755, 1]
 
-const T_END_PROBLEM = SEG_END[0]; //   0.45  问题讲完（好函数切细到满足 ε）
-const T_END_CASE1 = SEG_END[1]; //     0.68  反例一讲完
-const T_END_CASE2 = SEG_END[2]; //     0.86  反例二讲完
+const T_END_PROBLEM = SEG_END[0]; //   0.266  问题讲完（好函数切细到满足 ε）
+const T_END_CASE1 = SEG_END[1]; //     0.532  反例一讲完
+const T_END_CASE2 = SEG_END[2]; //     0.755  反例二讲完
 
 /** 场景一淡入：只留一句导入语、图完全空着，点第一帧会以为没加载 */
 const T_A_IN_START = 0.02;

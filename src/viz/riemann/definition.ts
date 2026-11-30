@@ -4,12 +4,15 @@
  * 只实现这个可视化特有的部分：绘图、面板、每帧状态。
  * 进度条、播放控件、导入语、说明文字的显隐都由 VizShell 负责。
  *
- * 叙事按「问题 → 笨办法 → 改进 → 严格化 → 结论」推进，五幕：
- *   0  问题    曲线下这块不规则区域，没法用公式直接算
- *   1  笨办法  只画一个矩形去填，差的那块用琥珀色标出来（误差 55%）
- *   2  切细    把区间切成更多小段，琥珀色的缝跟着变窄
- *   3  夹逼    这时才引入上和：真实值被夹在「上和」与「下和」之间
- *   4  结论    n 推到 128，缝几乎消失，这就是定积分
+ * 叙事按「问题 → 笨办法 → 严格化 → 结论」推进，四幕：
+ *   0  问题与笨办法  曲线下这块区域没有面积公式；先拿一个矩形去填，
+ *                     露出那道琥珀色的缝（误差 55%）
+ *   1  切细          把区间切成更多小段，缝跟着变窄
+ *   2  夹逼          这时才引入上和：真实值被夹在「上和」与「下和」之间
+ *   3  结论          n 推到 128，缝几乎消失，它就是定积分
+ *
+ * 「问题」和「笨办法」原本各占一幕，画面是同一张图、只换了说明文字，
+ * 按「两幕画面相同就该合并」并成了一幕（756b0e5 那次调整的邻居）。
  */
 import {
   A,
@@ -36,27 +39,59 @@ const VIEW_H = 420;
 const xToPx = scale([0, A], [PLOT.left, PLOT.right]);
 const yToPx = scale([0, Y_MAX], [PLOT.bottom, PLOT.top]);
 
-const SEGMENTS: readonly VizSegment[] = [
-  { tFrom: 0, tTo: 0.2, seconds: 2.2 },
-  { tFrom: 0.2, tTo: 0.62, seconds: 4.2 },
-  { tFrom: 0.62, tTo: 0.8, seconds: 2.2 },
-  { tFrom: 0.8, tTo: 1, seconds: 3.2 },
-];
+/**
+ * 每一幕的**播放秒数**。t 边界由它按比例推出来，不要手写。
+ *
+ * 早先 tFrom/tTo 是字面量（0.2 / 0.62 / 0.8 / 1），seconds 另写一套
+ * （2.2 / 4.2 / 2.2 / 3.2，共 11.8 秒）—— 按秒数推应该是
+ * 0.186 / 0.542 / 0.729 / 1。两套数各自维护，错开了就是
+ * 「进度条每段的物理宽度和播放到的位置对不上」（AGENTS.md 第 4 节）。
+ * 现在只改这个数组，边界与关键帧都跟着走。
+ */
+const SEGMENT_SECONDS = [2.2, 4.2, 2.2, 3.2] as const;
 
-const KEYFRAMES = [0, 0.2, 0.62, 0.8, 1] as const;
+const SEGMENTS: readonly VizSegment[] = (() => {
+  const total = SEGMENT_SECONDS.reduce((sum, s) => sum + s, 0);
+  let acc = 0;
+  return SEGMENT_SECONDS.map((seconds) => {
+    const tFrom = acc / total;
+    acc += seconds;
+    return { tFrom, tTo: acc / total, seconds };
+  });
+})();
 
-// ── 阶段边界 ──
-const T_CURVE_IN_START = 0.06;
-const T_CURVE_IN_END = 0.2;
-const T_RECT_IN_START = 0.13;
-const T_RECT_IN_END = 0.2;
-const T_KF_FINE = 0.62;
-const T_BOUNDS_IN_START = 0.64;
-const T_BOUNDS_IN_END = 0.76;
-const T_KF_BOUNDS = 0.8;
-const T_CONVERGE_END = 0.94;
-const T_SHIFT_START = 0.82;
-const T_SHIFT_END = 0.96;
+/** 段边界 + 首尾：0, 每段的 tTo */
+const KEYFRAMES: readonly number[] = [0, ...SEGMENTS.map((s) => s.tTo)];
+
+/**
+ * 每一幕的**结尾**（= 段边界），「这一幕演完了」的唯一真源。
+ * 幕内动画的起止全部从这里推，不要再写 0.62 / 0.8 这种字面量。
+ */
+const SEG_END = SEGMENTS.map((s) => s.tTo); // [0.186, 0.542, 0.729, 1]
+
+/** 幕 0 结束（一个矩形摆好）／幕 1 结束（切细到头）／幕 2 结束（夹逼成立） */
+const T_KF_RECT = SEG_END[0];
+const T_KF_FINE = SEG_END[1];
+const T_KF_BOUNDS = SEG_END[2];
+
+/** 幕内插值：p = 0 落在幕首、1 落在幕尾。动画起止一律写成比例。 */
+const inSeg = (from: number, to: number, p: number): number => from + (to - from) * p;
+
+// ── 阶段边界（全部按幕内比例推，不写字面量）──
+const T_CURVE_IN_START = inSeg(0, T_KF_RECT, 0.3);
+const T_CURVE_IN_END = T_KF_RECT;
+const T_RECT_IN_START = inSeg(0, T_KF_RECT, 0.65);
+const T_RECT_IN_END = T_KF_RECT;
+const T_BOUNDS_IN_START = inSeg(T_KF_FINE, T_KF_BOUNDS, 0.11);
+const T_BOUNDS_IN_END = inSeg(T_KF_FINE, T_KF_BOUNDS, 0.78);
+const T_CONVERGE_END = inSeg(T_KF_BOUNDS, 1, 0.7);
+const T_SHIFT_START = inSeg(T_KF_BOUNDS, 1, 0.1);
+const T_SHIFT_END = inSeg(T_KF_BOUNDS, 1, 0.8);
+/** 最后一幕尾段：上和/下和收着淡一些，128 个框会糊成一片纹理 */
+const T_FADE_START = inSeg(T_KF_BOUNDS, 1, 0.5);
+/** 面板在幕 0 尾、幕 1 初之间淡入 */
+const T_PANEL_IN_START = inSeg(0, T_KF_RECT, 0.7);
+const T_PANEL_IN_END = inSeg(T_KF_RECT, T_KF_FINE, 0.26);
 
 /** 第二幕切细到头时的分割数 */
 const N_FINE = 16;
@@ -337,14 +372,14 @@ export function createRiemannViz(): VizDefinition {
 
       // 下和与误差缝
       const lowerOpacity = smoothstep(T_RECT_IN_START, T_RECT_IN_END, t) *
-        (1 - smoothstep(0.9, 1, t) * 0.35);
+        (1 - smoothstep(T_FADE_START, 1, t) * 0.35);
       lowerLayer.style.opacity = String(lowerOpacity);
       gapLayer.style.opacity = String(lowerOpacity);
       tickLayer.style.opacity = String(lowerOpacity);
 
       // 上和：第三幕起淡入，收敛后淡一些（128 个虚线框会糊成一片纹理）
       const upperOpacity = smoothstep(T_BOUNDS_IN_START, T_BOUNDS_IN_END, t) *
-        (1 - smoothstep(0.9, 1, t) * 0.45);
+        (1 - smoothstep(T_FADE_START, 1, t) * 0.45);
       upperLayer.style.opacity = String(upperOpacity);
 
       // 图形左移给文字让位
@@ -352,7 +387,7 @@ export function createRiemannViz(): VizDefinition {
       shiftWrap.setAttribute('transform', `translate(${(-60 * shift).toFixed(1)}, 0)`);
 
       // 面板
-      const panelOpacity = smoothstep(0.14, 0.28, t);
+      const panelOpacity = smoothstep(T_PANEL_IN_START, T_PANEL_IN_END, t);
       panelEl.style.opacity = String(panelOpacity);
       panelEl.style.pointerEvents = panelOpacity < 0.5 ? 'none' : 'auto';
 
