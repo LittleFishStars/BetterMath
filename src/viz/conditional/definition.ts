@@ -468,8 +468,8 @@ export function createConditionalViz(): VizPart {
 
       const intro = h('p', { class: 'cond__intro' });
       const introText =
-        '把联合密度 $f_{X,Y}$ 想成一张有高度的曲面：沿 $y=y_0$ 切一刀，取下来的那片曲线面积一般不等于 1，' +
-        '除以这个面积，它才成为条件密度。画面里的曲面只是用一支二维高斯示意，下面的推导对任何联合密度都成立。';
+        '联合密度 $f_{X,Y}$ 是一个二维曲面，而在 $y=y_0$ 的条件下就相当于在 $y=y_0$ 的位置截出一个切片，' +
+        '要得到此处的密度函数，就再把这个切片上的函数归一化即可。';
       intro.innerHTML = renderMathText(introText);
 
       const grid = h('div', { class: 'cond__grid' });
@@ -512,7 +512,7 @@ export function createConditionalViz(): VizPart {
     },
 
     caption(): string {
-      return '拖动曲面换视角；拖滑杆选 y = y₀。第二栏的面积一般不等于 1，除以它才成为条件密度。';
+      return '拖动曲面换视角，拖滑杆选 y = y₀。曲面用一支二维高斯示意，推导对任何联合密度都成立。';
     },
   };
 }
