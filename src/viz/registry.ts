@@ -27,6 +27,12 @@ export const VISUALS: Record<string, VizEntry> = {
     load: () => createConditionalViz(),
   },
 
+  // 三维、代码量大的可视化走动态 import：切成独立 chunk，
+  // 只有真正打开那一页时才下载，主包不为它增重。
+  marginal: {
+    load: () => import('./marginal/definition').then((m) => m.createMarginalViz()),
+  },
+
   // 将来加三维时大约长这样：
   // surface: {
   //   load: () => import('./surface/definition').then((m) => m.createSurfaceViz()),

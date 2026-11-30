@@ -220,6 +220,12 @@ export const CHAPTER_CONTENTS: Readonly<Record<string, readonly ContentItem[]>> 
   ],
   probability: [
     {
+      id: 'marginal-distribution',
+      title: '边缘分布',
+      description: '把联合密度沿一个方向摊平，得到单变量的分布',
+      visual: 'marginal',
+    },
+    {
       id: 'conditional-distribution',
       title: '条件分布',
       description: '从联合密度里切出一片，再把它归一化',

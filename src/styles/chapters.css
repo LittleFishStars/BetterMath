@@ -2005,3 +2005,131 @@
     display: none;
   }
 }
+
+/* ══ 边缘分布（概率论）═════════════════════════════════
+   有时间轴的三幕：联合密度曲面 → 切片拉直成线 → 连成边缘密度曲线。
+   图与读数都在左图区，右栏只有一排读数 —— 复用 .viz__stage 的常规栏宽。 */
+
+.marg__canvas-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--bm-radius-lg);
+  background: var(--bm-bg-surface);
+}
+
+.marg__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  cursor: grab;
+  touch-action: none;
+}
+
+.marg__canvas:focus-visible {
+  outline: 2px solid var(--bm-accent);
+  outline-offset: 2px;
+}
+
+/* 切片数：图形、读数与动画错峰都读同一个值 */
+.marg__slice-ctl {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.1rem;
+}
+
+.marg__slice-label {
+  flex: none;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--bm-fg-muted);
+}
+
+.marg__slice-range {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--bm-accent);
+}
+
+.marg__slice-out {
+  min-width: 1.3em;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--bm-fg-strong);
+  text-align: right;
+}
+
+.marg__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: opacity var(--bm-duration-slow) var(--bm-ease-standard);
+}
+
+.marg__panel-title {
+  margin: 0;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  color: var(--bm-accent);
+}
+
+.marg__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.marg__row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  padding: 0.28rem 0.44rem;
+  border-radius: var(--bm-radius-md);
+  transition: background var(--bm-duration-normal) var(--bm-ease-standard);
+}
+
+.marg__row.is-active {
+  background: var(--bm-brand-a12);
+}
+
+.marg__row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.marg__row-y {
+  color: var(--bm-fg-muted);
+}
+
+.marg__row-v {
+  font-weight: 600;
+  color: var(--bm-fg-strong);
+}
+
+/* 长度条：和面上那条线是同一个数（面积），只是横过来了 */
+.marg__bar {
+  height: 3px;
+  border-radius: var(--bm-radius-circular);
+  background: var(--bm-brand-a12);
+  overflow: hidden;
+}
+
+.marg__bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--bm-accent);
+}
+
+.marg__hint {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: var(--bm-fg-muted);
+}
