@@ -38,8 +38,8 @@
 | 样式 | 原生 CSS + 设计令牌，无预处理器 |
 | 公式 | KaTeX（按需加载，仅可视化页） |
 | 路由 | 手写 History API |
-| 主包产物 | ≈ 81 KB JS（gzip 28 KB）+ 33 KB CSS（gzip 8 KB） |
-| 按需产物 | KaTeX 262 KB（gzip 78 KB）+ 30 KB CSS，仅可视化页下载 |
+| 主包产物 | ≈ 81 KB JS（gzip 28 KB）+ 35 KB CSS（gzip 8 KB） |
+| 按需产物 | KaTeX 262 KB（gzip 78 KB）+ 30 KB CSS，仅可视化页下载；三维页另有自己的 chunk（边缘分布 ≈ 9 KB） |
 
 > 体积数字会随功能增长，不必照着抠；但**涨得离谱要能解释**（比如有人把
 > Three.js 打进了主包）。`npm run build` 会直接打印这些数。
@@ -102,8 +102,11 @@ src/
 │   ├── integrability/      ← 参考实现 B：可积判据（4 幕）
 │   │   ├── definition.ts   作为 riemann 的第二部分挂载
 │   │   └── math.ts
-│   └── conditional/        ← 参考实现 C：条件分布（**无时间轴**，见第 4 节）
-│       ├── definition.ts   三栏：3D 联合密度 → 切片 → 归一化
+│   ├── conditional/        ← 参考实现 C：条件分布（**无时间轴**，见第 4 节）
+│   │   ├── definition.ts   三栏：3D 联合密度 → 切片 → 归一化
+│   │   └── math.ts
+│   └── marginal/           ← 参考实现 D：边缘分布（3 幕，**可旋转的三维**，见第 9 节）
+│       ├── definition.ts   切片 → 拉直成等长的线 → 连成边缘密度曲线
 │       └── math.ts
 ├── field/                  首页背景的符号场（Canvas）
 └── styles/
@@ -194,8 +197,12 @@ return {
 };
 ```
 
-目前只有「条件分布」这么写：它要读者自己拖切片位置、转视角，
-播放/暂停只会碍事。其余可视化仍然应该走时间轴 —— 那是这个站的叙事骨架。
+「条件分布」就是这么写的：它要读者自己拖切片位置、转视角，播放/暂停只会碍事。
+其余可视化仍然走时间轴 —— 那是这个站的叙事骨架。
+
+但**「有交互」不等于「没时间轴」**：「边缘分布」同样是可拖拽旋转的三维画面，
+它仍然分了 3 幕，因为「把一条曲线拉直成线、再挪到另一个平面上」这个过程
+必须一帧一帧地看才成立。拖拽只改变视角、不改变 t，两者不冲突。
 
 两套数分别手写时，改节奏忘改一处就会出问题：进度条的**物理宽度按 `seconds` 分配**，
 而播放到的位置由 `t` 决定，两者错开就是「条的宽度和节奏对不上」——
@@ -379,6 +386,7 @@ export function createTaylorViz(): VizDefinition {
 `src/viz/registry.ts`：
 
 ```ts
+// 代码量小（几百行以内）：静态 import，跟着主包走
 import { createTaylorViz } from './taylor/definition';
 
 export const VISUALS: Record<string, VizEntry> = {
@@ -386,6 +394,18 @@ export const VISUALS: Record<string, VizEntry> = {
   taylor:  { load: () => createTaylorViz() },   // ← 加这一行
 };
 ```
+
+**代码量大、或带三维/Canvas 重绘的实现，用动态 import 切成独立 chunk**，
+别让它们进主包（主包基线 81 KB，一页三维就 9 KB，很容易被撑大）：
+
+```ts
+  marginal: {
+    load: () => import('./marginal/definition').then((m) => m.createMarginalViz()),
+  },
+```
+
+判断标准：`npm run build` 打印的 `dist/assets/index-*.js` 没有变大，
+而多出一个 `definition-*.js` —— 就对了。
 
 ### 步骤 4：挂到内容条目上
 
@@ -575,15 +595,15 @@ export const CHAPTER_CONTENTS = {
 问题 → 笨办法 → 改进 → 严格化 → 结论
 ```
 
-这是**通用骨架**，不是必须五幕。现有两个实现都是 4 幕：
+这是**通用骨架**，不是必须五幕。同一套骨架可以压成不同的幕数：
 
-| 幕 | 黎曼和（4 幕） | 可积判据（4 幕） |
-| --- | --- | --- |
-| 问题 | 曲线下的不规则区域，没有面积公式 | 黎曼和给了一个数，但收敛需要条件 |
-| 笨办法 | 只画 1 个矩形，误差 55%（并入问题幕） | 狄利克雷函数：差恒为 1 |
-| 改进 | 切细，误差降到 4.6% | 1/√x：上和根本没有有限值 |
-| 严格化 | 上和/下和从两侧夹逼 | ——（并入了问题幕） |
-| 结论 | n=128，误差 0.6%，这就是定积分 | 有界 + 间断点零测 ⇔ 可积 |
+| 幕 | 黎曼和（4 幕） | 可积判据（4 幕） | 边缘分布（3 幕） |
+| --- | --- | --- | --- |
+| 问题 | 曲线下的不规则区域，没有面积公式 | 黎曼和给了一个数，但收敛需要条件 | 联合密度是二维曲面，可很多问题只关心其中一个变量 |
+| 笨办法 | 只画 1 个矩形，误差 55%（并入问题幕） | 狄利克雷函数：差恒为 1 | 在 y 上等距切几刀，每片截面的面积就是 $f_Y(y_i)$ |
+| 改进 | 切细，误差降到 4.6% | 1/√x：上和根本没有有限值 | 把每片曲线拉直成**等长**的线，挪到 $x<0$ 的 $yOz$ 平面上 |
+| 严格化 | 上和/下和从两侧夹逼 | ——（并入了问题幕） | ——（面积→线长用同一个标尺，不需要额外一幕） |
+| 结论 | n=128，误差 0.6%，这就是定积分 | 有界 + 间断点零测 ⇔ 可积 | 顶点连成的曲线就是 $f_Y(y)$ |
 
 **判断该有几幕的标准**：每一幕都得提供上一幕没有的信息。
 
@@ -672,13 +692,92 @@ drawRects(currentN(t));
 | --- | --- | --- |
 | 曲线、矩形、点、标注（≤ 500 个元素） | **SVG** | 真实 DOM，能加 CSS 过渡，天然适配高DPI，可选中 |
 | 上千个粒子 / 逐帧重绘 | **Canvas 2D** | SVG 元素多了会卡 |
-| 三维曲面、向量场 | **WebGL（Three.js）** | SVG/Canvas 做不了 |
+| 三维曲面、切片、几个侧平面（面片千级以内，视角固定或只需旋转） | **Canvas 2D + 手写正交投影** | 26×26 的网格每帧重绘毫无压力；零依赖、零体积，还能精确控制每个图元的颜色与虚线 |
+| 真实光照 / 上万面片 / 需要透视与材质 | **WebGL（Three.js）** | 只有这个量级才值得背 300 KB |
 
 **默认选 SVG。** 现有黎曼和 n=128 时画 256 个矩形，SVG 完全不卡。
 
 ### 关于三维
 
-MathBox 试过，**不建议用**（API 有坑、体积 301KB gzip、文档陈旧）。真要做三维，直接用 Three.js，并且：
+MathBox 试过，**不建议用**（API 有坑、体积 301KB gzip、文档陈旧）。
+
+**先别急着上 Three.js。** 数学可视化里的「三维」绝大多数是：一张曲面、几片切片、
+可能还有一个立在旁边的平面 —— 元素总量在一两个数量级内。这种场景用
+**Canvas 2D 手写正交投影**更划算：没有依赖、不进主包、每一笔的颜色和虚线都归你控制。
+现有的「条件分布」和「边缘分布」都是这么做的（后者是完整的配方，可直接抄）：
+`src/viz/marginal/definition.ts`。
+
+配方只有几条，抄过去就能用：
+
+```ts
+// ① 投影：yaw 绕 z 转、pitch 俯角。世界坐标 z 朝上，屏幕 y 朝下
+const cy = Math.cos(yaw), sy = Math.sin(yaw);
+const cp = Math.cos(pitch), sp = Math.sin(pitch);
+const project = (x, y, z) => {
+  const rx = x * cy - y * sy;
+  const ry = x * sy + y * cy;
+  return {
+    sx: rx,
+    sy: ry * sp - z * cp,       // z 越高越靠上
+    near: -ry * cp + z * sp,    // 越大越靠近相机
+  };
+};
+
+// ② 自动取景：把「所有图元的外角点」按当前视角投影，求包围盒再铺满画布
+//    旋转时构图才不会跑偏（见 10.14）
+let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+for (const [x, y, z] of FRAME_POINTS) {
+  const p = project(x, y, z);
+  if (p.sx < minX) minX = p.sx;
+  if (p.sx > maxX) maxX = p.sx;
+  if (p.sy < minY) minY = p.sy;
+  if (p.sy > maxY) maxY = p.sy;
+}
+const PAD = 0.34;
+const k = Math.min(w / (maxX - minX + PAD * 2), h / (maxY - minY + PAD * 2));
+const ox = w / 2 - ((minX + maxX) / 2) * k;
+const oy = h / 2 - ((minY + maxY) / 2) * k;
+
+// ③ 面片按 near 升序画（远的先画）。同一个数组里混放曲面、切片平面、侧墙，
+//    排序一次就够，比手工分层省事也更接近正确遮挡
+faces.sort((a, b) => a.near - b.near);
+```
+
+另外三条经验：
+
+- **白缝**：相邻四边形同色填充会在抗锯齿处留出白线。用同一个颜色再描一次边、
+  alpha 压到填充的三成（`face.alpha * 0.28`），缝就没了，也不会糊成一片布。
+- **高度场只算一次**：网格顶点的密度值跟 `t` 无关，在模块顶层预采样，`update(t)` 里只做投影。
+- **线永远最后画**：曲面上那条截面曲线、面上的线、坐标轴，都在所有面片之后画。
+  这样即使排序把某个面判得更近，线条也不会被盖住 —— 它们本来就是「注解层」。
+
+### 可旋转的三维
+
+三个细节，缺一个用户就会觉得「坏了」：
+
+```ts
+canvas.addEventListener('pointerdown', (e) => { /* 记起点 + setPointerCapture */ });
+canvas.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  yaw -= (e.clientX - lastX) * 0.008;
+  pitch = Math.min(PITCH_MAX, Math.max(PITCH_MIN, pitch + (e.clientY - lastY) * 0.006));
+  render(lastT);                       // ← 用最近的 t 重画，别等外壳下一次 update
+});
+canvas.addEventListener('dblclick', () => { yaw = YAW0; pitch = PITCH0; render(lastT); });
+```
+
+```css
+.viz__canvas { cursor: grab; touch-action: none; }   /* 不写 touch-action，手机上拖不动 */
+```
+
+- `pitch` 必须夹在 `[PITCH_MIN, PITCH_MAX]`：到 0 画面退化成一条线，到 π/2 变成俯视图。
+- 给 `<canvas tabindex="0">` 加方向键监听，键盘也能转；再挂一个**双击复位**——
+  否则用户转乱了只能反向拖回去。
+- 拖拽只改视角、**不改 `t`**，所以和时间轴不冲突（见第 4 节）。
+
+### 真要 WebGL 时
+
+用 Three.js，并且**必须动态 import**，否则 300KB 会进主包：
 
 ```ts
 // registry.ts
@@ -687,7 +786,7 @@ surface: {
 }
 ```
 
-**必须动态 import**，否则 300KB 会进主包。外壳的 `mountFigure(host)` 不假设渲染后端，WebGL canvas 直接塞进去就行。
+外壳的 `mountFigure(host)` 不假设渲染后端，WebGL canvas 直接塞进去就行。
 
 ---
 
@@ -888,6 +987,60 @@ function buildSummary(): SVGGElement {
 竖排那套的卡片要**更宽更矮**，字号按 viewBox 单位放大（26 / 20，缩到 356px 时
 仍有 12 / 9px）。多出来的图元是几十到一两百个，静态 SVG 里不构成负担。
 
+### 10.14 能旋转的三维，取景必须跟着视角走
+
+写死一套 `VIEW_W`/`VIEW_H`/`CENTER`（或固定 `viewBox`）只对**不动的**三维成立。
+一旦 `yaw` 能拖，元素就会甩出画布：转到某个角度曲面被裁掉一角，再转回来又缩得很小。
+
+正确做法是「每帧按当前视角求包围盒」（配方见第 9 节）：把曲面四角、峰顶、
+侧立平面的四角固定成一份 `FRAME_POINTS`，投影后取 min/max，再由它算缩放与原点。
+
+代价是旋转时缩放会轻微变化 —— 但它是**连续的**（yaw 连续、包围盒连续），
+看起来像透视，不会跳。别为了「缩放恒定」去写死视野：那样必然在某个角度裁切。
+
+> 顺带一条：`update(t)` 和 `ResizeObserver` 必须调用**同一个** `render(t)`。
+> 各自算一套取景，窗口一缩放大就会看到构图闪一下。
+
+### 10.15 半透明面片会叠成灰块
+
+5 张切片平面各填 0.1 的蓝，叠在屏幕上就是 0.5 的灰 —— 曲面被压成一块脏斑。
+切片数调到 9 时更明显，整张图会「发霉」。
+
+两条对策，一起用：
+
+- 这类**辅助平面**不填充，只画虚线框（填充量归零，形状靠轮廓表达）；
+- 轮廓的 alpha 随同类元素个数稀释：`Math.min(1, 5 / n)`。否则 9 刀的虚线框
+  比真正的主角（曲线、线长）还抢眼。
+
+同理，`ctx.stroke()` 描边消白缝时，alpha 要压到填充的三成 —— 用满值会把
+26×26 的网格织成一块布（第 9 节配方里的 `face.alpha * 0.28`）。
+
+### 10.16 段边界这一刻，归前一幕
+
+`caption(t)` 写成 `if (t < T_S1) return '第一幕';` 时，`t` **正好等于** `T_S1`
+（暂停点、关键帧都落在这个值上）会走 else，显示成下一幕的解说 ——
+用户停在「几刀都切好了」的画面，却读到「把曲线拉成线」。
+
+边界一律归前一幕，并留一点浮点余量：
+
+```ts
+if (t <= T_S1 + 1e-9) return '联合密度是一座曲面……';
+if (t <= T_S2 + 1e-9) return '每片的面积是……';
+```
+
+### 10.17 面板是操作控件，就别做淡入
+
+「面板跟着某一幕淡入」在宽屏好看，窄屏会露馅：`opacity: 0` **仍占着布局高度**，
+屏幕下方空出一大块，进度条被推远。带滑杆/开关的面板应该从一开始就在。
+
+要控制可点性就用 `pointer-events`，不要靠透明度：
+
+```ts
+panelEl.style.pointerEvents = alpha < 0.5 ? 'none' : 'auto';
+```
+
+只有「纯读数、没有控件」的面板，淡入才是安全的。
+
 ---
 
 ## 11. 验收清单
@@ -904,7 +1057,8 @@ function buildSummary(): SVGGElement {
 - [ ] 「下一节」逐段跳转正常
 - [ ] 倍速切换生效
 - [ ] 键盘：方向键 / Home / End / 空格
-- [ ] 面板上的控件改了，图形**立刻**响应
+- [ ] 面板上的控件改了，图形**立刻**响应；图形、读数、动画错峰三处一致（见 8.3）
+- [ ] 可拖拽旋转的三维：转到任意角度内容都不出框、双击能回默认视角、手机上拖得动
 - [ ] 需要「不要面板」的幕，图确实占满整幅、内容居中
 
 ### 视觉
@@ -914,6 +1068,7 @@ function buildSummary(): SVGGElement {
 - [ ] 圆角统一（卡片 18–22px，控件 999px）
 - [ ] 没有多余的阴影
 - [ ] 图表内字号符合阶梯（11/12/14）
+- [ ] 半透明面片没有叠成灰块（辅助面只描边，见 10.15）
 
 ### 适配
 
@@ -929,6 +1084,7 @@ function buildSummary(): SVGGElement {
 - [ ] 没有新增运行时依赖（现有只有 KaTeX）
 - [ ] `npm run build` 通过（含 `tsc --noEmit`）
 - [ ] 主包体积没有明显增长（基线：JS 81KB / gzip 28KB）
+- [ ] 代码量大的可视化走了动态 import：主包 `index-*.js` 没涨，多出一个 `definition-*.js`
 - [ ] Console 无报错
 - [ ] 新增的 `id` 在本 part 内唯一（别和另一个 part 撞）
 
@@ -1023,6 +1179,9 @@ bash scripts/deploy.sh       # 构建 → 产物检查 → rsync 到服务器 �
 
 > 这一条是维护者的责任：PR 里加了新可视化，`deploy.sh` 的自检数组要跟着加一条
 > `/chapters/<章节>/<内容>`，否则部署成功但页面 404，健康检查也发现不了。
+>
+> 例：新增「边缘分布」时补的是 `/chapters/probability/marginal-distribution`，
+> 这一行单独提交一次（`chore(deploy): ...`）再跑部署。
 
 ---
 
@@ -1045,10 +1204,11 @@ bash scripts/deploy.sh       # 构建 → 产物检查 → rsync 到服务器 �
 技术要求：
 - 新建 src/viz/<slug>/{math.ts, definition.ts}
 - 数学与渲染分离，math.ts 里不碰 DOM
-- 用 SVG 渲染（除非元素超过 500 个）
+- 用 SVG 渲染（除非元素超过 500 个；三维见 AGENTS.md 第 9 节，优先 Canvas 2D 手写正交投影）
 - 在 registry.ts 和 data.ts 各加一行注册
 - 不新增运行时依赖（KaTeX 已接入，公式直接写 $...$）
 - 每帧状态由 update(t) 连续插值，不要为中间态写特例
+- 需要旋转/拖拽时，交互只改视角或参数、不改 t；面板控件要能反向驱动进度
 - 分段只写秒数、让 t 边界自动推（见 AGENTS.md 第 4 节）
 - 需要暂停的幕用 pauseAt，位置必须落在段边界
 - 结论幕这种「不要右栏」的画面用 ctx.setPanelColumns(0)
@@ -1073,6 +1233,7 @@ bash scripts/deploy.sh       # 构建 → 产物检查 → rsync 到服务器 �
 | 内容条目 | `src/chapters/data.ts` |
 | 路由 | `src/chapters/router.ts` |
 | 面板栏数 / 舞台网格 | `src/viz/shell.ts` 的 `applyPanelColumns` |
+| 三维配方（投影 / 自动取景 / 旋转） | `src/viz/marginal/definition.ts` |
 | Caddy 站点配置 | `deploy/41-math.caddy`（服务器上同名文件为准） |
 | 部署 | `scripts/deploy.sh`（**仅维护者**） |
 
