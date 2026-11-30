@@ -42,9 +42,12 @@ import {
   unboundedLowerSum,
 } from './math';
 
-/** 绘图区在 viewBox 里的边界（与黎曼和保持一致，换页时图形位置不跳） */
+/**
+ * 绘图区在 viewBox 里的边界（与黎曼和保持一致，换页时图形位置不跳）。
+ * 画布宽度同样由「左右留白相等」反推，坐标系在栏里水平居中。
+ */
 const PLOT = { left: 74, right: 700, top: 58, bottom: 348 } as const;
-const VIEW_W = 720;
+const VIEW_W = PLOT.right + PLOT.left; // 774
 const VIEW_H = 420;
 
 /** 场景一：好函数的坐标映射 */

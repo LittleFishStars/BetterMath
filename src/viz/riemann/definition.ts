@@ -31,9 +31,15 @@ import { createIntegrabilityViz } from '../integrability/definition';
 import type { VizContext, VizDefinition, VizPart } from '../types';
 import type { VizSegment } from '../timeline';
 
-/** 绘图区在 viewBox 里的边界 */
+/**
+ * 绘图区在 viewBox 里的边界。
+ *
+ * 画布宽度由「左右留白相等」反推：左边留给 y 轴刻度 74，右边也留 74，
+ * 坐标系才会在栏里水平居中。早先画布写死 720、右侧只留 20 ——
+ * 绘图区中心在 387 而画布中心在 360，缩到 656px 宽时肉眼能看到偏右 25px。
+ */
 const PLOT = { left: 74, right: 700, top: 58, bottom: 348 } as const;
-const VIEW_W = 720;
+const VIEW_W = PLOT.right + PLOT.left; // 774
 const VIEW_H = 420;
 
 const xToPx = scale([0, A], [PLOT.left, PLOT.right]);
@@ -85,8 +91,6 @@ const T_RECT_IN_END = T_KF_RECT;
 const T_BOUNDS_IN_START = inSeg(T_KF_FINE, T_KF_BOUNDS, 0.11);
 const T_BOUNDS_IN_END = inSeg(T_KF_FINE, T_KF_BOUNDS, 0.78);
 const T_CONVERGE_END = inSeg(T_KF_BOUNDS, 1, 0.7);
-const T_SHIFT_START = inSeg(T_KF_BOUNDS, 1, 0.1);
-const T_SHIFT_END = inSeg(T_KF_BOUNDS, 1, 0.8);
 /** 最后一幕尾段：上和/下和收着淡一些，128 个框会糊成一片纹理 */
 const T_FADE_START = inSeg(T_KF_BOUNDS, 1, 0.5);
 /** 面板在幕 0 尾、幕 1 初之间淡入 */
@@ -143,7 +147,6 @@ export function createRiemannViz(): VizDefinition {
   let upperLayer: SVGGElement;
   let gapLayer: SVGGElement;
   let tickLayer: SVGGElement;
-  let shiftWrap: SVGGElement;
 
   // ── 面板 ──
   let nRange: HTMLInputElement;
@@ -269,7 +272,6 @@ export function createRiemannViz(): VizDefinition {
       gapLayer = el('g', { class: 'viz__gap' });
       upperLayer = el('g', { class: 'viz__upper' });
       tickLayer = el('g', { class: 'viz__ticks' });
-      shiftWrap = el('g', { class: 'viz__shift' });
 
       // 坐标轴与刻度
       gridLayer.append(
@@ -304,8 +306,7 @@ export function createRiemannViz(): VizDefinition {
       gridLayer.append(zero, aa);
 
       // 层级：底纹 → 曲线 → 下和 → 误差缝 → 上和 → 刻度
-      shiftWrap.append(gridLayer, curveLayer, lowerLayer, gapLayer, upperLayer, tickLayer);
-      svg.append(shiftWrap);
+      svg.append(gridLayer, curveLayer, lowerLayer, gapLayer, upperLayer, tickLayer);
       host.append(svg);
     },
 
@@ -381,10 +382,6 @@ export function createRiemannViz(): VizDefinition {
       const upperOpacity = smoothstep(T_BOUNDS_IN_START, T_BOUNDS_IN_END, t) *
         (1 - smoothstep(T_FADE_START, 1, t) * 0.45);
       upperLayer.style.opacity = String(upperOpacity);
-
-      // 图形左移给文字让位
-      const shift = smoothstep(T_SHIFT_START, T_SHIFT_END, t);
-      shiftWrap.setAttribute('transform', `translate(${(-60 * shift).toFixed(1)}, 0)`);
 
       // 面板
       const panelOpacity = smoothstep(T_PANEL_IN_START, T_PANEL_IN_END, t);
