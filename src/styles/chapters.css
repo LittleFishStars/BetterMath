@@ -1788,6 +1788,7 @@
     font-size: 0.82rem;
     line-height: 1.7;
   }
+
 }
 
 /* ── 减少动态效果 ─────────────────────────────────────── */
@@ -1817,5 +1818,190 @@
   .card:hover .card__figure,
   .card:focus-visible .card__figure {
     transform: none;
+  }
+}
+
+/* ══ 条件分布（概率论）═════════════════════════════════
+   没有时间轴的三栏对照：三维联合密度 → 切片 → 归一化。
+   宽屏三栏并排、每栏下方是公式与推导；窄屏折成单列，
+   公式收进「显示推导」按钮里。 */
+
+.cond {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.9rem, 2vh, 1.4rem);
+  width: 100%;
+}
+
+.cond__intro {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 0.86rem;
+  line-height: 1.72;
+  color: var(--bm-fg-muted);
+}
+
+.cond__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2.4vw, 2.2rem);
+  align-items: start;
+}
+
+.cond__col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+/* 曲面画在 canvas 上：圆角与底色由容器给，canvas 本身透明 */
+.cond__canvas-wrap {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--bm-radius-lg);
+  background: var(--bm-bg-surface);
+}
+
+.cond__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  cursor: grab;
+  touch-action: none;
+}
+
+.cond__canvas:focus-visible {
+  outline: 2px solid var(--bm-accent);
+  outline-offset: 2px;
+}
+
+.cond__control {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0 0.1rem;
+}
+
+.cond__control-label {
+  flex: none;
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  color: var(--bm-fg-muted);
+}
+
+.cond__range {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--bm-accent);
+}
+
+.cond__a-value {
+  min-width: 3.1em;
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--bm-fg-strong);
+  text-align: right;
+}
+
+.cond__plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--bm-font-sans);
+}
+
+.cond__area {
+  fill: var(--bm-chart-area);
+}
+
+.cond__curve {
+  fill: none;
+  stroke: var(--bm-chart-line);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cond__readout {
+  font-size: 0.76rem;
+  line-height: 1.6;
+  color: var(--bm-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cond__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding-top: 0.2rem;
+}
+
+.cond__label {
+  margin: 0;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  color: var(--bm-accent);
+}
+
+.cond__formula {
+  /* 只允许横向滚动：overflow-x: auto 会连纵向滚动条一起留出空间，
+     公式旁边就多出一个没用的上下箭头 */
+  overflow-x: auto;
+  overflow-y: hidden;
+  font-size: 0.9rem;
+}
+
+/* KaTeX 的 display 公式自带上下留白，这里收紧 */
+.cond__formula .katex-display {
+  margin: 0.1rem 0;
+}
+
+.cond__note {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.65;
+  color: var(--bm-fg-muted);
+}
+
+/* 窄屏才有：展开/收起推导 */
+.cond__toggle {
+  display: none;
+  align-self: flex-start;
+  padding: 0.44rem 1rem;
+  border: 0;
+  border-radius: var(--bm-radius-circular);
+  background: var(--bm-brand-a12);
+  color: var(--bm-accent);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.cond__toggle:hover {
+  background: var(--bm-brand-a18);
+}
+
+.cond__toggle:focus-visible {
+  outline: 2px solid var(--bm-accent);
+  outline-offset: 3px;
+}
+
+/* ── 条件分布：窄屏适配 ──
+   必须写在基础样式之后：媒体查询里的规则和基础规则特异性相同，
+   靠后写的才生效（早先插在上面的媒体查询块里，被后面的三列布局盖掉了）。 */
+@media (max-width: 40rem) {
+  .cond__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cond__toggle {
+    display: inline-flex;
+  }
+
+  .cond--formulas-off .cond__meta {
+    display: none;
   }
 }

@@ -107,6 +107,7 @@ export const CATEGORIES: readonly Category[] = [
         title: '概率论',
         description: '随机变量与它的分布',
         figure: 'bell',
+        ready: true,
       },
       {
         id: 'statistics',
@@ -215,6 +216,14 @@ export const CHAPTER_CONTENTS: Readonly<Record<string, readonly ContentItem[]>> 
       title: '定积分与黎曼和',
       description: '用矩形分割逼近曲边梯形的面积',
       visual: 'riemann',
+    },
+  ],
+  probability: [
+    {
+      id: 'conditional-distribution',
+      title: '条件分布',
+      description: '从联合密度里切出一片，再把它归一化',
+      visual: 'conditional',
     },
   ],
 };

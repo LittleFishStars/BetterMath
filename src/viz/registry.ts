@@ -10,6 +10,7 @@
  */
 import type { VizDefinition } from './types';
 import { createRiemannViz } from './riemann/definition';
+import { createConditionalViz } from './conditional/definition';
 
 export interface VizEntry {
   /** 加载可视化定义（同步或异步） */
@@ -20,6 +21,10 @@ export interface VizEntry {
 export const VISUALS: Record<string, VizEntry> = {
   riemann: {
     load: () => createRiemannViz(),
+  },
+
+  conditional: {
+    load: () => createConditionalViz(),
   },
 
   // 将来加三维时大约长这样：

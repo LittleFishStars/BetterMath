@@ -87,3 +87,23 @@ export function renderMathText(text: string): string {
     })
     .join('');
 }
+
+/**
+ * 把一段**纯公式**渲染成独立公式块（display mode）。
+ *
+ * 可视化里每栏下方的推导公式用这个：传进来的就是 TeX 源码，不带 `$`。
+ * 没加载完同样退回等宽文本，不会抛出。
+ */
+export function renderMathBlock(tex: string): string {
+  if (!katex) return `<code class="viz__tex-pending">${escapeHtml(tex)}</code>`;
+
+  try {
+    return katex.renderToString(tex, {
+      throwOnError: false,
+      displayMode: true,
+      strict: 'ignore',
+    });
+  } catch {
+    return `<code class="viz__tex-pending">${escapeHtml(tex)}</code>`;
+  }
+}

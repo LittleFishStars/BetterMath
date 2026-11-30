@@ -2,7 +2,10 @@
 
 一个数学可视化静态站。零后端、纯静态产物，部署在 [math.ylxc.top](https://math.ylxc.top/)。
 
-目前有一个可视化：**定积分与黎曼和**——五幕演示「矩形怎么一步步逼近曲线下的面积」。
+目前有两个可视化：
+
+- **定积分与黎曼和**（数学分析）：四幕演示「矩形怎么一步步逼近曲线下的面积」，讲完可继续「深入」到可积判据。
+- **条件分布**（概率论）：没有时间轴的三栏对照 —— 三维联合密度曲面、沿 $y=y_0$ 切一刀、归一化得到条件密度。
 
 ## 页面
 
@@ -51,7 +54,9 @@ bash scripts/deploy.sh    # 构建 → 产物闸门 → rsync --delete → 源�
 src/main.ts               入口：路由接线、视图切换
 src/chapters/             章节数据、渲染、路由、转场
 src/viz/                  可视化框架（外壳、进度条、SVG 工具、注册表）
-src/viz/riemann/          参考实现：定积分与黎曼和
+src/viz/riemann/          参考实现 A：定积分与黎曼和
+src/viz/integrability/    参考实现 B：可积判据（挂在 riemann 的第二部分）
+src/viz/conditional/      参考实现 C：条件分布（无时间轴的三栏对照）
 src/viz/integrability/    可积性 —— 黎曼和的第二部分（各自一条进度条）
 src/field/                首页背景的符号场（Canvas）
 src/styles/               设计令牌、字体、页面样式

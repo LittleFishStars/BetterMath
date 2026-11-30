@@ -53,8 +53,11 @@ export class VizShell {
   private readonly figureHosts: HTMLElement[] = [];
   /** 每个部分的面板容器 */
   private readonly panelHosts: HTMLElement[] = [];
-  /** 每个部分各自的进度条 */
-  private readonly timelines: Timeline[] = [];
+  /**
+   * 每个部分各自的进度条。null 表示这个部分没有时间轴 ——
+   * 不建 Timeline，也没有播放控件，只渲染一次。
+   */
+  private readonly timelines: (Timeline | null)[] = [];
   /** 每个部分的导入语节点 */
   private readonly intros: HTMLElement[] = [];
   /** 各部分的挂载清理函数 */
@@ -136,15 +139,20 @@ export class VizShell {
       this.panelSlot.append(panelHost);
       this.panelHosts.push(panelHost);
 
-      const timeline = new Timeline({
-        segments: part.segments,
-        keyframes: part.keyframes,
-        pauseAt: part.pauseAt,
-        // 每个部分只更新自己那一份，切走的那个不碰 DOM
-        onProgress: (t) => this.render(index, t),
-      });
-      this.timelineHost.append(timeline.root);
-      this.timelines.push(timeline);
+      // 没写分段 = 无时间轴：不建进度条，挂载后由实现自己响应交互
+      if (part.segments.length === 0) {
+        this.timelines.push(null);
+      } else {
+        const timeline = new Timeline({
+          segments: part.segments,
+          keyframes: part.keyframes,
+          pauseAt: part.pauseAt,
+          // 每个部分只更新自己那一份，切走的那个不碰 DOM
+          onProgress: (t) => this.render(index, t),
+        });
+        this.timelineHost.append(timeline.root);
+        this.timelines.push(timeline);
+      }
     });
 
     // 先定下当前部分，再挂载 —— 挂载时实现可能就要反向驱动进度
@@ -154,9 +162,9 @@ export class VizShell {
     this.parts.forEach((part, index) => {
       const ctx: VizContext = {
         get progress() {
-          return self.timelines[index].progress;
+          return self.timelines[index]?.progress ?? 0;
         },
-        setProgress: (t) => self.timelines[index].setT(t),
+        setProgress: (t) => self.timelines[index]?.setT(t),
         setPanelColumns: (cols) => self.applyPanelColumns(cols),
       };
 
@@ -188,7 +196,7 @@ export class VizShell {
         }
       });
       this.lastCaption = ''; // 强制下一帧重算
-      this.render(this.currentPart, this.timelines[this.currentPart].progress);
+      this.render(this.currentPart, this.timelines[this.currentPart]?.progress ?? 0);
     });
   }
 
@@ -207,7 +215,7 @@ export class VizShell {
   private switchTo(index: number): void {
     if (index < 0 || index >= this.parts.length || index === this.currentPart) return;
 
-    this.timelines.forEach((timeline) => timeline.stop());
+    this.timelines.forEach((timeline) => timeline?.stop());
     this.currentPart = index;
     // 换部分后栏数可能完全不同（0 栏 / 1 栏 / 多栏）。
     // 先作废旧值再落到默认的一栏：不是所有 part 都会声明栏数，
@@ -217,7 +225,8 @@ export class VizShell {
     this.applyPartVisibility();
 
     this.lastCaption = '';
-    this.timelines[index].setT(0);
+    const timeline = this.timelines[index];
+    if (timeline) timeline.setT(0);
     this.render(index, 0);
     this.focus();
   }
@@ -262,7 +271,7 @@ export class VizShell {
   private applyPartVisibility(): void {
     this.figureHosts.forEach((el, i) => el.classList.toggle('is-active', i === this.currentPart));
     this.panelHosts.forEach((el, i) => el.classList.toggle('is-active', i === this.currentPart));
-    this.timelines.forEach((tl, i) => tl.root.classList.toggle('is-hidden', i !== this.currentPart));
+    this.timelines.forEach((tl, i) => tl?.root.classList.toggle('is-hidden', i !== this.currentPart));
   }
 
   /** 一次完整刷新：画面 + 说明文字 + 导入语 + 「深入」按钮 */
@@ -288,7 +297,10 @@ export class VizShell {
       intro.style.pointerEvents = 'none';
     }
 
-    const captionOpacity = smoothstep(T_CAPTION_IN_START, T_CAPTION_IN_END, t);
+    // 无时间轴的场景没有「这一幕」可言，说明文字常显
+    const captionOpacity = this.timelines[index]
+      ? smoothstep(T_CAPTION_IN_START, T_CAPTION_IN_END, t)
+      : 1;
     this.caption.style.opacity = String(captionOpacity);
 
     // 「深入」按钮：本部分走到底才出现；最后一部分没有下一部分，永远不出现
@@ -300,25 +312,25 @@ export class VizShell {
   }
 
   setProgress(t: number): void {
-    this.timelines[this.currentPart].setT(t);
+    this.timelines[this.currentPart]?.setT(t);
   }
 
   play(): void {
-    this.timelines[this.currentPart].play();
+    this.timelines[this.currentPart]?.play();
   }
 
   stop(): void {
-    this.timelines[this.currentPart].stop();
+    this.timelines[this.currentPart]?.stop();
   }
 
   focus(): void {
-    this.timelines[this.currentPart].root
+    this.timelines[this.currentPart]?.root
       .querySelector<HTMLElement>('.viz__play')
       ?.focus();
   }
 
   destroy(): void {
-    this.timelines.forEach((timeline) => timeline.destroy());
+    this.timelines.forEach((timeline) => timeline?.destroy());
     this.cleanups.forEach((cleanup) => cleanup());
   }
 }

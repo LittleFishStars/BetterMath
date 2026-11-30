@@ -43,7 +43,13 @@ export interface VizContext {
  * 一个部分：自己一套进度、图形、面板与说明文字。
  */
 export interface VizPart {
-  /** 分段：决定本部分进度条各段宽度与播放节奏 */
+  /**
+   * 分段：决定本部分进度条各段宽度与播放节奏。
+   *
+   * 传**空数组**表示这个可视化没有时间轴：外壳不建进度条与播放控件，
+   * 挂载后只渲染一次，之后由实现自己响应交互（滑动条、拖拽等）。
+   * 说明文字在这种场景下常显，不做淡入。
+   */
   segments: readonly VizSegment[];
   /** 关键帧的内部进度（0..1），决定圆点位置与「下一节」的跳点 */
   keyframes: readonly number[];
@@ -60,7 +66,12 @@ export interface VizPart {
   /** 挂载右侧面板（滑动条、数值、图例等）。不写就是没有面板 */
   mountPanel?(host: HTMLElement, ctx: VizContext): void;
 
-  /** 每帧更新。t 是本部分内部的进度 0..1 */
+  /**
+   * 每帧更新。t 是本部分内部的进度 0..1。
+   *
+   * 无时间轴的场景不会每帧被调用 —— 外壳只会在挂载后调一次 t=0，
+   * 之后的状态变化由实现自己驱动重绘。
+   */
   update(t: number): void;
 
   /** 当前这一幕的说明文字 */

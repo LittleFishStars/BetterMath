@@ -38,7 +38,7 @@
 | 样式 | 原生 CSS + 设计令牌，无预处理器 |
 | 公式 | KaTeX（按需加载，仅可视化页） |
 | 路由 | 手写 History API |
-| 主包产物 | ≈ 71 KB JS（gzip 24 KB）+ 30 KB CSS（gzip 7 KB） |
+| 主包产物 | ≈ 81 KB JS（gzip 28 KB）+ 33 KB CSS（gzip 8 KB） |
 | 按需产物 | KaTeX 262 KB（gzip 78 KB）+ 30 KB CSS，仅可视化页下载 |
 
 > 体积数字会随功能增长，不必照着抠；但**涨得离谱要能解释**（比如有人把
@@ -99,8 +99,11 @@ src/
 │   ├── riemann/            ← 参考实现 A：定积分与黎曼和（4 幕）
 │   │   ├── definition.ts   可视化本体
 │   │   └── math.ts         纯数学（无 DOM）
-│   └── integrability/      ← 参考实现 B：可积判据（4 幕）
-│       ├── definition.ts   作为 riemann 的第二部分挂载
+│   ├── integrability/      ← 参考实现 B：可积判据（4 幕）
+│   │   ├── definition.ts   作为 riemann 的第二部分挂载
+│   │   └── math.ts
+│   └── conditional/        ← 参考实现 C：条件分布（**无时间轴**，见第 4 节）
+│       ├── definition.ts   三栏：3D 联合密度 → 切片 → 归一化
 │       └── math.ts
 ├── field/                  首页背景的符号场（Canvas）
 └── styles/
@@ -176,6 +179,23 @@ const SEGMENTS = (() => {
 
 const KEYFRAMES = [0, ...SEGMENTS.map((s) => s.tTo)];
 ```
+
+**也可以不要时间轴。** `segments` 传空数组，外壳就不建进度条与播放控件，
+只挂载后渲染一次，之后由实现自己响应交互（滑杆、拖拽）：
+
+```ts
+return {
+  segments: [],      // ← 空数组 = 没有时间轴
+  keyframes: [],
+  mountFigure(host, ctx) { /* 自己搭三栏、自己接指针事件 */ },
+  mountPanel(_host, ctx) { ctx.setPanelColumns(0); },  // 图占满整幅
+  update() { /* 不会被连续调用 */ },
+  caption() { return '一句话说明'; },                  // 常显，不做淡入
+};
+```
+
+目前只有「条件分布」这么写：它要读者自己拖切片位置、转视角，
+播放/暂停只会碍事。其余可视化仍然应该走时间轴 —— 那是这个站的叙事骨架。
 
 两套数分别手写时，改节奏忘改一处就会出问题：进度条的**物理宽度按 `seconds` 分配**，
 而播放到的位置由 `t` 决定，两者错开就是「条的宽度和节奏对不上」——
@@ -567,6 +587,9 @@ export const CHAPTER_CONTENTS = {
 
 **判断该有几幕的标准**：每一幕都得提供上一幕没有的信息。
 
+「条件分布」是第三种形态：它**没有幕**（`segments: []`），靠读者自己拖滑杆推进 ——
+一屏之内三栏同时可见，因果链是「左 → 中 → 右」的空间顺序，不是时间顺序。
+
 可积判据原本是 5 幕，中间那幕讲「达布条件」——画面又是一张黎曼和，
 右栏只是把 ε 和 n 再报一遍，和前一幕没有实质差别，所以被删掉、时长并进问题幕。
 **两幕画面相同、只换了文字，就该合并。**
@@ -905,7 +928,7 @@ function buildSummary(): SVGGElement {
 - [ ] `math.ts` 里没有 DOM 相关代码
 - [ ] 没有新增运行时依赖（现有只有 KaTeX）
 - [ ] `npm run build` 通过（含 `tsc --noEmit`）
-- [ ] 主包体积没有明显增长（基线：JS 71KB / gzip 24KB）
+- [ ] 主包体积没有明显增长（基线：JS 81KB / gzip 28KB）
 - [ ] Console 无报错
 - [ ] 新增的 `id` 在本 part 内唯一（别和另一个 part 撞）
 
@@ -958,7 +981,7 @@ git push origin viz/<slug>
 2. 一共几幕、每一幕各是什么（幕数不固定，说清你自己的切法）
 3. 关键帧截图——至少「笨办法」和「结论」两幕
 4. 第 11 节验收清单的勾选情况
-5. 主包体积有没有变化（`npm run build` 会打印，基线 JS 71 KB / gzip 24 KB）
+5. 主包体积有没有变化（`npm run build` 会打印，基线 JS 81 KB / gzip 28 KB）
 
 **贡献者不要做的事**：
 
@@ -972,7 +995,7 @@ git push origin viz/<slug>
 **审 PR 至少做三件事**：
 
 1. **本地跑一遍**：`git switch <分支> && npm run dev`，每个关键帧逐一点过去，拖一遍进度条
-2. **看体积**：`npm run build`，对比基线（JS 71 KB / gzip 24 KB）。涨得离谱要问原因（比如有人把 Three.js 打进了主包）
+2. **看体积**：`npm run build`，对比基线（JS 81 KB / gzip 28 KB）。涨得离谱要问原因（比如有人把 Three.js 打进了主包）
 3. **看风格**：对照第 6 节——有没有画框、有没有非蓝色、动效是不是太花
 
 三项都过再合并。
