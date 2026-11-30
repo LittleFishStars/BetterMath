@@ -783,6 +783,43 @@ pauseAt: [SEG_END[0], ...]               // 暂停就停在这个边界
 要么 `display: none`（移出布局），要么整块 `visibility: hidden`（保留占位但不可见）。
 宽度为 0 只适合「本来就是图标/单字符」的容器。
 
+### 10.12 舞台列宽归样式表，别在 JS 里写内联 grid
+
+外壳按 `ctx.setPanelColumns(n)` 换栏数。早期做法是直接写
+`stage.style.gridTemplateColumns = ...` —— 桌面看着没问题，**手机上是坏的**：
+
+- 内联样式的优先级高于媒体查询，窄屏那条「改成单列」的规则永远不生效；
+- 右栏的最小宽（`238px`）是硬性的，356px 宽的容器分完只剩 99px 给图；
+- 图被压成一条竖缝，导入语退化成**每行一两个字**（截图里的「竖排」）。
+
+正确做法：让 JS 只写变量、不写布局属性。
+
+```ts
+// shell.ts
+this.stage.dataset.panelCols = String(cols);
+this.stage.style.setProperty('--viz-panel-min', `${PANEL_COL_MIN * lanes}px`);
+this.stage.style.setProperty('--viz-panel-flex', `${PANEL_COL_FR * lanes}fr`);
+```
+
+```css
+/* chapters.css */
+.viz__stage {
+  --viz-panel-min: 238px;
+  --viz-panel-flex: 0.7fr;
+  grid-template-columns: minmax(0, 2.15fr) minmax(var(--viz-panel-min), var(--viz-panel-flex));
+}
+.viz__stage[data-panel-cols='0'] { grid-template-columns: minmax(0, 1fr); gap: 0; }
+
+@media (max-width: 40rem) {
+  .viz__stage,
+  .viz__stage[data-panel-cols],
+  .viz__stage[data-panel-cols='0'] { grid-template-columns: minmax(0, 1fr); }
+}
+```
+
+判断标准：**用 `getComputedStyle(stage).gridTemplateColumns` 检查**，
+窄视口下必须只有一个值（单列）、宽视口下是两段（`xxxpx 238px`）。
+
 ---
 
 ## 11. 验收清单

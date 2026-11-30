@@ -242,15 +242,20 @@ export class VizShell {
     // 再由 .viz__part-panel 内部均分成 N 栏。
     // 若这里直接给 N 列、panel 内部再分 N 份，同一块宽度会被切两次，
     // 两栏时每栏只剩一百来像素。
-    this.stage.style.gridTemplateColumns =
-      cols === 0
-        ? 'minmax(0, 1fr)'
-        : `minmax(0, 2.15fr) minmax(${PANEL_COL_MIN * cols}px, ${PANEL_COL_FR * cols}fr)`;
+    //
+    // 这里只写 CSS 变量，**不写内联 grid-template-columns**：布局归样式表，
+    // 窄屏媒体查询才能把舞台改成上下两行。早先写内联样式时，内联优先级
+    // 盖过媒体查询，手机上仍是左右两栏 —— 右栏的 238px 最小宽是硬性的，
+    // 356px 的容器只剩 99px 给图，导入语退化成每行一两个字。
+    const lanes = Math.max(1, cols);
+    this.stage.dataset.panelCols = String(cols);
+    this.stage.style.setProperty('--viz-panel-min', `${PANEL_COL_MIN * lanes}px`);
+    this.stage.style.setProperty('--viz-panel-flex', `${PANEL_COL_FR * lanes}fr`);
 
     // 0 栏时整块移出布局，而不是把宽度压到 0 —— 宽度为 0 会让里面的
     // 说明文字逐字换行，高度暴涨
     this.panel.style.display = cols === 0 ? 'none' : '';
-    this.panel.style.setProperty('--viz-panel-cols', String(Math.max(1, cols)));
+    this.panel.style.setProperty('--viz-panel-cols', String(lanes));
   }
 
   /** 只让当前部分的容器、面板与进度条可见 */

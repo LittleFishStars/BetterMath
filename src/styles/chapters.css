@@ -919,31 +919,31 @@
 .viz__stage {
   flex: 1;
   display: grid;
-  /* 图占大头。关键帧 0 时右侧面板是空的，图不够大就会显得整屏发虚 */
-  grid-template-columns: minmax(0, 2.15fr) minmax(238px, 0.7fr);
+  /* 图占大头。关键帧 0 时右侧面板是空的，图不够大就会显得整屏发虚。
+
+     面板那一列的最小宽与弹性由外壳按栏数改写这两个变量（见 shell.ts
+     的 applyPanelColumns）。**不要**在 JS 里写内联 grid-template-columns：
+     内联样式会盖过下面的窄屏媒体查询，手机上就仍是左右两栏 —— 右栏
+     238px 的最小宽是硬性的，356px 的容器只剩 99px 给图，导入语会退化
+     成每行一两个字。 */
+  --viz-panel-min: 238px;
+  --viz-panel-flex: 0.7fr;
+  grid-template-columns: minmax(0, 2.15fr) minmax(var(--viz-panel-min), var(--viz-panel-flex));
   gap: clamp(1.2rem, 3vw, 2.2rem);
   align-items: center;
   min-height: 0;
-  /* 面板不可见时把它的列宽一起收掉（.is-panel-hidden）。
-     只把 opacity 归零是不够的：第二列仍占着 0.7fr，
-     图就只在左列里居中，整页看是偏左的。
-
-     这里**刻意不给 grid-template-columns 加过渡**：display 是瞬间切换的，
-     若列宽还在 360ms 里慢慢收，中间会出现「面板已 display:flex、列宽却仍是 0」
-     的帧 —— 那几帧里说明文字退化成每行一个字，高度暴涨，
-     进度条会被挤出屏幕。宁可瞬间跳一档，也不要有这个中间态。 */
+  /* 刻意不给 grid-template-columns 加过渡：栏数是瞬间切换的，
+     若列宽还在 360ms 里慢慢收，中间会出现「面板已 display:flex、
+     列宽却仍是 0」的帧 —— 那几帧里说明文字退化成每行一个字，
+     高度暴涨，进度条会被挤出屏幕。宁可瞬间跳一档。 */
 }
 
-.viz__stage.is-panel-hidden {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+/* 0 栏（结论幕）：面板整块移出布局，图占满。
+   不能只把列宽压到 0 —— 宽度为 0 时说明文字会退化成「每行一个字」，
+   纵向撑到 600 多像素，把 stage 顶得比视口还高，进度条被挤出屏幕。 */
+.viz__stage[data-panel-cols='0'] {
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
-}
-
-/* 关键：面板必须整块移出布局，不能只把列宽压到 0。
-   宽度为 0 时说明文字会退化成「每行一个字」，纵向撑到 600 多像素，
-   把 stage 顶得比视口还高，进度条直接被挤出屏幕。 */
-.viz__stage.is-panel-hidden .viz__panel {
-  display: none;
 }
 
 .viz__plot {
@@ -1702,11 +1702,26 @@
     font-size: 0.68rem;
   }
 
-  /* 可视化页：图在上、面板在下。
-     竖屏里并排两栏会把图压得太小，矩形根本数不清。 */
-  .viz__stage {
+  /* 可视化页：图在上、面板在下。竖屏里并排两栏会把图压得太小，
+     矩形根本数不清；右栏 238px 的最小宽还会把左栏挤成一条竖缝。
+     挂上 [data-panel-cols] 是为了压过基类与 [data-panel-cols='0'] 两条规则。 */
+  .viz__stage,
+  .viz__stage[data-panel-cols],
+  .viz__stage[data-panel-cols='0'] {
     grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1rem, 2.4vh, 1.6rem);
     align-content: start;
+  }
+
+  /* 结论幕（0 栏）在窄屏只有图这一行，居中比贴顶稳 —— 贴顶会在
+     下方留出一大片空白，看着像内容没加载完 */
+  .viz__stage[data-panel-cols='0'] {
+    align-content: center;
+  }
+
+  /* 多栏面板在窄屏折成一列：两栏并排时每栏只剩一百来像素 */
+  .viz__part-panel.is-active {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* 面板 A 的内容（滑动条 + 三个面积值）实测算下来约 200px，
