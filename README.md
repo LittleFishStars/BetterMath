@@ -59,7 +59,6 @@ src/viz/riemann/          参考实现 A：定积分与黎曼和
 src/viz/integrability/    参考实现 B：可积判据（挂在 riemann 的第二部分）
 src/viz/conditional/      参考实现 C：条件分布（无时间轴的三栏对照）
 src/viz/marginal/         参考实现 D：边缘分布（有时间轴的三幕，Canvas 手写正交投影）
-src/viz/integrability/    可积性 —— 黎曼和的第二部分（各自一条进度条）
 src/field/                首页背景的符号场（Canvas）
 src/styles/               设计令牌、字体、页面样式
 public/fonts/             Send Flowers 手写花体（自托管，latin 子集 32KB）
