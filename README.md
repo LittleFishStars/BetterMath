@@ -50,8 +50,12 @@ bash scripts/deploy.sh    # 构建 → 产物闸门 → rsync --delete → 源�
 读 [AGENTS.md](./AGENTS.md)。它写了框架用法、配色与动效规范、幕数可变的因果链叙事，
 以及一批实际踩过的坑——比这里的简介重要得多。
 
-用 AI 来做？把 [ai.txt](https://math.ylxc.top/ai.txt) 发给你的 AI 即可：里面有给 AI 的参与指南
-（环境自检、克隆、配环境、填空式需求模板），制作规范最终仍落在 AGENTS.md。
+用 AI 来做？把下面这段发给你的 AI：
+
+```
+我希望为 BetterMath 参与贡献，这是一个数学可视化项目（https://math.ylxc.top），
+请去 https://math.ylxc.top/ai.txt 获取详细信息并照做。
+```
 
 ## 结构
 
