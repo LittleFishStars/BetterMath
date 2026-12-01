@@ -329,6 +329,11 @@ const Outro: React.FC = () => {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
+  // 收尾的号召：等地址停留一会儿再出来，别和网址抢注意力
+  const invite = interpolate(frame, [86, 110], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
   return (
     <AbsoluteFill style={{background: C.canvas}}>
       <div
@@ -339,7 +344,7 @@ const Outro: React.FC = () => {
             'radial-gradient(58% 52% at 50% 44%, rgba(28,111,196,0.10) 0%, rgba(28,111,196,0.02) 46%, rgba(247,250,255,0) 72%)',
         }}
       />
-      <SymbolField duration={190} opacity={0.85} />
+      <SymbolField duration={220} opacity={0.85} />
       <AbsoluteFill
         style={{alignItems: 'center', justifyContent: 'center', flexDirection: 'column'}}
       >
@@ -383,6 +388,30 @@ const Outro: React.FC = () => {
         >
           打开就能玩，零安装
         </div>
+        {/* 一条细线把「现在能用」和「以后想要」分开 */}
+        <div
+          style={{
+            marginTop: 46,
+            width: 56,
+            height: 1.5,
+            background: `linear-gradient(90deg, rgba(28,111,196,0), ${C.blue}, rgba(28,111,196,0))`,
+            opacity: invite,
+            transform: `scaleX(${invite})`,
+          }}
+        />
+        <div
+          style={{
+            marginTop: 26,
+            fontFamily: F.sans,
+            fontSize: 24,
+            letterSpacing: '0.14em',
+            color: C.blue,
+            opacity: invite,
+            transform: `translateY(${(1 - invite) * 8}px)`,
+          }}
+        >
+          更多内容，期待你的参与
+        </div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -397,7 +426,7 @@ const S = {
   marginal: {from: 545, dur: 195},
   matrix: {from: 725, dur: 175},
   conditional: {from: 885, dur: 130},
-  outro: {from: 1000, dur: 190},
+  outro: {from: 1000, dur: 220},
 } as const;
 
 export const TOTAL_FRAMES = S.outro.from + S.outro.dur;
