@@ -2416,6 +2416,13 @@
   margin: 0.05rem 0;
 }
 
+/* KaTeX 的 display 公式默认居中，而这一栏的文字是左对齐的 ——
+   居中的那两块会显得「整体往右跑了」。两层都要改：内层 .katex 自己也写了 center。 */
+.mm__formula .katex-display,
+.mm__formula .katex-display > .katex {
+  text-align: left;
+}
+
 /* 数值式子下面要摆一排列标签：它们是绝对定位的，不占流内高度，
    所以这里显式留出一行，否则会压到下一段文字上 */
 .mm__formula--labeled {
