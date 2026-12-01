@@ -122,12 +122,34 @@ export const PageShot: React.FC<{
       >
         <img
           src={src}
-          style={{width: '100%', height: '100%', objectFit: 'cover', display: 'block'}}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            display: 'block',
+            // 截图本身是大面积冷白，稍微压一点对比与饱和度，蓝才实
+            filter: 'brightness(0.975) contrast(1.05) saturate(1.06)',
+          }}
         />
       </AbsoluteFill>
     </AbsoluteFill>
   );
 };
+
+/**
+ * 暗角：站点底色接近纯白，整屏铺满时画面会「浮」起来、像过曝。
+ * 四周压一层极淡的海军蓝，中心保持干净，画面才落得下去。
+ */
+export const Vignette: React.FC<{strength?: number}> = ({strength = 0.2}) => (
+  <div
+    style={{
+      position: 'absolute',
+      inset: 0,
+      background: `radial-gradient(70% 60% at 50% 42%, rgba(18,56,110,0) 26%, rgba(18,56,110,${strength}) 100%)`,
+      pointerEvents: 'none',
+    }}
+  />
+);
 
 /** 角标：英文小标签，字距拉开，蓝色 */
 export const Kicker: React.FC<{children: React.ReactNode}> = ({children}) => (
@@ -162,7 +184,7 @@ export const Caption: React.FC<{
     return {opacity: p, transform: `translateY(${(1 - p) * distance}px)`};
   };
   return (
-    <div style={{position: 'absolute', left: 108, bottom: 96, maxWidth: 1180}}>
+    <div style={{position: 'absolute', left: 108, bottom: 68, maxWidth: 1180}}>
       {kicker ? <div style={line(0, 10)}>{<Kicker>{kicker}</Kicker>}</div> : null}
       <div
         style={{

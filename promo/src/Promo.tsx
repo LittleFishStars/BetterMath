@@ -16,7 +16,7 @@ import {
   PageShot,
   Scene,
   SymbolField,
-  TopFade,
+  Vignette,
 } from './components/base';
 import {C, F, GRADIENT} from './theme';
 
@@ -129,7 +129,8 @@ const HomeScene: React.FC<{duration: number}> = ({duration}) => {
   return (
     <AbsoluteFill style={{background: C.canvas}}>
       <PageShot src={shot('home')} duration={duration} scale={[1.035, 1.1]} y={[10, -14]} />
-      <BottomFade height={420} />
+      <Vignette />
+    <BottomFade height={300} />
       <div
         style={{
           position: 'absolute',
@@ -175,7 +176,8 @@ const HomeScene: React.FC<{duration: number}> = ({duration}) => {
 const ChaptersScene: React.FC<{duration: number}> = ({duration}) => (
   <AbsoluteFill style={{background: C.canvas}}>
     <PageShot src={shot('chapters')} duration={duration} scale={[1.07, 1.13]} y={[-30, 36]} />
-    <BottomFade height={520} steep />
+    <Vignette strength={0.22} />
+    <BottomFade height={380} steep />
     <Caption
       kicker="CHAPTERS"
       title={
@@ -226,7 +228,8 @@ const RiemannScene: React.FC<{duration: number}> = ({duration}) => {
           }}
         />
       ) : null}
-      <BottomFade height={420} />
+      <Vignette />
+    <BottomFade height={300} />
       <Caption
         kicker="MATHEMATICAL ANALYSIS"
         title={
@@ -246,7 +249,8 @@ const RiemannScene: React.FC<{duration: number}> = ({duration}) => {
 const MarginalScene: React.FC<{duration: number}> = ({duration}) => (
   <AbsoluteFill style={{background: C.canvas}}>
     <PageShot src={shot('marginal')} duration={duration} scale={[1.06, 1.015]} y={[-10, 8]} />
-    <BottomFade height={420} />
+    <Vignette />
+    <BottomFade height={300} />
     <Caption
       kicker="PROBABILITY"
       title={
@@ -271,7 +275,8 @@ const MatrixScene: React.FC<{duration: number}> = ({duration}) => (
       x={[-8, 8]}
       y={[-16, -44]}
     />
-    <BottomFade height={420} />
+    <Vignette />
+    <BottomFade height={300} />
     <Caption
       kicker="LINEAR ALGEBRA"
       title={
@@ -295,7 +300,8 @@ const ConditionalScene: React.FC<{duration: number}> = ({duration}) => (
       scale={[1.05, 1.02]}
       y={[-44, -86]}
     />
-    <BottomFade height={420} />
+    <Vignette />
+    <BottomFade height={300} />
     <Caption
       kicker="CONDITIONAL"
       title={
