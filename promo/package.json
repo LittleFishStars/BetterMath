@@ -1,0 +1,22 @@
+{
+  "name": "bettermath-promo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BetterMath 宣传视频工程",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts BetterMathPromo out/bettermath-promo.mp4",
+    "still": "remotion still src/index.ts BetterMathPromo"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.545",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "playwright-core": "^1.56.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.545",
+    "typescript": "^5.9.3"
+  }
+}

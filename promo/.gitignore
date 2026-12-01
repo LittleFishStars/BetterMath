@@ -1,0 +1,10 @@
+# 依赖
+node_modules/
+
+# 渲染产物
+out/
+
+# 采集素材（可由 scripts/capture.mjs 重新生成）
+assets/
+public/shots/
+public/fonts/
