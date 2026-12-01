@@ -95,6 +95,24 @@ interface FigureRefs {
   yTickLabels: SVGTextElement[];
 }
 
+/**
+ * 从 tokens.css 里取一个颜色。
+ *
+ * 标签的颜色要和图上那几支箭头一致（b₁ b₂ = 品牌蓝、v = 中性灰、v′ = 深蓝），
+ * 但颜色只该在样式表里定义一份，所以这里读 CSS 变量再把十六进制塞进 TeX。
+ * 自定义属性在 Chrome 里已经做过 var() 替换，别的浏览器可能原样返回，
+ * 所以顺手剥几层 var()；实在拿不到就用兜底值。
+ */
+function cssColor(name: string, fallback: string): string {
+  const root = getComputedStyle(document.documentElement);
+  let value = root.getPropertyValue(name).trim();
+  for (let i = 0; i < 3 && value.startsWith('var('); i += 1) {
+    const inner = value.slice(4, value.indexOf(')')).trim().replace(/^--/, '');
+    value = root.getPropertyValue(`--${inner}`).trim();
+  }
+  return /^#[0-9a-f]{3,8}$/i.test(value) ? value : fallback;
+}
+
 /** 减法不能只依赖系统的「减少动态效果」——rAF 是我们自己写的 */
 function prefersReducedMotion(): boolean {
   return (
@@ -577,12 +595,37 @@ export function createMatrixMultiplyViz(): VizPart {
   /* ══ 右栏：式子与解释 ══════════════════════════════════ */
 
   // 不写左边的 [x' y']ᵀ：238px 的面板放不下三个矩阵，
-  // 结果就是哪一列是 v′ —— 式子那块已经交代过
-  const numericTex = (m: Mat2, vp: Vec2): string =>
-    `\\begin{bmatrix}${tex2(m.a)}&${tex2(m.c)}\\\\${tex2(m.b)}&${tex2(m.d)}\\end{bmatrix}` +
-    `\\begin{bmatrix}${tex2(v.x)}\\\\${tex2(v.y)}\\end{bmatrix}` +
-    '=' +
-    `\\begin{bmatrix}${tex2(vp.x)}\\\\${tex2(vp.y)}\\end{bmatrix}`;
+  // 结果就是哪一列是 v′ —— 式子那块已经交代过。
+  //
+  // 每个矩阵的末尾再跟一行小号标签：每一列下面标出它对应的向量。
+  // 位置交给 array 自己的列对齐 —— 比手写 \hspace 准，数字宽度变了也不会跑偏。
+  // （试过 \smash + \raisebox 把标签挪到方括号外：括号照样跟着长高，
+  //   换个字号就错位。不如让它待在括号里，靠字号与颜色和数字区分开。）
+  const LABELS = '\\[-1pt]\\scriptstyle';
+  /** 标签配色：和图上三支箭头一一对应 */
+  const labelColors = (() => {
+    let cache: { basis: string; v: string; image: string } | null = null;
+    return () => {
+      cache ??= {
+        basis: cssColor('--bm-accent', '#1c6fc4'),
+        v: cssColor('--bm-fg-muted', '#5a6b82'),
+        image: cssColor('--bm-chart-dot', '#12386e'),
+      };
+      return cache;
+    };
+  })();
+  const tint = (color: string, tex: string): string => `\\textcolor{${color}}{${tex}}`;
+
+  const numericTex = (m: Mat2, vp: Vec2): string => {
+    const c = labelColors();
+    return (
+      `\\begin{bmatrix}${tex2(m.a)}&${tex2(m.c)}\\\\${tex2(m.b)}&${tex2(m.d)}\\${LABELS}` +
+      `${tint(c.basis, '\\mathbf b_1')}&${tint(c.basis, '\\mathbf b_2')}\\end{bmatrix}` +
+      `\\begin{bmatrix}${tex2(v.x)}\\\\${tex2(v.y)}\\${LABELS}${tint(c.v, '\\mathbf v')}\\end{bmatrix}` +
+      '=' +
+      `\\begin{bmatrix}${tex2(vp.x)}\\\\${tex2(vp.y)}\\${LABELS}${tint(c.image, "\\mathbf v'")}\\end{bmatrix}`
+    );
+  };
 
   const detMarkup = (det: number): string => {
     const flat = Math.abs(det) < DET_MIN;
@@ -681,7 +724,6 @@ export function createMatrixMultiplyViz(): VizPart {
     dragRole = role;
     if (fig) fig.svg.setPointerCapture(event.pointerId);
     event.preventDefault();
-    // 按下手柄就把焦点给它：拖完还能接着用方向键微调
     // 不在这里抢焦点：鼠标拖完会留下 focus-visible 的虚线圈，
     // 看上去像「手柄没松开」。键盘用户 Tab 过来一样能调。
     applyPointer(event);
