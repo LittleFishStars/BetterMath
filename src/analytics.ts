@@ -1,9 +1,13 @@
 /**
  * 访问统计（自建 GoatCounter）
  *
- * 统计服务在 statistics.ylxc.top：Go 单二进制 + SQLite，无 cookie、无跨站标识，
- * 前端只加载一个约 8.7 KB 的脚本。GoatCounter 按请求的 Host 匹配站点
- * （`sites.cname`），所以脚本里**不需要** website-id —— 换域名只要在服务端建一条站点。
+ * 统计服务是 statistics.ylxc.top 上那个 GoatCounter（单二进制 + SQLite，无 cookie、
+ * 无跨站标识），前端只加载一个约 8.7 KB 的脚本。
+ *
+ * **脚本与采集端点都必须挂在本站域名下**（math.ylxc.top，Caddy 反代到同一个进程）：
+ * GoatCounter 按**采集请求的 Host** 匹配站点（`sites.cname`），指着 statistics.ylxc.top
+ * 的话，浏览数据会全部记进博客那个站点，两个站的路径混在一个仪表盘里。
+ * 正因为按 Host 匹配，脚本里**不需要** website-id。
  *
  * 和普通静态站不一样的三处写法：
  *
@@ -18,9 +22,15 @@
  * 脚本被广告拦截、离线、出口被墙时全部静默跳过：统计不该影响页面。
  */
 
-/** 采集端点与脚本同在 statistics.ylxc.top */
-const ENDPOINT = 'https://statistics.ylxc.top/count';
-const SCRIPT = 'https://statistics.ylxc.top/count.js';
+/**
+ * 采集端点与脚本同在 math.ylxc.top（同源）。
+ *
+ * 写绝对地址而不是 `/count.js`：本地开发从 5178 端口跑，相对路径会打到 Vite 上
+ * 得到 404；指到本站域名则由 count.js 自己按 `localhost` 规则跳过，控制台只留一条
+ * warn，不产生错误。
+ */
+const ENDPOINT = 'https://math.ylxc.top/count';
+const SCRIPT = 'https://math.ylxc.top/count.js';
 
 /** count.js 挂在 window 上的那点接口，只声明用得上的部分 */
 interface GoatCounterApi {

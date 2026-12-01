@@ -52,11 +52,19 @@ bash scripts/deploy.sh    # 构建 → 产物闸门 → rsync --delete → 源�
 无 cookie、无跨站标识，所以没有同意横幅。前端只有 [src/analytics.ts](src/analytics.ts)
 一个文件：
 
-- GoatCounter 按请求的 Host 匹配站点，脚本里**没有** website-id；
+- GoatCounter 按**采集请求的 Host** 匹配站点，脚本里**没有** website-id —— 但这也意味着
+  采集端点必须挂在本站：`math.ylxc.top/count[.js]` 由 Caddy 反代到同一个进程
+  （见 [deploy/41-math.caddy](deploy/41-math.caddy)）。指到 `statistics.ylxc.top` 的话，
+  浏览数据会全记进博客那个站点；
 - 单页应用不发整页请求，每次视图切换后手动上报一次，`no_onload` 关掉脚本自带的计数，避免首页记两次；
 - 脚本 async 注入，首屏上报往往早于脚本到货，先攒队列再补报。
 
 本地开发（`127.0.0.1`）与自动化浏览器默认不计入统计——这是 GoatCounter 侧的规则，不是配置漏了。
+
+数据看 **<https://statistics.ylxc.top>**（同一个 GoatCounter 进程，站点由 `sites.cname` 区分），
+登录后在上方的站点选择器里切到 `math.ylxc.top`。服务端那条站点记录（`site_id=2`）建的时候
+`collect` 必须是 **511**：默认值 190 缺 `CollectHits`（256）这一位，症状是请求 200、路径有数、
+但 `hits` 明细永远为空。
 
 ## 想加一个可视化？
 

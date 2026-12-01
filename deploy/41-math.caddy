@@ -17,6 +17,25 @@ https://math.ylxc.top {
 		X-Frame-Options SAMEORIGIN
 	}
 
+	# ── 访问统计（自建 GoatCounter）────────────────────────────
+	# 采集端点必须挂在 math.ylxc.top 上，不能直接指 statistics.ylxc.top：
+	# GoatCounter 按**采集请求的 Host** 决定数据写进哪个站点（sites.cname），
+	# 指着博客那个域名的话，两个站的路径会混进同一个仪表盘。
+	# 这里反代到同一个 GoatCounter 进程，只把 Host 改成本站，
+	# 让它匹配到 cname = math.ylxc.top 的那条站点。
+	#
+	# 必须排在最前面的 handle：/count.js 带扩展名，会先被下面的 file_server
+	# 判为「真实文件」而 404；/count（无扩展名）则会掉进 SPA 回落拿到 index.html。
+	@analytics path /count /count.js
+	handle @analytics {
+		reverse_proxy 127.0.0.1:8081 {
+			header_up Host {host}
+			header_up X-Real-IP {client_ip}
+			header_up X-Forwarded-For {client_ip}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
 	# 入口页每次回源确认（文件名不带指纹，长缓存会把改版钉死）
 	@rootpath path /
 	header @rootpath Cache-Control "no-cache"
