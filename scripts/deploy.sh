@@ -53,7 +53,8 @@ echo "https://$DOMAIN/ → HTTP $code"
 # 站内导航仍然正常、只有直接访问和刷新会坏 —— 很容易漏掉，所以放进部署闸门。
 for route in /chapters /chapters/mathematical-analysis /chapters/mathematical-analysis/riemann-integral \
   /chapters/probability /chapters/probability/marginal-distribution \
-  /chapters/probability/conditional-distribution; do
+  /chapters/probability/conditional-distribution \
+  /chapters/linear-algebra /chapters/linear-algebra/matrix-multiply; do
   code=$(curl -sS --max-time 15 --resolve "$DOMAIN:443:$ORIGIN" -o /dev/null -w '%{http_code}' "https://$DOMAIN$route" || true)
   echo "  $route → HTTP $code"
   [ "$code" = "200" ] || { echo "SPA 路由回落失效（$route 返回 $code），检查 Caddy 的 try_files/handle"; exit 1; }

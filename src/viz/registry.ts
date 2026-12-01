@@ -33,6 +33,11 @@ export const VISUALS: Record<string, VizEntry> = {
     load: () => import('./marginal/definition').then((m) => m.createMarginalViz()),
   },
 
+  // 线性代数：矩阵乘法。交互多、代码量大，同样走动态 import
+  'matrix-multiply': {
+    load: () => import('./matrix-multiply/definition').then((m) => m.createMatrixMultiplyViz()),
+  },
+
   // 将来加三维时大约长这样：
   // surface: {
   //   load: () => import('./surface/definition').then((m) => m.createSurfaceViz()),

@@ -2133,3 +2133,338 @@
   line-height: 1.6;
   color: var(--bm-fg-muted);
 }
+
+/* ══ 矩阵乘法（线性代数）═════════════════════════════════
+   没有时间轴的两栏：左边是图（原向量、两个基向量、被 A 拉过的新网格、
+   变换后的向量，以及从 v 末端弯到 v′ 末端的那道弧），右边是式子与解释。
+   配色只用蓝：原网格用中性墨色的浅档，新网格与基向量用品牌蓝，
+   变换后的向量取最深的那一档 —— 层次靠蓝色的深浅，不靠色相。 */
+
+.mm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  width: 100%;
+}
+
+.mm__hint {
+  margin: 0;
+  font-size: 0.76rem;
+  letter-spacing: 0.01em;
+  color: var(--bm-fg-muted);
+}
+
+.mm__plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* 宽度给足、高度收到视口里：宽屏下两侧留白由 preserveAspectRatio 居中吃掉，
+     图本身不会因为「宽度 100%」被拉成一张过高的纸 */
+  max-height: min(76vh, 680px);
+  font-family: var(--bm-font-sans);
+  user-select: none;
+}
+
+/* 只有手柄吃指针事件，其余图元不挡拖动 */
+.mm__plot > * {
+  pointer-events: none;
+}
+
+.mm__plate {
+  fill: var(--bm-bg-surface);
+}
+
+.mm__grid {
+  fill: none;
+  stroke: var(--bm-ink-a12);
+  stroke-width: 1;
+}
+
+/* 新网格是「整张整数网格的像」，比原网格重一档 */
+.mm__grid--new {
+  stroke: var(--bm-brand-a22);
+  stroke-width: 1.15;
+}
+
+.mm__axis {
+  stroke: var(--bm-chart-axis);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.mm__ticks {
+  stroke: var(--bm-chart-tick);
+  stroke-width: 1;
+}
+
+.mm__tick-label {
+  font-size: 10.5px;
+  fill: var(--bm-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mm__axis-label {
+  font-size: 12px;
+  font-style: italic;
+  fill: var(--bm-fg-default);
+}
+
+/* 新网格里的那一格（v′ 的坐标格）：虚线，轻，不抢主角 */
+.mm__para {
+  fill: none;
+  stroke: var(--bm-brand-a50);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+  stroke-linecap: round;
+}
+
+/* v → v′ 的弧：注解用的虚线箭头 */
+.mm__arc {
+  fill: none;
+  stroke: var(--bm-brand-a55);
+  stroke-width: 1.8;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+}
+
+.mm__arrow {
+  stroke-linecap: round;
+}
+
+.mm__arrow--v {
+  stroke: var(--bm-fg-muted);
+  stroke-width: 2.2;
+}
+
+.mm__arrow--b {
+  stroke: var(--bm-accent);
+  stroke-width: 2.6;
+}
+
+.mm__arrow--vp {
+  stroke: var(--bm-chart-dot);
+  stroke-width: 3.2;
+}
+
+.mm__head--v {
+  fill: var(--bm-fg-muted);
+}
+
+.mm__head--b {
+  fill: var(--bm-accent);
+}
+
+.mm__head--vp {
+  fill: var(--bm-chart-dot);
+}
+
+.mm__head--arc {
+  fill: var(--bm-brand-a55);
+}
+
+/* 端点：白底 + 彩色描边，既是读数的位置提示，也是拖拽手柄 */
+.mm__handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+.mm__plot > .mm__handle {
+  pointer-events: all;
+}
+
+.mm__handle:active {
+  cursor: grabbing;
+}
+
+.mm__halo {
+  fill: transparent;
+}
+
+.mm__ring {
+  fill: none;
+  stroke: var(--bm-accent);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 3;
+  opacity: 0;
+  transition: opacity var(--bm-duration-faster) linear;
+}
+
+.mm__handle:focus {
+  outline: none;
+}
+
+.mm__handle:focus-visible .mm__ring {
+  opacity: 1;
+}
+
+.mm__dot {
+  fill: var(--bm-white);
+  stroke-width: 2.6;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--bm-duration-fast) var(--bm-ease-standard);
+}
+
+.mm__handle:hover .mm__dot {
+  transform: scale(1.14);
+}
+
+.mm__dot--v {
+  stroke: var(--bm-fg-muted);
+}
+
+.mm__dot--b {
+  stroke: var(--bm-accent);
+}
+
+.mm__label {
+  font-size: 12.5px;
+  font-style: italic;
+  /* 标签难免压在网格线或别的箭头上：先描一圈白再填字，
+     穿线时仍然读得清，也不会像画错了一笔 */
+  paint-order: stroke;
+  stroke: var(--bm-white);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.mm__label--v {
+  fill: var(--bm-fg-muted);
+}
+
+.mm__label--b {
+  fill: var(--bm-accent);
+}
+
+.mm__label--vp {
+  fill: var(--bm-chart-dot);
+  font-weight: 600;
+}
+
+/* ── 图例 ── */
+.mm__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.1rem;
+  font-size: 0.73rem;
+  color: var(--bm-fg-muted);
+}
+
+.mm__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.mm__swatch {
+  flex: none;
+  width: 18px;
+  height: 2px;
+  border-radius: var(--bm-radius-circular);
+}
+
+.mm__swatch--grid {
+  height: 1.5px;
+  background: var(--bm-ink-a40);
+}
+
+.mm__swatch--newgrid {
+  height: 1.5px;
+  background: var(--bm-brand-a50);
+}
+
+.mm__swatch--basis {
+  height: 2.5px;
+  background: var(--bm-accent);
+}
+
+.mm__swatch--vec {
+  height: 2.5px;
+  background: linear-gradient(90deg, var(--bm-fg-muted), var(--bm-chart-dot));
+}
+
+/* ── 右栏：式子与解释 ── */
+.mm__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.mm__block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+}
+
+.mm__label {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--bm-accent);
+}
+
+.mm__formula {
+  /* 只允许横向滚动：只写 overflow-x 会连纵向滚动条一起占位。
+     面板只有 238px 宽，字号压到 0.84rem 才容得下「矩阵 × 向量 = 向量」 */
+  overflow-x: auto;
+  overflow-y: hidden;
+  font-size: 0.84rem;
+}
+
+/* KaTeX 的 display 公式自带上下留白，这里收紧 */
+.mm__formula .katex-display {
+  margin: 0.05rem 0;
+}
+
+.mm__note {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.7;
+  color: var(--bm-fg-muted);
+}
+
+/* 结论那句要单独读得出来，不能和脚注一个灰度 */
+.mm__note--key {
+  font-size: 0.79rem;
+  color: var(--bm-fg-default);
+}
+
+.mm__det {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.5rem;
+  font-size: 0.74rem;
+  color: var(--bm-fg-muted);
+}
+
+.mm__det-tex {
+  font-variant-numeric: tabular-nums;
+  color: var(--bm-fg-default);
+}
+
+.mm__det-note {
+  line-height: 1.6;
+}
+
+.mm__reset {
+  align-self: flex-start;
+  padding: 0.42rem 1.05rem;
+  border: 0;
+  border-radius: var(--bm-radius-circular);
+  background: var(--bm-brand-a12);
+  color: var(--bm-accent);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: background var(--bm-duration-normal) var(--bm-ease-standard);
+}
+
+.mm__reset:hover {
+  background: var(--bm-brand-a18);
+}
+
+.mm__reset:focus-visible {
+  outline: 2px solid var(--bm-accent);
+  outline-offset: 3px;
+}

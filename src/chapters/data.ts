@@ -51,6 +51,7 @@ export const CATEGORIES: readonly Category[] = [
         title: '线性代数',
         description: '矩阵、线性空间与特征值',
         figure: 'eigen',
+        ready: true,
       },
       {
         id: 'abstract-algebra',
@@ -210,6 +211,14 @@ export interface ContentItem {
  * 在 CHAPTER_CONTENTS 里加条目、同时给该章节写上 ready: true。
  */
 export const CHAPTER_CONTENTS: Readonly<Record<string, readonly ContentItem[]>> = {
+  'linear-algebra': [
+    {
+      id: 'matrix-multiply',
+      title: '矩阵乘法',
+      description: '两个基向量决定整个坐标系，向量跟着一起变形',
+      visual: 'matrix-multiply',
+    },
+  ],
   'mathematical-analysis': [
     {
       id: 'riemann-integral',
