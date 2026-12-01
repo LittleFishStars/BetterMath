@@ -47,8 +47,8 @@ export const CATEGORIES: readonly Category[] = [
     latin: 'Algebra',
     chapters: [
       {
-        id: 'higher-algebra',
-        title: '高等代数',
+        id: 'linear-algebra',
+        title: '线性代数',
         description: '矩阵、线性空间与特征值',
         figure: 'eigen',
       },

@@ -49,7 +49,7 @@ const S_THIN = 'fill="none" stroke="url(#bm-fig-line)" stroke-width="1.1" stroke
 export const FIGURES: Record<string, Figure> = {
   /* ── 代数 ───────────────────────────────────────────── */
 
-  // 高等代数：特征向量的拉伸。一个圆经线性变换成椭圆，两条主轴是特征方向
+  // 线性代数：特征向量的拉伸。一个圆经线性变换成椭圆，两条主轴是特征方向
   eigen: {
     label: '线性变换把圆映成椭圆，两条主轴是特征方向',
     body: `
