@@ -28,6 +28,7 @@
 | 运行时依赖 | **1**（只有 KaTeX，按需加载） |
 | 样式 | 原生 CSS + 设计令牌 |
 | 路由 | 手写 History API |
+| 统计 | 自建 GoatCounter（cookieless，脚本按需注入、单页路由上报） |
 
 ## 运行
 
@@ -44,6 +45,18 @@ bash scripts/deploy.sh    # 构建 → 产物闸门 → rsync --delete → 源�
 ```
 
 服务器侧布局与配置约定见 [deploy/41-math.caddy](deploy/41-math.caddy)。
+
+## 访问统计
+
+统计跑在自己的 [GoatCounter](https://www.goatcounter.com/)（`statistics.ylxc.top`），
+无 cookie、无跨站标识，所以没有同意横幅。前端只有 [src/analytics.ts](src/analytics.ts)
+一个文件：
+
+- GoatCounter 按请求的 Host 匹配站点，脚本里**没有** website-id；
+- 单页应用不发整页请求，每次视图切换后手动上报一次，`no_onload` 关掉脚本自带的计数，避免首页记两次；
+- 脚本 async 注入，首屏上报往往早于脚本到货，先攒队列再补报。
+
+本地开发（`127.0.0.1`）与自动化浏览器默认不计入统计——这是 GoatCounter 侧的规则，不是配置漏了。
 
 ## 想加一个可视化？
 

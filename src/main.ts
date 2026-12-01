@@ -10,6 +10,7 @@ import './styles/home.css';
 import './styles/chapters.css';
 
 import { SymbolField } from './field/SymbolField';
+import { initAnalytics, trackPageview } from './analytics';
 
 /** 模块开始执行的时刻，用于让加载页至少显示 200ms */
 const bootShownAt = performance.now();
@@ -74,6 +75,9 @@ function must<T extends HTMLElement>(selector: string): T {
 }
 
 function bootstrap(): void {
+  // 统计脚本尽早开始下载，和首屏剩下的准备工作并行；失败也不影响页面
+  initAnalytics();
+
   // ── 背景符号场：两个视图共用一个画布，切页时背景是连续的 ──
   const canvas = document.querySelector<HTMLCanvasElement>('#symbol-field');
   let field: SymbolField | null = null;
@@ -354,6 +358,11 @@ function bootstrap(): void {
       }
     } finally {
       busy = false;
+      // 上报要在视图真正落位之后：location 在 navigate 那一刻就变了，
+      // 但用户看到新页面是转场结束之后。
+      // pathname 而不是 location.href —— 未知路由会退回列表并改写地址栏，
+      // 这里读到的就是实际停留的那一页。
+      trackPageview(location.pathname);
     }
   };
 
@@ -376,6 +385,9 @@ function bootstrap(): void {
   } else {
     showList();
   }
+
+  // 首屏也是一次页面浏览，和后面的路由切换走同一个上报口
+  trackPageview(location.pathname);
 
   // 用户点击/编程跳转
   router.subscribe((next, previous) => {

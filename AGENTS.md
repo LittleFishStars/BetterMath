@@ -83,6 +83,7 @@ npm run build                          # tsc --noEmit && vite build
 ```
 src/
 ├── main.ts                 入口：路由接线、视图切换。**一般不用改**
+├── analytics.ts            访问统计（GoatCounter 脚本注入 + 单页路由上报）
 ├── chapters/
 │   ├── data.ts             章节与内容条目的数据源
 │   ├── render.ts           章节卡片、内容行的渲染
@@ -1288,6 +1289,7 @@ bash scripts/deploy.sh       # 构建 → 产物检查 → rsync 到服务器 �
 | 面板栏数 / 舞台网格 | `src/viz/shell.ts` 的 `applyPanelColumns` |
 | 三维配方（投影 / 自动取景 / 旋转） | `src/viz/marginal/definition.ts` |
 | Caddy 站点配置 | `deploy/41-math.caddy`（服务器上同名文件为准） |
+| 访问统计（GoatCounter） | `src/analytics.ts`（脚本注入 + 每次路由切换上报） |
 | 部署 | `scripts/deploy.sh`（**仅维护者**） |
 
 **提 PR 前**：确认你的分支名符合第 12.1 节的规范，PR 描述里带上了关键帧截图和验收清单。
