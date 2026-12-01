@@ -1,0 +1,46 @@
+================================================================
+BetterMath · ai.txt —— 给 AI 的参与指南
+================================================================
+本文件是 AI 参与本项目的入口。制作规范都在仓库根目录的 AGENTS.md，
+这里只负责回答一个问题：AI 该怎么开始。
+
+■ 项目简介
+BetterMath（https://math.ylxc.top）是一个数学可视化静态站：
+零后端、无框架，TypeScript 5 strict + Vite 7 手写 DOM，
+运行时依赖只有 KaTeX（按需加载），部署在 Cloudflare → Caddy → 静态目录上。
+每个可视化是一条「问题 → 笨办法 → 改进 → 严格化 → 结论」的因果链，
+幕数可变，但每一幕都必须提供上一幕没有的信息。
+现有可视化：定积分与黎曼和、可积判据、条件分布、边缘分布。
+
+■ AI 开始工作的步骤（按顺序执行）
+1. 先向用户询问：仓库要克隆到哪个位置？得到明确回答后再动手，不要自作主张选路径。
+2. 克隆仓库（外部贡献者可换成自己的 fork）：
+     git clone https://github.com/LittleFishStars/BetterMath.git <克隆位置>
+3. 配置环境。--cache 参数必须带：本机 npm 默认缓存路径有权限问题，不带会失败。
+     cd <克隆位置>
+     npm install --cache ./.tmp/npm-cache
+     npm run dev     # 开发服务器 http://127.0.0.1:5178
+     npm run build   # tsc --noEmit && vite build，提交前必须通过
+4. 通读仓库根目录的 AGENTS.md。它是唯一权威规范：可视化框架契约
+   （src/viz/types.ts 的 VizDefinition/VizContext）、设计规范（全站只用蓝色系、
+   不画边框、动效克制）、叙事结构、三维渲染配方（Canvas 2D 手写正交投影）、
+   常见陷阱与验收清单全在里面。做任何可视化之前必须先读它。
+5. 提交改动：新可视化拉分支 viz/<slug>，不要直接推 main，走 PR；
+   提交前逐条核对 AGENTS.md 第 11 节验收清单。
+
+■ 给用户的模板提示词
+想让 AI 新建一个可视化时，把下面这段发给它（<克隆位置> 填你希望的路径）：
+
+    请克隆 https://github.com/LittleFishStars/BetterMath.git 到 <克隆位置>，
+    在仓库内执行 npm install --cache ./.tmp/npm-cache 配置好环境，
+    通读根目录的 AGENTS.md，然后严格按它的规范制作一个可视化页。
+
+    主题：<数学主题>
+    要讲清楚的道理：<一句话>
+
+    完成后用 npm run dev 把站点跑起来，带我逐幕过一遍效果，
+    最后按 AGENTS.md 第 11 节验收清单自检并逐条汇报。
+
+■ 维护约定
+本文件只保留「AI 如何开始参与」的最小信息；
+所有制作细节、设计规范、陷阱清单一律归 AGENTS.md 管，两边不要重复。
