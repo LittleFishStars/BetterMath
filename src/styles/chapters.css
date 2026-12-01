@@ -2158,9 +2158,9 @@
   display: block;
   width: 100%;
   height: auto;
-  /* 宽度给足、高度收到视口里：宽屏下两侧留白由 preserveAspectRatio 居中吃掉，
-     图本身不会因为「宽度 100%」被拉成一张过高的纸 */
-  max-height: min(76vh, 680px);
+  /* 不要设 max-height：一旦限高，preserveAspectRatio 会把内容缩进框内居中，
+     卡片左右就各空出一条，整块看着往右偏。这张卡的 viewBox 本身就是
+     横向的（940×644），按宽度铺满刚好，高也高不到哪去。 */
   font-family: var(--bm-font-sans);
   user-select: none;
 }

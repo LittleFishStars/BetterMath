@@ -24,7 +24,7 @@ import type { VizContext, VizPart } from '../types';
 import {
   applyMatrix,
   clampVec,
-  clipToBox,
+  clipToRect,
   determinant,
   format2,
   matFromColumns,
@@ -39,14 +39,28 @@ import {
    换算只依赖「视野半宽」，跟窗口尺寸无关 —— 窗口缩放交给 SVG 等比缩放，
    所以没有 ResizeObserver，也没有第二套取景参数。 */
 
-const VB_W = 700;
-const VB_H = 640;
-/** 绘图区边长（viewBox 单位） */
-const PLOT = 546;
-const HALF = PLOT / 2;
-/** 原点在 viewBox 里的位置 */
+/**
+ * viewBox 就是卡片本身：底板铺满整个 viewBox，SVG 的盒子 = 卡片的边缘，
+ * 上面的说明行与下面的图例才能和卡片共用同一条左边缘。
+ *
+ * 这里用 1.46:1 的长方形，而不是正方形 + `max-height` 收边：
+ * 一旦设了 max-height，preserveAspectRatio 就会把内容缩到框内居中，
+ * 卡片左右各空出一条 —— 在宽屏上整块会显得往右跑了。
+ * 改成「按宽度铺满、网格铺到卡片边缘」，横向可见的范围自然比纵向宽，
+ * 这对坐标图来说是常态（黎曼和那张 720×420 也是这个路数）。
+ */
+const VB_W = 940;
+const VB_H = 644;
+/** 网格铺满卡片内部，只留一圈边（比圆角半径稍大，圆角切不到网格） */
+const GRID_INSET = 14;
+/** 原点在 viewBox 里的位置（正中央，上下左右对称） */
 const CX = VB_W / 2;
-const CY = 34 + HALF;
+const CY = VB_H / 2;
+/** 可见范围（viewBox 像素） */
+const X_HALF = CX - GRID_INSET;
+const Y_HALF = CY - GRID_INSET;
+/** 横向能看到多少单位 = 纵向 × 这个比例 */
+const X_RATIO = X_HALF / Y_HALF;
 
 /** 视野半宽的下限：这个尺寸下 1 个单位 ≈ 85px，网格疏密刚好 */
 const MIN_EXTENT = 3.2;
@@ -63,9 +77,9 @@ const SNAP = 0.05;
 /** |det A| 低于它就算两个基向量几乎共线，新网格不再绘制 */
 const DET_MIN = 0.08;
 /** 新网格每族最多画到第几条（超出的由裁剪丢掉，几乎不花钱） */
-const GRID_K = 40;
-/** 刻度文字的池子大小（视野最远时约 13 个） */
-const MAX_TICK_LABELS = 16;
+const GRID_K = 60;
+/** 刻度文字的池子大小（视野最远时每个方向约 16 个） */
+const MAX_TICK_LABELS = 22;
 
 const DEFAULT_V: Vec2 = { x: 1.7, y: 0.35 };
 const DEFAULT_B1: Vec2 = { x: 0.9, y: 0.55 };
@@ -117,7 +131,7 @@ export function createMatrixMultiplyViz(): VizPart {
   let cameraAt = 0;
 
   /** 每单位多少 viewBox 像素（render 里按 extent 重算） */
-  let unit = HALF / MIN_EXTENT;
+  let unit = Y_HALF / MIN_EXTENT;
 
   let fig: FigureRefs | null = null;
   let numFormula: HTMLElement | null = null;
@@ -190,13 +204,13 @@ export function createMatrixMultiplyViz(): VizPart {
     addMarker('mm-head-vp', 'mm__head mm__head--vp');
     addMarker('mm-head-arc', 'mm__head mm__head--arc');
 
-    // 底板比绘图区四周各多 22：四条边等宽，网格才不会看着往一边偏
+    // 底板 = 整张 viewBox：卡片的边缘就是 SVG 的边缘
     const plate = el('rect', {
       class: 'mm__plate',
-      x: CX - HALF - 22,
-      y: CY - HALF - 22,
-      width: PLOT + 44,
-      height: PLOT + 44,
+      x: 0,
+      y: 0,
+      width: VB_W,
+      height: VB_H,
       rx: 18,
     });
 
@@ -207,24 +221,29 @@ export function createMatrixMultiplyViz(): VizPart {
 
     const axisX = el('line', {
       class: 'mm__axis',
-      x1: CX - HALF,
+      x1: CX - X_HALF,
       y1: CY,
-      x2: CX + HALF,
+      x2: CX + X_HALF,
       y2: CY,
     });
     const axisY = el('line', {
       class: 'mm__axis',
       x1: CX,
-      y1: CY + HALF,
+      y1: CY + Y_HALF,
       x2: CX,
-      y2: CY - HALF,
+      y2: CY - Y_HALF,
     });
 
     const zero = el('text', { class: 'mm__tick-label', 'text-anchor': 'end', x: CX - 7, y: CY + 17 });
     zero.textContent = '0';
-    const axisLabelX = el('text', { class: 'mm__axis-label', x: CX + HALF + 8, y: CY + 18 });
+    const axisLabelX = el('text', {
+      class: 'mm__axis-label',
+      x: CX + X_HALF - 4,
+      y: CY + 18,
+      'text-anchor': 'end',
+    });
     axisLabelX.textContent = 'x';
-    const axisLabelY = el('text', { class: 'mm__axis-label', x: CX + 8, y: CY - HALF - 9 });
+    const axisLabelY = el('text', { class: 'mm__axis-label', x: CX + 9, y: CY - Y_HALF + 15 });
     axisLabelY.textContent = 'y';
 
     const xTickLabels: SVGTextElement[] = [];
@@ -335,40 +354,47 @@ export function createMatrixMultiplyViz(): VizPart {
 
   /* ══ 路径生成 ══════════════════════════════════════════ */
 
-  /** 原网格：整数刻度上的竖线与横线，铺满可见正方形 */
+  /** 原网格：整数刻度上的竖线与横线，铺满整张卡片 */
   const baseGridPath = (e: number): string => {
-    const n = Math.ceil(e);
-    const left = sx(-e).toFixed(1);
-    const right = sx(e).toFixed(1);
+    const xl = e * X_RATIO;
+    const left = sx(-xl).toFixed(1);
+    const right = sx(xl).toFixed(1);
     const top = sy(e).toFixed(1);
     const bottom = sy(-e).toFixed(1);
     const out: string[] = [];
-    for (let k = -n; k <= n; k += 1) {
+    for (let k = -Math.ceil(xl); k <= Math.ceil(xl); k += 1) {
       if (k === 0) continue; // 坐标轴单独画
       out.push(`M${sx(k).toFixed(1)} ${top}V${bottom}`);
+    }
+    for (let k = -Math.ceil(e); k <= Math.ceil(e); k += 1) {
+      if (k === 0) continue;
       out.push(`M${left} ${sy(k).toFixed(1)}H${right}`);
     }
     return out.join('');
   };
 
   /**
-   * 新网格：原网格每条整数线在 A 下的像，逐条裁剪到可见正方形。
+   * 新网格：原网格每条整数线在 A 下的像，逐条裁剪到可见矩形。
    *
    * 竖线 x = k 的像是「过 k·b₁、方向 b₂」的直线；
    * 横线 y = k 的像是「过 k·b₂、方向 b₁」的直线。
    * 全部塞进同一个 <path>：既省节点，重叠处也不会因为半透明而叠深。
    */
   const newGridPath = (m: Mat2, e: number): string => {
+    const xl = e * X_RATIO;
     const out: string[] = [];
     const push = (p: Vec2, dir: Vec2): void => {
-      const seg = clipToBox(p, dir, e);
+      const seg = clipToRect(p, dir, xl, e);
       if (!seg) return;
       out.push(`M${pair(seg[0])}L${pair(seg[1])}`);
     };
-    for (let k = -GRID_K; k <= GRID_K; k += 1) {
-      push({ x: m.a * k, y: m.b * k }, { x: m.c, y: m.d });
-      push({ x: m.c * k, y: m.d * k }, { x: m.a, y: m.b });
-    }
+    // 每族画到第几条：偏移沿着基向量走，走得够远才能盖住整张卡
+    const countOf = (len: number): number =>
+      Math.min(GRID_K, Math.max(2, Math.ceil((2 * Math.max(xl, e)) / Math.max(0.18, len))));
+    const k1 = countOf(Math.hypot(m.a, m.b));
+    const k2 = countOf(Math.hypot(m.c, m.d));
+    for (let k = -k1; k <= k1; k += 1) push({ x: m.a * k, y: m.b * k }, { x: m.c, y: m.d });
+    for (let k = -k2; k <= k2; k += 1) push({ x: m.c * k, y: m.d * k }, { x: m.a, y: m.b });
     return out.join('');
   };
 
@@ -383,11 +409,16 @@ export function createMatrixMultiplyViz(): VizPart {
 
   /** 刻度线：只画带数字的那些位置，免得细线糊成一片 */
   const tickPath = (e: number, step: number): string => {
+    const xl = e * X_RATIO;
     const out: string[] = [];
     const len = 3.4;
-    for (let k = step; k <= e - step * 0.35; k += step) {
+    for (let k = step; k <= xl - step * 0.3; k += step) {
       for (const s of [-1, 1]) {
         out.push(`M${sx(k * s).toFixed(1)} ${(CY - len).toFixed(1)}V${(CY + len).toFixed(1)}`);
+      }
+    }
+    for (let k = step; k <= e - step * 0.3; k += step) {
+      for (const s of [-1, 1]) {
         out.push(`M${(CX - len).toFixed(1)} ${sy(k * s).toFixed(1)}H${(CX + len).toFixed(1)}`);
       }
     }
@@ -402,9 +433,9 @@ export function createMatrixMultiplyViz(): VizPart {
     return 10;
   };
 
-  const tickValues = (e: number, step: number): number[] => {
+  const tickValues = (limit: number, step: number): number[] => {
     const out: number[] = [];
-    for (let k = step; k <= e - step * 0.35; k += step) {
+    for (let k = step; k <= limit - step * 0.3; k += step) {
       out.push(-k);
       out.push(k);
     }
@@ -474,7 +505,13 @@ export function createMatrixMultiplyViz(): VizPart {
   const neededExtent = (spots: readonly Vec2[]): number => {
     let e = MIN_EXTENT;
     for (const p of spots) {
-      e = Math.max(e, (Math.abs(p.x) + FIT_MARGIN) * FIT_RATIO, (Math.abs(p.y) + FIT_MARGIN) * FIT_RATIO);
+      e = Math.max(
+        e,
+        // 纵向：直接用 y
+        (Math.abs(p.y) + FIT_MARGIN) * FIT_RATIO,
+        // 横向：画面比纵向宽 X_RATIO 倍，同样的 x 只要更小的视野
+        (Math.abs(p.x) / X_RATIO + FIT_MARGIN) * FIT_RATIO,
+      );
     }
     return e;
   };
@@ -515,7 +552,7 @@ export function createMatrixMultiplyViz(): VizPart {
     const f = fig;
     if (!f) return;
 
-    unit = HALF / extent;
+    unit = Y_HALF / extent;
     const m = matFromColumns(b1, b2);
     const vp = applyMatrix(m, v);
     const det = determinant(m);
@@ -526,26 +563,32 @@ export function createMatrixMultiplyViz(): VizPart {
     f.para.setAttribute('d', Math.abs(det) < DET_MIN ? '' : paraPath());
     f.ticks.setAttribute('d', tickPath(extent, step));
 
-    // 刻度数字：池子按位置的顺序填，多出来的隐藏
-    const values = tickValues(extent, step);
+    // 刻度数字：池子按位置的顺序填，多出来的隐藏。
+    // 横向可见范围比纵向宽，两边的刻度值互不相同，所以分开算。
+    const xValues = tickValues(extent * X_RATIO, step);
+    const yValues = tickValues(extent, step);
     for (let i = 0; i < MAX_TICK_LABELS; i += 1) {
-      const value = values[i];
+      const xv = xValues[i];
+      const yv = yValues[i];
       const xNode = f.xTickLabels[i];
       const yNode = f.yTickLabels[i];
       if (!xNode || !yNode) continue;
-      if (value === undefined) {
-        xNode.style.display = 'none';
-        yNode.style.display = 'none';
-        continue;
+
+      if (xv === undefined) xNode.style.display = 'none';
+      else {
+        xNode.style.display = '';
+        xNode.textContent = format2(xv).replace('.00', '');
+        xNode.setAttribute('x', sx(xv).toFixed(1));
+        xNode.setAttribute('y', (CY + 17).toFixed(1));
       }
-      xNode.style.display = '';
-      yNode.style.display = '';
-      xNode.textContent = format2(value).replace('.00', '');
-      yNode.textContent = format2(value).replace('.00', '');
-      xNode.setAttribute('x', sx(value).toFixed(1));
-      xNode.setAttribute('y', (CY + 17).toFixed(1));
-      yNode.setAttribute('x', (CX - 7).toFixed(1));
-      yNode.setAttribute('y', (sy(value) + 3.6).toFixed(1));
+
+      if (yv === undefined) yNode.style.display = 'none';
+      else {
+        yNode.style.display = '';
+        yNode.textContent = format2(yv).replace('.00', '');
+        yNode.setAttribute('x', (CX - 7).toFixed(1));
+        yNode.setAttribute('y', (sy(yv) + 3.6).toFixed(1));
+      }
     }
 
     setArrow(f.vLine, v);

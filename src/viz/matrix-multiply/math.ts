@@ -69,24 +69,29 @@ function snap(n: number, step: number): number {
 }
 
 /**
- * 把「过 p、方向 dir」的整条直线裁剪到正方形 [-half, half]²。
+ * 把「过 p、方向 dir」的整条直线裁剪到矩形 [-halfX, halfX] × [-halfY, halfY]。
  *
- * 返回线段的两端点；完全在正方形外时返回 null。
+ * 返回线段的两端点；完全在矩形外时返回 null。
  * 做法是对 x、y 两个分量各求一次可行的参数区间，再取交集 ——
  * 比逐点采样精确，也不会在斜线密集时抖。
  */
-export function clipToBox(p: Vec2, dir: Vec2, half: number): readonly [Vec2, Vec2] | null {
+export function clipToRect(
+  p: Vec2,
+  dir: Vec2,
+  halfX: number,
+  halfY: number,
+): readonly [Vec2, Vec2] | null {
   if (Math.abs(dir.x) < 1e-9 && Math.abs(dir.y) < 1e-9) return null;
 
   let tMin = Number.NEGATIVE_INFINITY;
   let tMax = Number.POSITIVE_INFINITY;
 
-  const axes: ReadonlyArray<readonly [number, number]> = [
-    [p.x, dir.x],
-    [p.y, dir.y],
+  const axes: ReadonlyArray<readonly [number, number, number]> = [
+    [p.x, dir.x, halfX],
+    [p.y, dir.y, halfY],
   ];
 
-  for (const [origin, delta] of axes) {
+  for (const [origin, delta, half] of axes) {
     if (Math.abs(delta) < 1e-9) {
       // 这一维不动：落在框外就整条线不可见
       if (origin < -half || origin > half) return null;
