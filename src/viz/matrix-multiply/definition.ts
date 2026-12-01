@@ -95,24 +95,6 @@ interface FigureRefs {
   yTickLabels: SVGTextElement[];
 }
 
-/**
- * 从 tokens.css 里取一个颜色。
- *
- * 标签的颜色要和图上那几支箭头一致（b₁ b₂ = 品牌蓝、v = 中性灰、v′ = 深蓝），
- * 但颜色只该在样式表里定义一份，所以这里读 CSS 变量再把十六进制塞进 TeX。
- * 自定义属性在 Chrome 里已经做过 var() 替换，别的浏览器可能原样返回，
- * 所以顺手剥几层 var()；实在拿不到就用兜底值。
- */
-function cssColor(name: string, fallback: string): string {
-  const root = getComputedStyle(document.documentElement);
-  let value = root.getPropertyValue(name).trim();
-  for (let i = 0; i < 3 && value.startsWith('var('); i += 1) {
-    const inner = value.slice(4, value.indexOf(')')).trim().replace(/^--/, '');
-    value = root.getPropertyValue(`--${inner}`).trim();
-  }
-  return /^#[0-9a-f]{3,8}$/i.test(value) ? value : fallback;
-}
-
 /** 减法不能只依赖系统的「减少动态效果」——rAF 是我们自己写的 */
 function prefersReducedMotion(): boolean {
   return (
@@ -142,6 +124,8 @@ export function createMatrixMultiplyViz(): VizPart {
   let detRow: HTMLElement | null = null;
   let mathFrame = 0;
   let lastMathKey = '';
+  /** 盯着 KaTeX 内容盒的尺寸：字体迟到或窗口缩放后要重新摆列标签 */
+  let labelObserver: ResizeObserver | null = null;
 
   /** 正在拖哪个端点；null = 没在拖（视野据此决定要不要跟） */
   let dragRole: DragRole | null = null;
@@ -597,34 +581,80 @@ export function createMatrixMultiplyViz(): VizPart {
   // 不写左边的 [x' y']ᵀ：238px 的面板放不下三个矩阵，
   // 结果就是哪一列是 v′ —— 式子那块已经交代过。
   //
-  // 每个矩阵的末尾再跟一行小号标签：每一列下面标出它对应的向量。
-  // 位置交给 array 自己的列对齐 —— 比手写 \hspace 准，数字宽度变了也不会跑偏。
-  // （试过 \smash + \raisebox 把标签挪到方括号外：括号照样跟着长高，
-  //   换个字号就错位。不如让它待在括号里，靠字号与颜色和数字区分开。）
-  const LABELS = '\\[-1pt]\\scriptstyle';
-  /** 标签配色：和图上三支箭头一一对应 */
-  const labelColors = (() => {
-    let cache: { basis: string; v: string; image: string } | null = null;
-    return () => {
-      cache ??= {
-        basis: cssColor('--bm-accent', '#1c6fc4'),
-        v: cssColor('--bm-fg-muted', '#5a6b82'),
-        image: cssColor('--bm-chart-dot', '#12386e'),
-      };
-      return cache;
-    };
-  })();
-  const tint = (color: string, tex: string): string => `\\textcolor{${color}}{${tex}}`;
+  // 数值式子只放数字：列名下标的定位交给 KaTeX 自己排完后的几何
+  // （见 placeColLabels）。试过在矩阵里塞一行 \scriptstyle 标签：
+  //   · 方括号会把它一起括进去；
+  //   · \scriptstyle 只作用于当前单元格，第二个标签会掉回正文字号。
+  const numericTex = (m: Mat2, vp: Vec2): string =>
+    `\\begin{bmatrix}${tex2(m.a)}&${tex2(m.c)}\\\\${tex2(m.b)}&${tex2(m.d)}\\end{bmatrix}` +
+    `\\begin{bmatrix}${tex2(v.x)}\\\\${tex2(v.y)}\\end{bmatrix}` +
+    '=' +
+    `\\begin{bmatrix}${tex2(vp.x)}\\\\${tex2(vp.y)}\\end{bmatrix}`;
 
-  const numericTex = (m: Mat2, vp: Vec2): string => {
-    const c = labelColors();
-    return (
-      `\\begin{bmatrix}${tex2(m.a)}&${tex2(m.c)}\\\\${tex2(m.b)}&${tex2(m.d)}\\${LABELS}` +
-      `${tint(c.basis, '\\mathbf b_1')}&${tint(c.basis, '\\mathbf b_2')}\\end{bmatrix}` +
-      `\\begin{bmatrix}${tex2(v.x)}\\\\${tex2(v.y)}\\${LABELS}${tint(c.v, '\\mathbf v')}\\end{bmatrix}` +
-      '=' +
-      `\\begin{bmatrix}${tex2(vp.x)}\\\\${tex2(vp.y)}\\${LABELS}${tint(c.image, "\\mathbf v'")}\\end{bmatrix}`
-    );
+  /**
+   * 把「这一列是哪个向量」写到矩阵外面。
+   *
+   * 位置不是手算的：KaTeX 把 array 渲染成一列一个 `.col-align-c`，
+   * 量它们的盒子中心就是每列的居中位置；纵向则取数字单元的视觉底边。
+   * 这样数字位数变了、字体换了，标签都还在原来的列下面。
+   * 万一 KaTeX 的内部结构变了（找不到这些节点），就不画 —— 宁可少一层注解。
+   */
+  const placeColLabels = (): void => {
+    const host = numFormula;
+    if (!host) return;
+    for (const node of [...host.querySelectorAll('.mm__col-label')]) node.remove();
+
+    const tables = [...host.querySelectorAll('.mtable')];
+    const cells = [...host.querySelectorAll('.mtable .mord')];
+    if (tables.length < 3 || cells.length === 0) return;
+
+    const box = host.getBoundingClientRect();
+    const centerX = (rect: DOMRect): number => rect.left - box.left + host.scrollLeft + rect.width / 2;
+    const bottomY = (rect: DOMRect): number => rect.bottom - box.top + host.scrollTop;
+
+    // 纵向锚点取「最靠下的图元」：数字单元的底边，以及被拉长的方括号 ——
+    // 括号的盒底比数字低两三像素，只按数字算的话标签会贴着括号下沿
+    let contentBottom = 0;
+    for (const cell of cells) {
+      contentBottom = Math.max(contentBottom, bottomY(cell.getBoundingClientRect()));
+    }
+    for (const delim of host.querySelectorAll('.delimsizing')) {
+      contentBottom = Math.max(contentBottom, bottomY(delim.getBoundingClientRect()));
+    }
+
+    const items: Array<{ text: string; cls: string; x: number }> = [];
+    const columns = [...tables[0].querySelectorAll(':scope > .col-align-c')];
+    columns.forEach((col, index) => {
+      items.push({
+        text: index === 0 ? 'b₁' : 'b₂',
+        cls: 'mm__col-label--b',
+        x: centerX(col.getBoundingClientRect()),
+      });
+    });
+    const vTable = tables[1];
+    const vpTable = tables[2];
+    if (vTable) {
+      items.push({ text: 'v', cls: 'mm__col-label--v', x: centerX(vTable.getBoundingClientRect()) });
+    }
+    if (vpTable) {
+      items.push({ text: 'v′', cls: 'mm__col-label--vp', x: centerX(vpTable.getBoundingClientRect()) });
+    }
+
+    const top = contentBottom + 3;
+    for (const item of items) {
+      const node = h('span', { class: `mm__col-label ${item.cls}` });
+      node.textContent = item.text;
+      node.style.left = `${item.x.toFixed(1)}px`;
+      node.style.top = `${top.toFixed(1)}px`;
+      host.append(node);
+    }
+  };
+
+  const watchContent = (): void => {
+    if (!labelObserver || !numFormula) return;
+    labelObserver.disconnect();
+    const content = numFormula.querySelector('.katex-html');
+    if (content) labelObserver.observe(content);
   };
 
   const detMarkup = (det: number): string => {
@@ -657,6 +687,8 @@ export function createMatrixMultiplyViz(): VizPart {
     lastMathKey = key;
     numFormula.innerHTML = renderMathBlock(numericTex(m, vp));
     detRow.innerHTML = detMarkup(determinant(m));
+    placeColLabels();
+    watchContent();
   };
 
   /** 拖动时每帧最多重排一次公式：KaTeX 不便宜，而一帧里可能被推好几次 */
@@ -804,6 +836,10 @@ export function createMatrixMultiplyViz(): VizPart {
       root.append(hint, built.svg, legend);
       host.append(root);
 
+      if (typeof ResizeObserver !== 'undefined') {
+        labelObserver = new ResizeObserver(() => placeColLabels());
+      }
+
       built.svg.addEventListener('pointerdown', onPointerDown);
       built.svg.addEventListener('pointermove', onPointerMove);
       built.svg.addEventListener('pointerup', onPointerUp);
@@ -822,6 +858,8 @@ export function createMatrixMultiplyViz(): VizPart {
         cameraRunning = false;
         if (mathFrame) cancelAnimationFrame(mathFrame);
         mathFrame = 0;
+        labelObserver?.disconnect();
+        labelObserver = null;
         fig = null;
       };
     },
@@ -848,7 +886,7 @@ export function createMatrixMultiplyViz(): VizPart {
       const labelB = h('p', { class: 'mm__label' });
       const labelBTex = "$\\mathbf v'$ 的当前数值";
       labelB.innerHTML = renderMathText(labelBTex);
-      const formulaB = h('div', { class: 'mm__formula' });
+      const formulaB = h('div', { class: 'mm__formula mm__formula--labeled' });
       blockB.append(labelB, formulaB);
 
       // ③ 要点、面积倍率、重置

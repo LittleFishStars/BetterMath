@@ -2416,6 +2416,38 @@
   margin: 0.05rem 0;
 }
 
+/* 数值式子下面要摆一排列标签：它们是绝对定位的，不占流内高度，
+   所以这里显式留出一行，否则会压到下一段文字上 */
+.mm__formula--labeled {
+  position: relative;
+  padding-bottom: 1.05rem;
+}
+
+/* 列标签：位置由 JS 按 KaTeX 各列的盒子算出来，这里只管长相。
+   颜色与图上三支箭头一一对应，字号压到数字的六成左右。 */
+.mm__col-label {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 0.62rem;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.mm__col-label--b {
+  color: var(--bm-accent);
+}
+
+.mm__col-label--v {
+  color: var(--bm-fg-muted);
+}
+
+.mm__col-label--vp {
+  color: var(--bm-chart-dot);
+}
+
 .mm__note {
   margin: 0;
   font-size: 0.76rem;
