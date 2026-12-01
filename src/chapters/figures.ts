@@ -217,7 +217,7 @@ export const FIGURES: Record<string, Figure> = {
     `,
   },
 
-  // 高等几何：射影。两平面间的投影线束
+  // 射影几何：两平面间的投影线束
   projective: {
     label: '从一点投射出的线束把一平面映到另一平面',
     body: `

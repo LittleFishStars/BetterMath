@@ -129,9 +129,9 @@ export const CATEGORIES: readonly Category[] = [
         figure: 'conic',
       },
       {
-        id: 'higher-geometry',
-        title: '高等几何',
-        description: '射影、变换与不变量',
+        id: 'projective-geometry',
+        title: '射影几何',
+        description: '变换、对偶与不变量',
         figure: 'projective',
       },
       {
