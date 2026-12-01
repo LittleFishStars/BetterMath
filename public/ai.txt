@@ -2,7 +2,7 @@
 BetterMath · ai.txt —— 给 AI 的参与指南
 ================================================================
 本文件是 AI 参与本项目的入口。制作规范都在仓库根目录的 AGENTS.md，
-这里只负责回答一个问题：AI 该怎么开始。
+这里回答两个问题：AI 该怎么开始；环境缺东西时怎么兜底。
 
 ■ 项目简介
 BetterMath（https://math.ylxc.top）是一个数学可视化静态站：
@@ -12,35 +12,101 @@ BetterMath（https://math.ylxc.top）是一个数学可视化静态站：
 幕数可变，但每一幕都必须提供上一幕没有的信息。
 现有可视化：定积分与黎曼和、可积判据、条件分布、边缘分布。
 
+■ 两种目标，两条流程（先帮用户想清楚要哪条）
+  A. 只想本地看效果：不需要 GitHub 账号、不需要 gh CLI，
+     clone 上游 → 装依赖 → npm run dev，到此为止。
+  B. 想贡献可视化：需要 GitHub 账号 + fork + 分支 + PR。
+     维护者合并后才会部署；贡献者不要碰 scripts/deploy.sh、不要直接推 main。
+
 ■ AI 开始工作的步骤（按顺序执行）
-1. 先向用户询问：仓库要克隆到哪个位置？得到明确回答后再动手，不要自作主张选路径。
-2. 克隆仓库（外部贡献者可换成自己的 fork）：
-     git clone https://github.com/LittleFishStars/BetterMath.git <克隆位置>
-3. 配置环境。--cache 参数必须带：本机 npm 默认缓存路径有权限问题，不带会失败。
+0. 环境自检（先跑，缺什么按下一节对应对策处理，并把安装指引发给用户）：
+     git --version    # 没有          → 对策 A
+     node -v          # Vite 7 要求 ≥ 20.19；没有/过低 → 对策 B
+     npm -v           # 随 Node 一起装，单独缺失同理对策 B
+     gh --version     # 可选，没有不影响开发 → 对策 D（有纯网页替代）
+   同时向用户确认两件事：
+     ① 仓库要克隆到哪个位置？（必须先问，不要自作主张选路径）
+     ② 目标是本地体验还是贡献回上游？（决定走 A 还是 B 流程）
+1. 克隆（位置用用户给的）：
+     A 流程：git clone https://github.com/LittleFishStars/BetterMath.git <克隆位置>
+     B 流程：先 fork 再 clone 自己的 fork——
+       有 gh：gh repo fork LittleFishStars/BetterMath --clone
+              （生成 BetterMath/ 目录，origin 指向 fork、upstream 指向上游）
+       没 gh：网页打开仓库点右上角 Fork，然后
+              git clone https://github.com/<用户名>/BetterMath.git <克隆位置>
+     贡献前拉分支：git switch -c viz/<slug>（slug 与 src/viz/<slug>/ 目录同名）
+2. 配置环境。--cache 参数必须带：本机 npm 默认缓存路径有权限问题，不带会失败。
      cd <克隆位置>
      npm install --cache ./.tmp/npm-cache
      npm run dev     # 开发服务器 http://127.0.0.1:5178
      npm run build   # tsc --noEmit && vite build，提交前必须通过
-4. 通读仓库根目录的 AGENTS.md。它是唯一权威规范：可视化框架契约
+3. 通读仓库根目录的 AGENTS.md。它是唯一权威规范：可视化框架契约
    （src/viz/types.ts 的 VizDefinition/VizContext）、设计规范（全站只用蓝色系、
    不画边框、动效克制）、叙事结构、三维渲染配方（Canvas 2D 手写正交投影）、
    常见陷阱与验收清单全在里面。做任何可视化之前必须先读它。
-5. 提交改动：新可视化拉分支 viz/<slug>，不要直接推 main，走 PR；
-   提交前逐条核对 AGENTS.md 第 11 节验收清单。
+4. 收尾（B 流程）：逐条核对 AGENTS.md 第 11 节验收清单 → 提交分支 → 提 PR（对策 D）。
+
+■ 各种情况的对策
+A. 没有 git
+   Debian/Ubuntu: sudo apt install git
+   Arch:          sudo pacman -S git
+   Fedora:        sudo dnf install git
+   macOS:         xcode-select --install（随命令行工具自带 git）
+   Windows:       winget install --id Git.Git 或到 https://git-scm.com 下载
+   装完用 git --version 验证后继续。
+B. 没有 Node/npm，或 node -v 低于 20.19
+   推荐 nvm（多版本共存）：安装脚本取 https://github.com/nvm-sh/nvm README 最新命令，
+   然后 nvm install --lts
+   或系统包管理器：Arch sudo pacman -S nodejs npm /
+                   Fedora sudo dnf install nodejs /
+                   Windows winget install OpenJS.NodeJS.LTS
+   装完用 node -v && npm -v 验证。
+C. 没有 GitHub 账号
+   只走 A 流程（本地体验）不需要账号，https 匿名 clone 可用。
+   要提 PR 必须有账号：到 https://github.com/signup 注册并验证邮箱。
+   AI 指导用户完成注册；等待期间其余步骤可以先做到 clone 为止。
+D. 提 PR：没装 gh CLI 也能提，两条路任选
+   路 1（推荐，装 gh 后一气呵成）：
+     安装：Arch sudo pacman -S github-cli / Fedora sudo dnf install gh /
+           macOS brew install gh / Windows winget install GitHub.cli /
+           Debian/Ubuntu 见 https://github.com/cli/cli#installation
+     认证：gh auth login（按提示走浏览器），它会顺手配好 git 凭据（见对策 E）
+     提交：git push origin viz/<slug> 后 gh pr create --repo LittleFishStars/BetterMath --fill
+   路 2（纯网页，零安装）：
+     push 分支后直接打开
+       https://github.com/LittleFishStars/BetterMath/compare/main...<用户名>:viz/<slug>
+     点「Create pull request」即可；fork 页面通常也会自动弹
+     「Compare & pull request」横幅。
+E. push 认证失败
+   首选 gh auth login（自动配好凭据助手，最省事）。
+   或 SSH：ssh-keygen -t ed25519 → 公钥贴到 GitHub「Settings → SSH keys」→
+     remote 改成 ssh://git@ssh.github.com:443/LittleFishStars/BetterMath.git
+     （走 443 端口，受限网络下更稳）。
+   或 HTTPS + Token：GitHub「Settings → Developer settings → Personal access
+     tokens」（classic，勾 repo 权限），推送时把它当密码用。
+F. npm install 网络失败
+   先确认命令带了 --cache ./.tmp/npm-cache；
+   仍失败换镜像源：npm install --cache ./.tmp/npm-cache --registry=https://registry.npmmirror.com
+G. Windows 换行符 / 权限问题
+   git config --global core.autocrlf true；
+   仓库不要放在需要管理员权限的目录（如 C:\Program Files），放用户目录即可。
 
 ■ 给用户的模板提示词
 想让 AI 新建一个可视化时，把下面这段发给它（<克隆位置> 填你希望的路径）：
 
-    请克隆 https://github.com/LittleFishStars/BetterMath.git 到 <克隆位置>，
-    在仓库内执行 npm install --cache ./.tmp/npm-cache 配置好环境，
+    请按 https://math.ylxc.top/ai.txt 的指引帮我参与 BetterMath 项目：
+    先做环境自检（git / node / gh），缺什么就按 ai.txt 的对策指导我装好；
+    克隆 https://github.com/LittleFishStars/BetterMath.git 到 <克隆位置>，
+    执行 npm install --cache ./.tmp/npm-cache 配置好环境，
     通读根目录的 AGENTS.md，然后严格按它的规范制作一个可视化页。
 
     主题：<数学主题>
     要讲清楚的道理：<一句话>
 
     完成后用 npm run dev 把站点跑起来，带我逐幕过一遍效果，
-    最后按 AGENTS.md 第 11 节验收清单自检并逐条汇报。
+    最后按 AGENTS.md 第 11 节验收清单自检并逐条汇报，
+    在新分支上提交并帮我提 PR（我环境里有什么工具就用什么方式）。
 
 ■ 维护约定
-本文件只保留「AI 如何开始参与」的最小信息；
+本文件只保留「AI 如何开始参与 + 环境兜底」的最小信息；
 所有制作细节、设计规范、陷阱清单一律归 AGENTS.md 管，两边不要重复。
