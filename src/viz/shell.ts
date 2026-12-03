@@ -213,6 +213,12 @@ export class VizShell {
       part.mountPanel?.(this.panelHosts[index], ctx);
     });
 
+    // 所有 part 挂载时都会调 setPanelColumns，后挂的会盖掉先挂的。
+    // 挂载完成后按当前 part 重新落一次，否则「结论幕 0 栏」会串到第一节。
+    this.panelCols = -1;
+    const firstDecl = this.panelDecl[0];
+    this.applyPanelColumns(firstDecl?.cols ?? 1, firstDecl?.opts);
+
     this.applyPartVisibility();
     this.render(0, 0);
 

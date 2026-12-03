@@ -2719,10 +2719,17 @@
 
 .kit-card__formula {
   margin-top: 0.2rem;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
   color: var(--bm-fg-strong);
   overflow-x: auto;
   overflow-y: hidden;
+  /* 公式偶尔比 238px 的栏宽：允许横向滚动，但不要露出一条灰色滚动条 */
+  scrollbar-width: none;
+}
+
+.kit-card__formula::-webkit-scrollbar {
+  display: none;
 }
 
 .kit-slider {
