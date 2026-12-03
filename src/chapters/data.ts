@@ -215,7 +215,7 @@ export const CHAPTER_CONTENTS: Readonly<Record<string, readonly ContentItem[]>> 
     {
       id: 'matrix-multiply',
       title: '矩阵乘法',
-      description: '两个基向量决定整个坐标系，向量跟着一起变形',
+      description: '两组基向量怎么把向量、把另一个矩阵送走',
       visual: 'matrix-multiply',
     },
   ],

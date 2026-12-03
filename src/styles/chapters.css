@@ -892,6 +892,23 @@
 
 .viz__head {
   flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* 返回链接下面那一行节标题：多部分的可视化里靠它分清自己在哪一节 */
+.viz__title {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--bm-fg-strong);
+}
+
+.viz__title:empty {
+  display: none;
 }
 
 .viz__back {
@@ -1271,56 +1288,62 @@
   align-items: start;
 }
 
-/* ── 「深入」入口 ──
-   进度讲完之后才出现，位置在进度条正上方居中。
-   用 max-height 过渡而不是 display 切换：出现时不会把进度条往下顶一格。 */
-.viz__deeper {
-  display: flex;
+/* ── 上一节 / 下一节 ──
+   放在舞台下面、进度条上面，居中一行。
+   没有时间轴的节一进去就显示（它永远到不了「播完」），
+   有时间轴的节沿用老规矩：播到本段末尾才出现。 */
+.viz__nav {
+  display: none;
   justify-content: center;
-  max-height: 0;
-  overflow: hidden;
-  opacity: 0;
-  transform: translateY(6px);
-  transition:
-    max-height var(--bm-duration-slow) var(--bm-ease-decelerate),
-    opacity var(--bm-duration-normal) var(--bm-ease-standard),
-    transform var(--bm-duration-slow) var(--bm-ease-decelerate);
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
 }
 
-.viz__deeper.is-shown {
-  max-height: 3.6rem;
-  opacity: 1;
-  transform: none;
+.viz__nav.is-shown {
+  display: flex;
 }
 
-.viz__deeper-btn {
+/* 没有时间轴的页：舞台按内容高度收，导航紧跟其后 */
+.viz--flow .viz__stage {
+  flex: 0 1 auto;
+}
+
+.viz__nav-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.42em;
-  margin: 0 0 0.66rem;
-  padding: 0.52rem 1.2rem;
+  padding: 0.5rem 1.15rem;
   border: 0;
   border-radius: var(--bm-radius-circular);
-  background: var(--bm-accent);
-  color: #fff;
+  background: var(--bm-brand-a12);
+  color: var(--bm-accent);
   font-family: inherit;
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 500;
   letter-spacing: 0.02em;
   cursor: pointer;
-  transition: background-color var(--bm-duration-normal) var(--bm-ease-standard);
+  transition:
+    background-color var(--bm-duration-normal) var(--bm-ease-standard),
+    opacity var(--bm-duration-normal) var(--bm-ease-standard);
 }
 
-.viz__deeper-btn:hover {
-  background: var(--bm-accent-hover);
+.viz__nav-btn:hover:not(:disabled) {
+  background: var(--bm-brand-a18);
 }
 
-.viz__deeper-btn:focus-visible {
+.viz__nav-btn:focus-visible {
   outline: 2px solid var(--bm-accent);
   outline-offset: 3px;
 }
 
-/* ── 可积性那一节的面板指标 ── */
+/* 走到头的那一端置灰，但仍留着 —— 位置不会因为少一个按钮而跳动 */
+.viz__nav-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+/* ── 可积性那一节的面板指标 ── *//* ── 可积性那一节的面板指标 ── */
 .viz__metric-label {
   margin: 0;
   font-size: 12px;
@@ -2210,17 +2233,21 @@
 }
 
 /* 新网格里的那一格（v′ 的坐标格）：虚线，轻，不抢主角 */
-.mm__para {
+/* 额外的说明层：平行四边形、弧。画在箭头下面 */
+.mm__overlay {
   fill: none;
+  pointer-events: none;
+}
+
+.mm__para {
   stroke: var(--bm-brand-a50);
   stroke-width: 1.2;
   stroke-dasharray: 4 4;
   stroke-linecap: round;
 }
 
-/* v → v′ 的弧：注解用的虚线箭头 */
+/* bᵢ → cᵢ 的弧（第一节里是 v → v′）：注解用的虚线箭头 */
 .mm__arc {
-  fill: none;
   stroke: var(--bm-brand-a55);
   stroke-width: 1.8;
   stroke-dasharray: 5 4;
@@ -2231,30 +2258,44 @@
   stroke-linecap: round;
 }
 
-.mm__arrow--v {
+/* ── 四种角色 ──
+   input  被作用的对象（中性灰）
+   basis  第一个矩阵的两列（品牌蓝）
+   basis2 第二个矩阵的两列（浅一档的蓝）
+   result 乘出来的结果（最深的蓝） */
+.mm__arrow--input {
   stroke: var(--bm-fg-muted);
   stroke-width: 2.2;
 }
 
-.mm__arrow--b {
+.mm__arrow--basis {
   stroke: var(--bm-accent);
   stroke-width: 2.6;
 }
 
-.mm__arrow--vp {
+.mm__arrow--basis2 {
+  stroke: var(--bm-brand-a50);
+  stroke-width: 2.6;
+}
+
+.mm__arrow--result {
   stroke: var(--bm-chart-dot);
   stroke-width: 3.2;
 }
 
-.mm__head--v {
+.mm__head--input {
   fill: var(--bm-fg-muted);
 }
 
-.mm__head--b {
+.mm__head--basis {
   fill: var(--bm-accent);
 }
 
-.mm__head--vp {
+.mm__head--basis2 {
+  fill: var(--bm-brand-a50);
+}
+
+.mm__head--result {
   fill: var(--bm-chart-dot);
 }
 
@@ -2262,7 +2303,6 @@
   fill: var(--bm-brand-a55);
 }
 
-/* 端点：白底 + 彩色描边，既是读数的位置提示，也是拖拽手柄 */
 .mm__handle {
   cursor: grab;
   touch-action: none;
@@ -2309,12 +2349,17 @@
   transform: scale(1.14);
 }
 
-.mm__dot--v {
+.mm__dot--input {
   stroke: var(--bm-fg-muted);
 }
 
-.mm__dot--b {
+.mm__dot--basis {
   stroke: var(--bm-accent);
+}
+
+.mm__dot--basis2 {
+  stroke: var(--bm-accent);
+  stroke-opacity: 0.55;
 }
 
 .mm__label {
@@ -2328,15 +2373,20 @@
   stroke-linejoin: round;
 }
 
-.mm__label--v {
+.mm__label--input {
   fill: var(--bm-fg-muted);
 }
 
-.mm__label--b {
+.mm__label--basis {
   fill: var(--bm-accent);
 }
 
-.mm__label--vp {
+.mm__label--basis2 {
+  fill: var(--bm-accent);
+  opacity: 0.72;
+}
+
+.mm__label--result {
   fill: var(--bm-chart-dot);
   font-weight: 600;
 }
@@ -2376,6 +2426,26 @@
 .mm__swatch--basis {
   height: 2.5px;
   background: var(--bm-accent);
+}
+
+.mm__swatch--basis2 {
+  height: 2.5px;
+  background: var(--bm-brand-a50);
+}
+
+.mm__swatch--result {
+  height: 2.5px;
+  background: var(--bm-chart-dot);
+}
+
+/* 虚线弧的图例：短虚线段 */
+.mm__swatch--arc {
+  height: 1.5px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--bm-brand-a55) 0 3px,
+    transparent 3px 6px
+  );
 }
 
 .mm__swatch--vec {
@@ -2443,15 +2513,15 @@
   pointer-events: none;
 }
 
-.mm__col-label--b {
+.mm__col-label--basis {
   color: var(--bm-accent);
 }
 
-.mm__col-label--v {
+.mm__col-label--input {
   color: var(--bm-fg-muted);
 }
 
-.mm__col-label--vp {
+.mm__col-label--result {
   color: var(--bm-chart-dot);
 }
 

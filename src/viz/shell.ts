@@ -78,9 +78,12 @@ export class VizShell {
   private readonly captionText: HTMLElement;
   private readonly timelineHost: HTMLElement;
 
-  /** 切到下一部分的按钮；只有一个部分时不建 */
-  private readonly nextWrap: HTMLElement | null = null;
-  private readonly nextBtn: HTMLButtonElement | null = null;
+  /** 上一节 / 下一节；只有一个部分时不建 */
+  private readonly navWrap: HTMLElement | null = null;
+  private readonly prevBtn: HTMLButtonElement | null = null;
+  private readonly navNextBtn: HTMLButtonElement | null = null;
+  /** 返回链接下面的节标题 */
+  private readonly titleEl: HTMLElement;
 
   /** 上一次渲染的说明文字原文，用来避免每帧重算 KaTeX */
   private lastCaption = '';
@@ -94,6 +97,7 @@ export class VizShell {
         <button class="viz__back" type="button">
           <span aria-hidden="true">←</span> <span class="viz__back-label"></span>
         </button>
+        <h1 class="viz__title"></h1>
       </div>
 
       <div class="viz__stage">
@@ -117,16 +121,28 @@ export class VizShell {
     this.timelineHost = q<HTMLElement>('.viz__timelines');
 
     q<HTMLButtonElement>('.viz__back').addEventListener('click', onBack);
+    this.titleEl = q<HTMLElement>('.viz__title');
 
-    // 「深入」按钮只建一个，位置固定在进度条上方 ——
+    // 上一节 / 下一节只建一组，位置固定在进度条上方 ——
     // 各部分的进度条会互相切换，按钮不必跟着重建。
+    //
+    // 没有时间轴的节（segments 为空）永远到不了「播完」，
+    // 所以它一挂上就把导航显示出来；有时间轴的节仍按老规矩，
+    // 播到本段末尾再出现。
     if (this.parts.length > 1) {
-      this.nextWrap = h('div', { class: 'viz__deeper' });
-      this.nextBtn = h('button', { class: 'viz__deeper-btn', type: 'button' });
-      this.nextBtn.addEventListener('click', () => this.switchTo(this.currentPart + 1));
-      this.nextWrap.append(this.nextBtn);
+      const nav = h('div', { class: 'viz__nav' });
+      this.prevBtn = h('button', { class: 'viz__nav-btn viz__nav-btn--prev', type: 'button' });
+      this.prevBtn.textContent = '← 上一节';
+      this.prevBtn.addEventListener('click', () => this.switchTo(this.currentPart - 1));
+
+      this.navNextBtn = h('button', { class: 'viz__nav-btn viz__nav-btn--next', type: 'button' });
+      this.navNextBtn.textContent = '下一节 →';
+      this.navNextBtn.addEventListener('click', () => this.switchTo(this.currentPart + 1));
+
+      nav.append(this.prevBtn, this.navNextBtn);
+      this.navWrap = nav;
       // 插在进度条之前 —— 它要在进度条上方居中，不是下方
-      this.timelineHost.before(this.nextWrap);
+      this.timelineHost.before(nav);
     }
 
     // 逐个部分建容器、面板与进度条
@@ -274,7 +290,7 @@ export class VizShell {
     this.timelines.forEach((tl, i) => tl?.root.classList.toggle('is-hidden', i !== this.currentPart));
   }
 
-  /** 一次完整刷新：画面 + 说明文字 + 导入语 + 「深入」按钮 */
+  /** 一次完整刷新：画面 + 说明文字 + 导入语 + 节标题 + 导航 */
   private render(index: number, t: number): void {
     // 非当前部分的回调一律丢弃：切走之后它可能还会被播放循环推一帧
     if (index !== this.currentPart) return;
@@ -303,11 +319,21 @@ export class VizShell {
       : 1;
     this.caption.style.opacity = String(captionOpacity);
 
-    // 「深入」按钮：本部分走到底才出现；最后一部分没有下一部分，永远不出现
-    if (this.nextWrap && this.nextBtn) {
-      const canGo = !!part.next && index + 1 < this.parts.length;
-      if (canGo) this.nextBtn.textContent = part.next?.label ?? '深入';
-      this.nextWrap.classList.toggle('is-shown', canGo && t >= T_NEXT_SHOW);
+    // 节标题跟着当前部分走
+    this.titleEl.textContent = part.title ?? '';
+
+    // 没有时间轴的节内容比视口矮：别让舞台撑满整屏，
+    // 否则「上一节 / 下一节」会被顶到页面最底下，和图上隔着一大片空白
+    this.root.classList.toggle('viz--flow', this.timelines[index] === null);
+
+    // 导航：没有时间轴的节一进去就能看见；有时间轴的节播到末尾才出现
+    if (this.navWrap && this.prevBtn && this.navNextBtn) {
+      const untimed = this.timelines[index] === null;
+      const shown = untimed || t >= T_NEXT_SHOW;
+      this.navWrap.classList.toggle('is-shown', shown);
+      this.prevBtn.disabled = index === 0;
+      this.navNextBtn.disabled = index + 1 >= this.parts.length;
+      this.navNextBtn.textContent = `${part.next?.label ?? '下一节'} →`;
     }
   }
 

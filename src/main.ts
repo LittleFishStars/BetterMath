@@ -232,7 +232,7 @@ function bootstrap(): void {
 
       void loaded.then((def) => {
         if (token !== vizLoadToken) return; // 期间已经切走了
-        // 「深入」按钮由外壳自己处理（切到下一个部分），这里只管返回
+        // 「上一节 / 下一节」由外壳自己处理（切换部分），这里只管返回
         const shell = new VizShell(def, () => router.navigate({ view: 'chapter', chapterId }));
         place(shell);
         vizBox.classList.add('is-revealed');
