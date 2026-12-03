@@ -43,6 +43,8 @@ const GRID_K = 60;
 const MAX_TICK_LABELS = 22;
 /** 额外说明层的 path 池（最多同时几条弧/平行四边形） */
 const OVERLAY_POOL = 6;
+/** 叠加网格的池子大小 */
+const GRID_POOL = 3;
 
 /**
  * 箭头配色。只区分「角色」，具体颜色在 chapters.css 里给：
@@ -68,6 +70,12 @@ export interface Arrow {
   gap?: number;
 }
 
+export interface GridSpec {
+  matrix: Mat2;
+  /** 样式后缀：mm__grid--new / --a / --b / --ab */
+  cls: string;
+}
+
 export interface OverlayPath {
   d: string;
   /** 样式类：mm__arc / mm__para 之类 */
@@ -91,8 +99,11 @@ export interface CanvasOptions {
   ariaLabel: string;
   /** 当前所有箭头（每帧现取，位置由调用方的状态决定） */
   arrows: () => readonly Arrow[];
-  /** 可选：新网格。返回 null 表示不画 */
-  grid?: () => Mat2 | null;
+  /**
+   * 可选：叠加的网格（某个矩阵作用下整张整数网格的像）。
+   * 可以给多张 —— 第二节要同时叠 A、B 与 AB 三套坐标系。
+   */
+  grids?: () => readonly GridSpec[];
   /** 可选：额外的说明层 */
   overlay?: (ctx: OverlayCtx) => readonly OverlayPath[];
   /** 视野除了箭头末端，还要装下哪些点 */
@@ -186,7 +197,9 @@ export function createCanvas(options: CanvasOptions): Canvas {
     rx: 18,
   });
   const baseGrid = el('path', { class: 'mm__grid' });
-  const newGrid = el('path', { class: 'mm__grid mm__grid--new' });
+  /** 叠加网格的池子：每张一个 <path>，按需显示 */
+  const overlayGrids: SVGPathElement[] = [];
+  for (let i = 0; i < GRID_POOL; i += 1) overlayGrids.push(el('path', { class: 'mm__grid' }));
   const ticks = el('path', { class: 'mm__ticks' });
 
   const overlay: SVGPathElement[] = [];
@@ -267,7 +280,7 @@ export function createCanvas(options: CanvasOptions): Canvas {
     defs,
     plate,
     baseGrid,
-    newGrid,
+    ...overlayGrids,
     ...overlay,
     ticks,
     axisX,
@@ -418,15 +431,23 @@ export function createCanvas(options: CanvasOptions): Canvas {
     unit = Y_HALF / extent;
     const step = tickStep();
     const list = arrowList();
-    const gridMatrix = options.grid?.() ?? null;
-
     baseGrid.setAttribute('d', baseGridPath(extent));
-    newGrid.setAttribute(
-      'd',
-      gridMatrix && Math.abs(gridMatrix.a * gridMatrix.d - gridMatrix.b * gridMatrix.c) >= DET_MIN
-        ? newGridPath(gridMatrix, extent)
-        : '',
-    );
+
+    const grids = options.grids?.() ?? [];
+    for (let i = 0; i < overlayGrids.length; i += 1) {
+      const node = overlayGrids[i];
+      const spec = grids[i];
+      if (!node) continue;
+      if (!spec) {
+        node.setAttribute('d', '');
+        node.style.display = 'none';
+        continue;
+      }
+      const det = spec.matrix.a * spec.matrix.d - spec.matrix.b * spec.matrix.c;
+      node.setAttribute('class', `mm__grid mm__grid--${spec.cls}`);
+      node.setAttribute('d', Math.abs(det) >= DET_MIN ? newGridPath(spec.matrix, extent) : '');
+      node.style.display = '';
+    }
     ticks.setAttribute('d', tickPath(extent, step));
 
     const xValues = tickValues(extent * X_RATIO, step);

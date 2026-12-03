@@ -140,7 +140,7 @@ export function createVectorPart(): VizPart {
       { id: 'b2', label: 'b₂', tone: 'basis', get: () => b2, set: (p) => { b2 = p; }, limit: B_LIMIT, gap: 34 },
       { id: 'vp', label: 'v′', tone: 'result', get: image, gap: 21 },
     ],
-    grid: matrix,
+    grids: () => [{ matrix: matrix(), cls: 'new' }],
     overlay: (ctx): readonly OverlayPath[] => {
       const det = determinant(matrix());
       const arc = arcBetween(ctx, v, image());

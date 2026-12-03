@@ -2209,6 +2209,27 @@
   stroke-width: 1.15;
 }
 
+/* 第二节叠三套坐标系：B 最浅、A 中间、AB（复合）最深，
+   深浅与它们各自箭头的色阶一致 */
+/* 两个输入系统的网格画成虚线：它们是「构造过程」，
+   复合结果才是实的。虚实比深浅更容易在叠着的线里分出来 */
+.mm__grid--b {
+  stroke: var(--bm-brand-a18);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.mm__grid--a {
+  stroke: var(--bm-brand-a18);
+  stroke-width: 1;
+  stroke-dasharray: 8 4;
+}
+
+.mm__grid--ab {
+  stroke: var(--bm-brand-a28);
+  stroke-width: 1.15;
+}
+
 .mm__axis {
   stroke: var(--bm-chart-axis);
   stroke-width: 1.4;
@@ -2498,6 +2519,9 @@
 .mm__formula--labeled {
   position: relative;
   padding-bottom: 1.05rem;
+  /* 这两个数值式子都要在一行里放下三个矩阵，字号压到 0.8rem。
+     第二节用 smallmatrix 再缩一档，才塞得进 238px 的面板 */
+  font-size: 0.8rem;
 }
 
 /* 列标签：位置由 JS 按 KaTeX 各列的盒子算出来，这里只管长相。
