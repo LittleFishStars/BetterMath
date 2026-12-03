@@ -253,6 +253,36 @@ export const FIGURES: Record<string, Figure> = {
     `,
   },
 
+
+  // 流形上的微积分：环面与两张重叠的坐标卡
+  manifold: {
+    label: '环面上的局部坐标网格与重叠的坐标卡',
+    body: `
+      <ellipse cx="60" cy="66" rx="38" ry="24" ${S} />
+      <ellipse cx="60" cy="66" rx="14" ry="20" ${S_THIN} opacity="0.75" />
+      <path d="M22 66 C36 52 84 52 98 66" ${S_THIN} opacity="0.45" />
+      <path d="M24 76 C38 64 82 64 96 76" ${S_THIN} opacity="0.45" />
+      <rect x="28" y="44" width="30" height="24" rx="5" fill="none"
+        stroke="#2a4ca0" stroke-width="1.1" stroke-dasharray="3 4" opacity="0.65" />
+      <rect x="62" y="56" width="30" height="24" rx="5" fill="none"
+        stroke="#2a4ca0" stroke-width="1.1" stroke-dasharray="3 4" opacity="0.65" />
+    `,
+  },
+
+  // 微分几何讲义：曲面上的平行移动与联络
+  connection: {
+    label: '沿曲面曲线平行移动的切向量',
+    body: `
+      <circle cx="58" cy="70" r="28" ${S} />
+      <ellipse cx="58" cy="70" rx="28" ry="9" ${S_THIN} opacity="0.5" />
+      <path d="M36 52 C46 40 74 40 86 54" ${S_THIN} stroke-dasharray="3 4" opacity="0.8" />
+      <line x1="38" y1="52" x2="44" y2="44" stroke="url(#bm-fig-line)" stroke-width="2" stroke-linecap="round" />
+      <line x1="58" y1="43" x2="60" y2="34" stroke="url(#bm-fig-line)" stroke-width="2" stroke-linecap="round" />
+      <line x1="82" y1="53" x2="89" y2="47" stroke="url(#bm-fig-line)" stroke-width="2" stroke-linecap="round" />
+      <circle cx="58" cy="43" r="2.6" fill="#12386e" />
+    `,
+  },
+
   // 高中数学：抛物线（以顶点为原点，对称轴竖直）
   parabola: {
     label: '抛物线与它的对称轴',
