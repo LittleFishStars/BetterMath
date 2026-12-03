@@ -330,8 +330,15 @@ export class VizShell {
 
     const intro = this.intros[index];
     if (intro) {
-      const introOpacity = 1 - smoothstep(T_INTRO_OUT_START, T_INTRO_OUT_END, t);
-      intro.style.opacity = String(introOpacity);
+      if (this.timelines[index]) {
+        const introOpacity = 1 - smoothstep(T_INTRO_OUT_START, T_INTRO_OUT_END, t);
+        intro.style.opacity = String(introOpacity);
+      } else {
+        // 无时间轴的节没有「淡出」这一刻：导入语会一直盖在图上。
+        // 它的信息由常显的说明文字承担，这里直接藏起来。
+        intro.style.opacity = '0';
+        intro.style.visibility = 'hidden';
+      }
       intro.style.pointerEvents = 'none';
     }
 

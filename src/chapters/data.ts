@@ -8,6 +8,7 @@
  * 描述都控制在一句话（20 字上下）：网格里卡片不大，写长了会挤成三行，
  * 反而没有「简述」的呼吸感。
  */
+import { contentsFor } from '../viz/catalog';
 
 /** 大分类 */
 export type ChapterCategory = 'algebra' | 'analysis' | 'geometry' | 'other';
@@ -78,6 +79,7 @@ export const CATEGORIES: readonly Category[] = [
         title: '实变函数',
         description: '测度、可测集与勒贝格积分',
         figure: 'measure',
+        ready: true,
       },
       {
         id: 'complex-analysis',
@@ -90,6 +92,14 @@ export const CATEGORIES: readonly Category[] = [
         title: '泛函分析',
         description: '无穷维空间里的算子与谱',
         figure: 'hilbert',
+        ready: true,
+      },
+      {
+        id: 'calculus-on-manifolds',
+        title: '流形上的微积分',
+        description: '拓扑、光滑结构与外微分',
+        figure: 'manifold',
+        ready: true,
       },
       {
         id: 'ode',
@@ -140,6 +150,14 @@ export const CATEGORIES: readonly Category[] = [
         title: '微分几何',
         description: '曲线、曲面与它们的曲率',
         figure: 'surface',
+        ready: true,
+      },
+      {
+        id: 'differential-geometry-lectures',
+        title: '微分几何讲义',
+        description: '流形、联络与黎曼几何',
+        figure: 'connection',
+        ready: true,
       },
     ],
   },
@@ -200,6 +218,8 @@ export interface ContentItem {
    * 键对应 main.ts 里的可视化注册表。
    */
   visual?: string;
+  /** 教材章名，内容页据此分组 */
+  group?: string;
 }
 
 /**
@@ -210,35 +230,15 @@ export interface ContentItem {
  * 这里决定点进去有什么。两者要一起维护 —— 所以章节做完时，
  * 在 CHAPTER_CONTENTS 里加条目、同时给该章节写上 ready: true。
  */
-export const CHAPTER_CONTENTS: Readonly<Record<string, readonly ContentItem[]>> = {
-  'linear-algebra': [
-    {
-      id: 'matrix-multiply',
-      title: '矩阵乘法',
-      description: '两组基向量怎么把向量、把另一个矩阵送走',
-      visual: 'matrix-multiply',
-    },
-  ],
-  'mathematical-analysis': [
-    {
-      id: 'riemann-integral',
-      title: '定积分与黎曼和',
-      description: '用矩形分割逼近曲边梯形的面积',
-      visual: 'riemann',
-    },
-  ],
-  probability: [
-    {
-      id: 'marginal-distribution',
-      title: '边缘分布',
-      description: '把联合密度沿一个方向摊平，得到单变量的分布',
-      visual: 'marginal',
-    },
-    {
-      id: 'conditional-distribution',
-      title: '条件分布',
-      description: '从联合密度里切出一片，再把它归一化',
-      visual: 'conditional',
-    },
-  ],
-};
+export const CHAPTER_CONTENTS: Readonly<Record<string, readonly ContentItem[]>> = Object.fromEntries(
+  ALL_CHAPTERS.map((chapter) => [
+    chapter.id,
+    contentsFor(chapter.id).map((entry) => ({
+      id: entry.contentId,
+      title: entry.title,
+      description: entry.description,
+      visual: entry.slug,
+      ...(entry.group ? { group: entry.group } : {}),
+    })),
+  ]),
+);

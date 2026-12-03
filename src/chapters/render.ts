@@ -320,7 +320,30 @@ export function renderChapterDetail(
 
   const list = document.createElement('div');
   list.className = 'row-list';
-  for (const item of items) list.append(createContentRow(item, onOpenItem));
+
+  // 教材章名分组：一章动辄十几个知识点，不分组会连成一片。
+  const groupCount = new Map<string, number>();
+  for (const item of items) {
+    if (item.group) groupCount.set(item.group, (groupCount.get(item.group) ?? 0) + 1);
+  }
+
+  let currentGroup: string | undefined;
+  for (const item of items) {
+    if (item.group && item.group !== currentGroup) {
+      currentGroup = item.group;
+      const heading = document.createElement('header');
+      heading.className = 'row-group';
+      const title = document.createElement('h2');
+      title.className = 'row-group__title';
+      title.textContent = item.group;
+      const count = document.createElement('span');
+      count.className = 'row-group__count';
+      count.textContent = `${groupCount.get(item.group) ?? 0} 个知识点`;
+      heading.append(title, count);
+      list.append(heading);
+    }
+    list.append(createContentRow(item, onOpenItem));
+  }
 
   // 一条内容都没有时说清楚，别留个空页面
   if (items.length === 0) {

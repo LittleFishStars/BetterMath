@@ -708,6 +708,33 @@
   color: var(--bm-fg-muted);
 }
 
+/* 教材章分组标题：把一长列知识点切成可读的段 */
+.row-group {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  margin: 1.5rem 0 0.15rem;
+  padding: 0 0.15rem;
+}
+
+.row-group:first-child {
+  margin-top: 0.2rem;
+}
+
+.row-group__title {
+  margin: 0;
+  font-size: var(--bm-font-size-body2);
+  font-weight: var(--bm-font-weight-semibold);
+  letter-spacing: 0.01em;
+  color: var(--bm-fg-strong);
+}
+
+.row-group__count {
+  font-size: var(--bm-font-size-caption1);
+  color: var(--bm-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ── 内容行 ───────────────────────────────────────────────
    与章节卡片同一套玻璃质感（同款白渐变 + inset 高光 + 淡阴影），
    但**没有 transform**：不做 3D 倾斜、也不浮起。
@@ -2602,4 +2629,233 @@
 .mm__reset:focus-visible {
   outline: 2px solid var(--bm-accent);
   outline-offset: 3px;
+}
+
+/* ── 可视化工具包 kit ─────────────────────────────────────
+   这些类给 src/viz/kit 里的通用控件用。原则不变：
+   不画边框，层次靠填充色阶；圆角偏大；阴影只给浮层。 */
+
+.viz__part {
+  position: relative;
+}
+
+.kit-plot__grid {
+  stroke: var(--bm-chart-grid);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.kit-plot__text,
+.kit-plot__label {
+  font-family: var(--bm-font-sans);
+  font-size: 13px;
+  fill: var(--bm-fg-default);
+}
+
+.kit-plot__label {
+  font-size: 14px;
+  font-weight: var(--bm-font-weight-medium);
+}
+
+.kit-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--bm-radius-lg);
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.6), rgba(238, 244, 252, 0.5));
+}
+
+.kit-scene:active {
+  cursor: grabbing;
+}
+
+.kit-scene:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--bm-brand-a30);
+}
+
+/* 结论幕的卡片层：盖在图上，不参与布局 */
+.kit-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-content: center;
+  gap: var(--bm-space-3);
+  padding: clamp(1rem, 4vw, 2.2rem);
+  pointer-events: none;
+}
+
+.kit-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--bm-radius-lg);
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(6px);
+}
+
+.kit-card--warm {
+  background: rgba(255, 248, 240, 0.9);
+}
+
+.kit-card__title {
+  margin: 0;
+  font-size: var(--bm-font-size-body1);
+  font-weight: var(--bm-font-weight-semibold);
+  color: var(--bm-fg-strong);
+}
+
+.kit-card__body {
+  margin: 0;
+  font-size: var(--bm-font-size-body1);
+  line-height: 1.55;
+  color: var(--bm-fg-default);
+}
+
+.kit-card__formula {
+  margin-top: 0.2rem;
+  font-size: 0.95rem;
+  color: var(--bm-fg-strong);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.kit-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--bm-radius-md);
+  background: var(--bm-bg-surface);
+}
+
+.kit-slider__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.kit-slider__label {
+  font-size: var(--bm-font-size-caption1);
+  color: var(--bm-fg-muted);
+}
+
+.kit-slider__value {
+  font-size: var(--bm-font-size-body1);
+  font-weight: var(--bm-font-weight-semibold);
+  color: var(--bm-fg-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-slider__range {
+  width: 100%;
+  accent-color: var(--bm-accent);
+  cursor: pointer;
+}
+
+.kit-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border: none;
+  border-radius: var(--bm-radius-circular);
+  background: var(--bm-brand-a08);
+  color: var(--bm-fg-default);
+  font: inherit;
+  font-size: var(--bm-font-size-caption1);
+  cursor: pointer;
+  transition: background var(--bm-duration-fast) var(--bm-ease-standard),
+    color var(--bm-duration-fast) var(--bm-ease-standard);
+}
+
+.kit-toggle.is-on {
+  background: var(--bm-accent);
+  color: #fff;
+}
+
+.kit-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--bm-radius-md);
+  background: var(--bm-bg-surface);
+}
+
+.kit-readout__label {
+  font-size: var(--bm-font-size-caption1);
+  color: var(--bm-fg-muted);
+}
+
+.kit-readout__value {
+  font-size: var(--bm-font-size-subtitle1);
+  font-weight: var(--bm-font-weight-semibold);
+  color: var(--bm-fg-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-readout__hint {
+  font-size: var(--bm-font-size-caption2);
+  color: var(--bm-fg-muted);
+}
+
+.kit-hint {
+  margin: 0;
+  font-size: var(--bm-font-size-caption1);
+  line-height: 1.55;
+  color: var(--bm-fg-muted);
+}
+
+.kit-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  font-size: var(--bm-font-size-caption1);
+  color: var(--bm-fg-muted);
+}
+
+.kit-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.kit-legend__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.kit-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--bm-radius-circular);
+  font-size: var(--bm-font-size-caption2);
+  font-variant-numeric: tabular-nums;
+  background: var(--bm-brand-a08);
+  color: var(--bm-fg-muted);
+}
+
+.kit-badge--accent {
+  background: var(--bm-brand-a12);
+  color: var(--bm-accent);
+}
+
+.kit-badge--warm {
+  background: var(--bm-status-warning-surface);
+  color: var(--bm-status-warning);
+}
+
+@media (max-width: 40rem) {
+  .kit-overlay {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
