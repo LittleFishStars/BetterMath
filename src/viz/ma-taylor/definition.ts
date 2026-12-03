@@ -1,0 +1,129 @@
+/**
+ * 泰勒公式
+ *
+ * 一句话：用多项式逐项逼近 sin x，项数越多、贴合越远。
+ *
+ * 第一节：只取一阶 x，是一条过原点的切线，稍远就散开；
+ * 第二节：逐项加上 −x³/3!、x⁵/5!，多项式一点点「长」成 sin x 的样子；
+ * 第三节：拖阶数 n，看逼近区间随 n 增大变宽、误差带（暖色）缩窄。
+ */
+import { phaseOf, timing } from '../kit/anim';
+import { lesson } from '../kit/lesson';
+import { Plot } from '../kit/plot';
+import { card, hint, readout, slider } from '../kit/panel';
+import { sinError, sinTaylor, termLabel } from './math';
+
+const TIMER = timing([2.6, 4.4, 4.0]);
+const T_ENDS = TIMER.ends;
+
+const X_MIN = -8;
+const X_MAX = 8;
+const Y_MIN = -2.4;
+const Y_MAX = 2.4;
+
+/** 播放途中，多项式最高到多少阶（第二幕逐项加） */
+function playbackOrder(local: number): number {
+  // 依次加：1、3、5、7、9 阶
+  const steps = [1, 3, 5, 7, 9];
+  const idx = Math.min(steps.length - 1, Math.floor(local * steps.length));
+  return steps[idx];
+}
+
+export function createViz() {
+  let plot: Plot | null = null;
+  let userN = 5;
+  let lastT = 0;
+  let errRead: ReturnType<typeof readout> | null = null;
+
+  const draw = (t: number): void => {
+    if (!plot) return;
+    const { index, local } = phaseOf(t, T_ENDS);
+
+    // 播放中：第二幕的阶数随 local 增长；第三幕由滑杆接管 userN
+    const n = index === 0 ? 1 : index === 1 ? playbackOrder(local) : userN;
+
+    plot.clear();
+    plot.axes({ grid: true, xLabel: 'x', yLabel: 'y' });
+
+    // sin x（参考，蓝色实线）
+    plot.curve(Math.sin, { from: X_MIN, to: X_MAX, color: 'var(--bm-chart-line)', width: 2.8 });
+
+    // 误差带：|泰勒 − sin|，画成上下两条包络，中间填充暖色
+    if (index >= 2) {
+      const errTop = (x: number) => sinTaylor(n, x) + sinError(n, x);
+      const errBot = (x: number) => sinTaylor(n, x) - sinError(n, x);
+      plot.curve(errTop, { from: X_MIN, to: X_MAX, color: 'var(--bm-chart-gap)', width: 1.2, dash: '4 4', opacity: 0.8 });
+      plot.curve(errBot, { from: X_MIN, to: X_MAX, color: 'var(--bm-chart-gap)', width: 1.2, dash: '4 4', opacity: 0.8 });
+    }
+
+    // 泰勒多项式（蓝色填充，稍透明）
+    plot.curve(
+      (x: number) => sinTaylor(n, x),
+      { from: X_MIN, to: X_MAX, color: 'var(--bm-accent)', width: 2.4, dash: '6 4' },
+    );
+
+    // 原点处的高亮：展开中心
+    plot.dot(0, 0, { r: 5, fill: 'var(--bm-chart-dot)' });
+
+    // 读数：在某参考点处的误差
+    if (index >= 2) {
+      const probe = 2.0;
+      errRead?.set(sinError(n, probe).toFixed(4));
+    }
+  };
+
+  return lesson({
+    title: '多项式长成 sin x',
+    intro: 'sin x 没有初等多项式，但可以在 0 附近用多项式一点点逼近它。',
+    seconds: [2.6, 4.4, 4.0],
+    captions: [
+      '只取一阶 $x$，是一条切线，稍离原点就散开。',
+      '逐项加上 $-x^3/3!,\\; x^5/5!$，多项式一点点「长」成 $\\sin x$。',
+      '拖动阶数 $n$：阶数越高，贴合的范围越宽，误差带越窄。',
+    ],
+    pauseAtSegments: [2],
+    columns: 1,
+    mountFigure(host) {
+      plot = new Plot(host, {
+        width: 620,
+        height: 460,
+        xDomain: [X_MIN, X_MAX],
+        yDomain: [Y_MIN, Y_MAX],
+      });
+      draw(0);
+    },
+    mountPanel(host, ctx) {
+      card(host, {
+        title: '麦克劳林展开',
+        body: '在 0 处的泰勒公式，也叫麦克劳林公式。',
+        formula: '\\sin x = x - \\frac{x^3}{3!} + \\frac{x^5}{5!} - \\cdots',
+      });
+
+      const currentRead = readout(host, { label: '当前多项式', value: 'x' });
+      errRead = readout(host, { label: '在 x=2 处的误差', value: '—' });
+
+      slider(host, {
+        label: '阶数 n', min: 1, max: 13, step: 2, value: userN,
+        format: (v) => String(Math.round(v)),
+        onInput: (v) => {
+          userN = Math.max(1, Math.round(v / 2) * 2 + 1); // 只取奇数阶
+          // 让读数与滑杆同步
+          const terms: string[] = [];
+          for (let k = 0; 2 * k + 1 <= userN; k += 1) {
+            terms.push(termLabel(k).tex);
+          }
+          const label = terms.length ? `$${terms.join(' ')}$$` : '0';
+          currentRead.set(label.replace(/^\$|\$$/g, ''));
+          if (ctx.progress < T_ENDS[2]) ctx.setProgress(T_ENDS[2]);
+          draw(lastT);
+        },
+      });
+
+      hint(host, '误差项 $R_n$ 随 $n$ 增大而减小；$n\\to\\infty$ 时多项式收敛到 $\\sin x$。');
+    },
+    update(t) {
+      lastT = t;
+      draw(t);
+    },
+  });
+}
