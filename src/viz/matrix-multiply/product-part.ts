@@ -24,6 +24,7 @@ import {
 } from './math';
 import { createCanvas, type Canvas, type CanvasOptions } from './canvas';
 import { placeColumnLabels } from './panel-labels';
+import { fitFormula } from './fit-formula';
 
 /** 四个端点的可拖范围（分量） */
 const LIMIT = 2.2;
@@ -48,6 +49,8 @@ export function createProductPart(): VizPart {
   let mathFrame = 0;
   let lastMathKey = '';
   let labelObserver: ResizeObserver | null = null;
+  /** 上次按多少宽度给式子定过字号：面板宽度变了才重算 */
+  let fittedWidth = 0;
   let hintEl: HTMLElement | null = null;
   const legendItems: Array<{ label: HTMLElement; text: string }> = [];
 
@@ -64,10 +67,11 @@ export function createProductPart(): VizPart {
 
   /* ══ 右栏 ══════════════════════════════════════════════ */
 
-  // 三个矩阵并排太宽（238px 的面板放不下三个正常尺寸的方括号），
-  // 用 smallmatrix：整体缩到七成，一行刚好排得下
+  // 三个矩阵并排：宽度由 fitFormula 按面板实际宽度缩放字号解决，
+  // 所以这里老老实实用 bmatrix（smallmatrix 会把数字压到七成，
+  // 和第一节的字号对不上）
   const matrixTex = (m: Mat2): string =>
-    `\\left[\\begin{smallmatrix}${tex2(m.a)}&${tex2(m.c)}\\\\${tex2(m.b)}&${tex2(m.d)}\\end{smallmatrix}\\right]`;
+    `\\begin{bmatrix}${tex2(m.a)}&${tex2(m.c)}\\\\${tex2(m.b)}&${tex2(m.d)}\\end{bmatrix}`;
 
   const equationTex = (): string =>
     `${matrixTex(matrixA())}${matrixTex(matrixB())}=${matrixTex(matrixAB())}`;
@@ -113,6 +117,7 @@ export function createProductPart(): VizPart {
     lastMathKey = key;
     formulaB.innerHTML = renderMathBlock(equationTex());
     detRow.innerHTML = detMarkup();
+    fitFormula(formulaB);
     placeColLabels();
     watchContent();
   };
@@ -181,7 +186,10 @@ export function createProductPart(): VizPart {
       root.append(hint, canvas.svg, legend);
       host.append(root);
       if (typeof ResizeObserver !== 'undefined') {
-        labelObserver = new ResizeObserver(() => placeColLabels());
+        labelObserver = new ResizeObserver(() => {
+          fitFormula(formulaB);
+          placeColLabels();
+        });
       }
 
       return () => {
@@ -195,7 +203,9 @@ export function createProductPart(): VizPart {
     },
 
     mountPanel(host: HTMLElement, ctx: VizContext): void {
-      ctx.setPanelColumns(1);
+      // 面板里要摆一整条「矩阵 × 矩阵 = 矩阵」，默认 238px 只够缩字号，
+      // 所以这里把这一栏要宽一点：字号才能放大到 1rem 上下
+      ctx.setPanelColumns(1, { min: 330, flex: 0.95 });
 
       const panel = h('div', { class: 'mm__panel' });
       // 公式每拖一帧就重排，不能让读屏软件跟着念数字
@@ -261,6 +271,15 @@ export function createProductPart(): VizPart {
 
     update(_t: number): void {
       canvas?.render();
+      // 挂载时这一幕还是 display:none，量不到宽度、字号只能退回兜底值；
+      // 切到这一幕之后在这里补一次（面板宽度没变就不重复量）
+      const host = formulaB;
+      const width = host?.clientWidth ?? 0;
+      if (host && width > 0 && width !== fittedWidth) {
+        fittedWidth = width;
+        fitFormula(host);
+        placeColLabels();
+      }
     },
 
     caption(): string {

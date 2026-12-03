@@ -35,8 +35,24 @@ export interface VizContext {
    *
    * 为什么是 part 主动声明、而不是外壳按内容猜：栏数取决于叙事
    * （这一屏要不要读数字），只有写那一幕的人知道。
+   *
+   * opts 用来微调**每栏**的宽度：有些页面的面板里要摆一整条矩阵式子，
+   * 默认的 238px 塞不下（只能缩字号，而缩过头就读不清了）。
+   * 只影响宽屏的两列布局 —— 窄屏仍然由样式表折成单列。
    */
-  setPanelColumns(count: number): void;
+  setPanelColumns(count: number, opts?: PanelWidth): void;
+}
+
+/**
+ * 面板每栏的宽度。两个值都是「一栏」的，多栏时外壳按栏数相乘。
+ *
+ * 缺省 238px / 0.7fr —— 只摆读数和滑杆时够用。
+ */
+export interface PanelWidth {
+  /** 每栏的最小宽度（px）。面板里有宽式子时调大一点 */
+  min?: number;
+  /** 每栏的弹性系数（fr） */
+  flex?: number;
 }
 
 /**

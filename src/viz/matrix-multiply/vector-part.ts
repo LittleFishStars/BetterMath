@@ -27,6 +27,7 @@ import {
   type OverlayPath,
 } from './canvas';
 import { placeColumnLabels } from './panel-labels';
+import { fitFormula } from './fit-formula';
 
 /** 三个端点各自的可拖范围（分量） */
 const V_LIMIT = 2.4;
@@ -51,6 +52,8 @@ export function createVectorPart(): VizPart {
   let mathFrame = 0;
   let lastMathKey = '';
   let labelObserver: ResizeObserver | null = null;
+  /** 上次按多少宽度给式子定过字号：面板宽度变了才重算 */
+  let fittedWidth = 0;
   let hintEl: HTMLElement | null = null;
 
   const legendItems: Array<{ label: HTMLElement; text: string }> = [];
@@ -119,6 +122,7 @@ export function createVectorPart(): VizPart {
     lastMathKey = key;
     numFormula.innerHTML = renderMathBlock(numericTex(m, vp));
     detRow.innerHTML = detMarkup(determinant(m));
+    fitFormula(numFormula);
     placeColLabels();
     watchContent();
   };
@@ -193,7 +197,10 @@ export function createVectorPart(): VizPart {
       host.append(root);
 
       if (typeof ResizeObserver !== 'undefined') {
-        labelObserver = new ResizeObserver(() => placeColLabels());
+        labelObserver = new ResizeObserver(() => {
+          fitFormula(numFormula);
+          placeColLabels();
+        });
       }
 
       return () => {
@@ -208,7 +215,9 @@ export function createVectorPart(): VizPart {
 
     mountPanel(host: HTMLElement, ctx: VizContext): void {
       // 第二栏 = 右侧面板：式子 + 解释。图占左侧大头
-      ctx.setPanelColumns(1);
+      // 面板里要摆一整条「矩阵 × 矩阵 = 矩阵」，默认 238px 只够缩字号，
+      // 所以这里把这一栏要宽一点：字号才能放大到 1rem 上下
+      ctx.setPanelColumns(1, { min: 330, flex: 0.95 });
 
       const panel = h('div', { class: 'mm__panel' });
       // 外壳给 .viz__panel 挂了 aria-live="polite"，而这里的公式每拖一帧就重排一次 ——
@@ -280,6 +289,15 @@ export function createVectorPart(): VizPart {
     update(_t: number): void {
       // 没有时间轴：状态变化全部由拖拽与键盘驱动
       canvas?.render();
+      // 挂载时这一幕还是 display:none，量不到宽度、字号只能退回兜底值；
+      // 切到这一幕之后在这里补一次（面板宽度没变就不重复量）
+      const host = numFormula;
+      const width = host?.clientWidth ?? 0;
+      if (host && width > 0 && width !== fittedWidth) {
+        fittedWidth = width;
+        fitFormula(host);
+        placeColLabels();
+      }
     },
 
     caption(): string {

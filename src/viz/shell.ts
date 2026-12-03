@@ -18,7 +18,7 @@
 import { h } from './svg';
 import { preloadMath, renderMathText } from './math-text';
 import { Timeline } from './timeline';
-import { partsOf, type VizContext, type VizDefinition, type VizPart } from './types';
+import { partsOf, type PanelWidth, type VizContext, type VizDefinition, type VizPart } from './types';
 
 /** 导入语淡出、说明文字淡入的统一时序（各部分共用，保证节奏一致） */
 const T_INTRO_OUT_START = 0.04;
@@ -71,6 +71,17 @@ export class VizShell {
 
   /** 当前已应用的栏数，-1 表示未知（下次调用强制重算） */
   private panelCols = -1;
+  /** 当前已应用的每栏宽度，与栏数一起作废 */
+  private panelMin = PANEL_COL_MIN;
+  private panelFlex = PANEL_COL_FR;
+  /**
+   * 每个部分**声明过**的面板宽度。
+   *
+   * mountPanel 只在构造时调一次，切部分不会再调 —— 所以一个部分在挂载时
+   * 声明「我这栏要 300px」，切走再切回来必须由外壳按这份记录重新应用，
+   * 否则会退回缺省的 238px（表现就是「切一节回来，式子突然变小了」）。
+   */
+  private panelDecl: Array<{ cols: number; opts?: PanelWidth } | null> = [];
 
   private readonly figure: HTMLElement;
   private readonly panelSlot: HTMLElement;
@@ -181,7 +192,10 @@ export class VizShell {
           return self.timelines[index]?.progress ?? 0;
         },
         setProgress: (t) => self.timelines[index]?.setT(t),
-        setPanelColumns: (cols) => self.applyPanelColumns(cols),
+        setPanelColumns: (cols, opts) => {
+          self.panelDecl[index] = { cols, ...(opts ? { opts } : {}) };
+          self.applyPanelColumns(cols, opts);
+        },
       };
 
       const cleanup = part.mountFigure(this.figureHosts[index], ctx);
@@ -234,10 +248,13 @@ export class VizShell {
     this.timelines.forEach((timeline) => timeline?.stop());
     this.currentPart = index;
     // 换部分后栏数可能完全不同（0 栏 / 1 栏 / 多栏）。
-    // 先作废旧值再落到默认的一栏：不是所有 part 都会声明栏数，
-    // 上一个 part 留下的 0 栏状态必须清掉，否则切回来会没有面板。
+    // 先作废旧值再落到这一部分自己声明过的宽度（没声明就是缺省的一栏）：
+    // 上一个 part 留下的 0 栏或 300px 状态必须清掉，否则会串到这一幕。
     this.panelCols = -1;
-    this.applyPanelColumns(1);
+    this.panelMin = PANEL_COL_MIN;
+    this.panelFlex = PANEL_COL_FR;
+    const decl = this.panelDecl[index];
+    this.applyPanelColumns(decl?.cols ?? 1, decl?.opts);
     this.applyPartVisibility();
 
     this.lastCaption = '';
@@ -258,10 +275,15 @@ export class VizShell {
    *   0 栏 → 图占满，面板整块 display:none
    *   N 栏 → 图 2.15fr + N 个 0.7fr 的栏
    */
-  private applyPanelColumns(count: number): void {
+  private applyPanelColumns(count: number, opts?: PanelWidth): void {
     const cols = Math.max(0, Math.floor(count));
-    if (cols === this.panelCols) return;
+    // 没给就回到缺省：切到别的一幕时不会把这一幕的加宽带过去
+    const min = Math.max(PANEL_COL_MIN, Math.floor(opts?.min ?? PANEL_COL_MIN));
+    const flex = Math.max(0.2, opts?.flex ?? PANEL_COL_FR);
+    if (cols === this.panelCols && min === this.panelMin && flex === this.panelFlex) return;
     this.panelCols = cols;
+    this.panelMin = min;
+    this.panelFlex = flex;
 
     // 注意：舞台只分两列（图 + 面板区），面板区**整体**随栏数变宽，
     // 再由 .viz__part-panel 内部均分成 N 栏。
@@ -274,8 +296,8 @@ export class VizShell {
     // 356px 的容器只剩 99px 给图，导入语退化成每行一两个字。
     const lanes = Math.max(1, cols);
     this.stage.dataset.panelCols = String(cols);
-    this.stage.style.setProperty('--viz-panel-min', `${PANEL_COL_MIN * lanes}px`);
-    this.stage.style.setProperty('--viz-panel-flex', `${PANEL_COL_FR * lanes}fr`);
+    this.stage.style.setProperty('--viz-panel-min', `${min * lanes}px`);
+    this.stage.style.setProperty('--viz-panel-flex', `${flex * lanes}fr`);
 
     // 0 栏时整块移出布局，而不是把宽度压到 0 —— 宽度为 0 会让里面的
     // 说明文字逐字换行，高度暴涨

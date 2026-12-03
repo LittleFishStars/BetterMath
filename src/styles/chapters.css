@@ -1063,6 +1063,8 @@
   min-height: 220px;
   /* 列宽收到 0 时，里面的内容不能顶出来 */
   overflow: hidden;
+  /* 让面板成为尺寸容器：右侧的公式按它的实际宽度缩放（见 .mm__formula） */
+  container-type: inline-size;
 }
 
 /* 每一幕的说明文字 */
@@ -2495,10 +2497,12 @@
 }
 
 .mm__formula {
-  /* 只允许横向滚动：只写 overflow-x 会连纵向滚动条一起占位。
-     面板只有 238px 宽，字号压到 0.84rem 才容得下「矩阵 × 向量 = 向量」 */
+  /* 只允许横向滚动：只写 overflow-x 会连纵向滚动条一起占位 */
   overflow-x: auto;
   overflow-y: hidden;
+  /* 字号由 fit-formula.ts 按「面板实际宽度 ÷ 内容实际宽度」现算后写成内联值
+     （式子里塞几个矩阵是内容的事，纯 CSS 兼顾不了两边）。
+     这里只留一个兜底：脚本没跑起来时退回 0.84rem，仍然读得清。 */
   font-size: 0.84rem;
 }
 
@@ -2519,9 +2523,6 @@
 .mm__formula--labeled {
   position: relative;
   padding-bottom: 1.05rem;
-  /* 这两个数值式子都要在一行里放下三个矩阵，字号压到 0.8rem。
-     第二节用 smallmatrix 再缩一档，才塞得进 238px 的面板 */
-  font-size: 0.8rem;
 }
 
 /* 列标签：位置由 JS 按 KaTeX 各列的盒子算出来，这里只管长相。
@@ -2529,7 +2530,8 @@
 .mm__col-label {
   position: absolute;
   transform: translateX(-50%);
-  font-size: 0.62rem;
+  /* 跟着公式一起缩放，不然宽屏上数字变大了、标签还停在 10px */
+  font-size: clamp(0.58rem, 3.2cqi, 0.72rem);
   font-weight: 600;
   font-style: italic;
   line-height: 1;
