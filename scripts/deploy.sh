@@ -54,7 +54,12 @@ echo "https://$DOMAIN/ → HTTP $code"
 for route in /chapters /chapters/mathematical-analysis /chapters/mathematical-analysis/riemann-integral \
   /chapters/probability /chapters/probability/marginal-distribution \
   /chapters/probability/conditional-distribution \
-  /chapters/linear-algebra /chapters/linear-algebra/matrix-multiply; do
+  /chapters/linear-algebra /chapters/linear-algebra/matrix-multiply \
+  /chapters/functional-analysis /chapters/functional-analysis/hahn-banach \
+  /chapters/real-analysis /chapters/real-analysis/measure \
+  /chapters/calculus-on-manifolds /chapters/calculus-on-manifolds/manifold \
+  /chapters/differential-geometry /chapters/differential-geometry/surface \
+  /chapters/differential-geometry-lectures /chapters/differential-geometry-lectures/manifold; do
   code=$(curl -sS --max-time 15 --resolve "$DOMAIN:443:$ORIGIN" -o /dev/null -w '%{http_code}' "https://$DOMAIN$route" || true)
   echo "  $route → HTTP $code"
   [ "$code" = "200" ] || { echo "SPA 路由回落失效（$route 返回 $code），检查 Caddy 的 try_files/handle"; exit 1; }
