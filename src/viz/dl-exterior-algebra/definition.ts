@@ -160,7 +160,7 @@ export function createViz() {
       seconds: PLANE_SECONDS,
       captions: [
         '转动 $u$：平行四边形面积 $u\\wedge v$ 随夹角连续变化，$v\\wedge u$ 与它差一个负号。',
-        '拖 $\\theta$：$u$ 转到 $v$ 下方，面积变负 —— 方向反了。',
+        '拖 $\\theta$：$u$ 转到 $v$ 上方，面积变负 —— 方向反了。',
         '把 $u$ 压到 $v$ 上：面积归零。$u\\wedge u=0$ 正是「自己和自己张不成面」。',
       ],
       pauseAtSegments: [1],
@@ -195,7 +195,7 @@ export function createViz() {
             drawPlane(lastA);
           },
         });
-        hint(host, '暖色 = 负面积（$u$ 在 $v$ 的顺时针一侧）。');
+        hint(host, '暖色 = 负面积（从 $u$ 转向 $v$ 是顺时针）。');
         drawPlane(0);
       },
       update(t) {
