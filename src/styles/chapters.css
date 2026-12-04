@@ -2866,3 +2866,112 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ── 共轭空间与对偶（fa-dual-space） ──
+   右侧面板里有两组自建结构：
+     · .dual-rows —— 一列可点的「空间 → 对偶」行；
+     · .dual-detail —— 选中行的配对卡片，内容由 kit 的 card/hint 生成。
+   层次一律用填充色阶，不加 border。 */
+.dual-live {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.dual-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.dual-row {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: none;
+  border-radius: var(--bm-radius-md);
+  background: var(--bm-bg-surface);
+  color: var(--bm-fg-default);
+  font: inherit;
+  font-size: var(--bm-font-size-caption1);
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--bm-duration-fast) var(--bm-ease-standard),
+    color var(--bm-duration-fast) var(--bm-ease-standard);
+}
+
+.dual-row .katex {
+  font-size: 0.98em;
+}
+
+.dual-row:hover {
+  background: var(--bm-brand-a08);
+}
+
+.dual-row:focus-visible {
+  outline: 2px solid var(--bm-accent);
+  outline-offset: 2px;
+}
+
+.dual-row.is-on {
+  background: var(--bm-brand-a18);
+  color: var(--bm-fg-strong);
+}
+
+/* 第三幕标出的「不是 Lq」三行：用更深的蓝，别用色相区分 */
+.dual-row.is-final {
+  background: var(--bm-brand-a12);
+  color: var(--bm-fg-strong);
+}
+
+.dual-row.is-final.is-on {
+  background: var(--bm-brand-a18);
+}
+
+/* 选中空间的等式 X* = … */
+.dual-conj {
+  padding: 0.2rem 0.1rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  font-size: 0.92rem;
+  color: var(--bm-fg-strong);
+  scrollbar-width: none;
+}
+
+.dual-conj::-webkit-scrollbar {
+  display: none;
+}
+
+.dual-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+/* 第三节：上面是检验函数曲线，下面是测度本身 —— 上下叠，
+   并排会把每个画布压到半幅宽，刻度字号缩到读不出 */
+.dual-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.dual-stack__cell {
+  min-width: 0;
+}
+
+.dual-stack__cell .viz__plot {
+  width: 100%;
+}
+
+/* 第四节：对照表要撑满图区。默认 .viz__plot 是 width:100%, height:auto，
+   表格本身是扁的（476×456），窄一点也会被拉宽 —— 这里保持比例即可。 */
+.dual-table-svg {
+  max-width: 100%;
+}
