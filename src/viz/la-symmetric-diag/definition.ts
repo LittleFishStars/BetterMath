@@ -135,8 +135,8 @@ export function createViz() {
           body: '实对称矩阵特征向量正交，转到这组基上就是对角的。',
           formula: 'A=\\begin{pmatrix}3&1\\\\1&3\\end{pmatrix},\\quad \\Lambda=\\begin{pmatrix}4&0\\\\0&2\\end{pmatrix}',
         });
-        readL1 = readout(host, { label: 'λ₁（长轴方向）' });
-        readL2 = readout(host, { label: 'λ₂（短轴方向）' });
+        readL1 = readout(host, { label: 'λ₁（短轴方向）' });
+        readL2 = readout(host, { label: 'λ₂（长轴方向）' });
         hint(host, '半轴长 $\\sqrt{c/\\lambda}$：λ 越小轴越长。');
         draw(0);
       },

@@ -190,6 +190,7 @@ export function createViz() {
 
     // 下图：面积函数 F 与切线
     pg.clear();
+    pg.setDomain([A, s.xEnd], Y_G);
     pg.axes({ grid: false, xLabel: 'x', yLabel: 'F' });
     pg.curve((u) => F(u), { from: A, to: s.xEnd, color: 'var(--bm-chart-line)', width: 3 });
     pg.segment([s.xEnd, 0], [s.xEnd, area], {

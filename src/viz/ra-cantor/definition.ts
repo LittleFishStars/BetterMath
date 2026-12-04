@@ -128,7 +128,7 @@ export function createViz() {
 
       g.append(
         txt(AXIS_X0, 42, '每层挖掉每段的中间三分之一', {
-          size: 17,
+          size: 16,
           fill: 'var(--bm-fg-default)',
           anchor: 'start',
         }),
@@ -138,7 +138,7 @@ export function createViz() {
       for (let level = 0; level <= done; level += 1) {
         g.append(
           txt(AXIS_X0 - 12, rowY(level) + 5, `n=${level}`, {
-            size: 13,
+            size: 12,
             fill: 'var(--bm-fg-muted)',
             anchor: 'end',
           }),
@@ -148,7 +148,7 @@ export function createViz() {
       if (done < LEVELS) {
         g.append(
           txt(AXIS_X0 - 12, rowY(done + 1) + 5, `n=${done + 1}`, {
-            size: 13,
+            size: 12,
             fill: 'var(--bm-fg-muted)',
             anchor: 'end',
           }),
@@ -183,7 +183,7 @@ export function createViz() {
           AXIS_X1,
           barY + 24,
           `${LevelText(done)}：${cantorCount(done)} 段，总长 ${(cantorLength(done) * 100).toFixed(1)}%`,
-          { size: 15, fill: 'var(--bm-fg-muted)', anchor: 'end' },
+          { size: 14, fill: 'var(--bm-fg-muted)', anchor: 'end' },
         ),
       );
 
@@ -201,7 +201,7 @@ export function createViz() {
     for (let level = 0; level <= LEVELS; level += 1) {
       tree.append(
         txt(AXIS_X0 - 12, rowY(level) + 5, `n=${level}`, {
-          size: 13,
+          size: 12,
           fill: 'var(--bm-fg-muted)',
           anchor: 'end',
         }),
@@ -264,7 +264,7 @@ export function createViz() {
     );
     g.append(
       txt(AXIS_X0, barY + 36, '长度趋近 0，可点一个没少', {
-        size: 15,
+        size: 14,
         fill: 'var(--bm-fg-muted)',
         anchor: 'start',
         opacity: fade,
@@ -272,7 +272,7 @@ export function createViz() {
     );
     g.append(
       txt(AXIS_X0, barY + 58, '0.020202… 这类位置全留着', {
-        size: 15,
+        size: 14,
         fill: 'var(--bm-fg-muted)',
         anchor: 'start',
         opacity: fade,
@@ -305,7 +305,7 @@ export function createViz() {
     const gap = 7;
     const total = DIGITS * boxW + (DIGITS - 1) * gap;
     const startX = (W - total) / 2 + 16;
-    g.append(txt(startX - 16, 88, '0.', { size: 22, fill: 'var(--bm-fg-muted)', anchor: 'end' }));
+    g.append(txt(startX - 16, 88, '0.', { size: 20, fill: 'var(--bm-fg-muted)', anchor: 'end' }));
     for (let i = 0; i < DIGITS; i += 1) {
       const x = startX + i * (boxW + gap);
       const isOne = digits[i] === 1;
@@ -334,7 +334,7 @@ export function createViz() {
         cut
           ? `第 ${cut} 位是 1：这个点在第 ${cut} 层被挖掉`
           : '每一位都是 0 或 2：这个点在 C 里',
-        { size: 15, fill: 'var(--bm-fg-muted)' },
+        { size: 14, fill: 'var(--bm-fg-muted)' },
       ),
     );
 
@@ -369,7 +369,7 @@ export function createViz() {
       }),
     );
     g.append(el('circle', { cx: px, cy: axisY, r: 6, fill: 'var(--bm-chart-dot)' }));
-    g.append(txt(px, axisY + 46, `x = ${judgeX.toFixed(3)}`, { size: 15 }));
+    g.append(txt(px, axisY + 46, `x = ${judgeX.toFixed(3)}`, { size: 14 }));
 
     readTernary?.set(ternaryText(digits));
     readMember?.set(member ? '在 C 里' : cut ? `第 ${cut} 层挖掉` : '不在 C 里');

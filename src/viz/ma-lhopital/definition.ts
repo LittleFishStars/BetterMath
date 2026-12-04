@@ -34,7 +34,7 @@ export function createViz() {
 
     // 第二幕：探测点从远处滑到 0；第三幕由滑杆接管 userX
     const approach = index === 0 ? 0 : index === 1 ? smoothstep(0, 0.9, local) : 1;
-    const x = index === 2 ? userX : (1 - approach) * c.xMax * 0.6;
+    const x = index === 2 ? Math.min(userX, c.xMax) : (1 - approach) * c.xMax * 0.6;
 
     plot.clear();
     plot.axes({ grid: true, xLabel: 'x', yLabel: 'y' });
@@ -45,7 +45,15 @@ export function createViz() {
 
     // 第二幕起：在 0 处画两条切线
     const tanAlpha = index === 1 ? smoothstep(0.1, 0.75, local) : index >= 2 ? 1 : 0;
-    if (tanAlpha > 0.01) {
+    // 分母在 0 处的导数也为 0（如 (1−cos x)/x²）：两条切线都水平，一阶洛必达不够用
+    const degenerate = Math.abs(c.dg(0)) < 1e-9;
+    if (tanAlpha > 0.01 && degenerate) {
+      plot.text(0.18, c.yMax - 0.28, '两条切线都水平：要再用一次洛必达', {
+        anchor: 'start',
+        size: 12,
+        color: 'var(--bm-fg-strong)',
+      });
+    } else if (tanAlpha > 0.01) {
       const tf = tangent(c, 0, 'f');
       const tg = tangent(c, 0, 'g');
       const span = c.xMax * 0.72;
@@ -64,9 +72,12 @@ export function createViz() {
       plot.segment([x, 0], [x, fx], { color: 'var(--bm-chart-line)', width: 1.4, opacity: 0.6 });
       plot.segment([x, 0], [x, gx], { color: 'var(--bm-chart-outline)', width: 1.4, opacity: 0.6, dash: '4 3' });
 
-      ratioRead?.set(Number.isFinite(r) ? r.toFixed(4) : '0/0 无定义');
-      const slopeRatio = c.df(0) / c.dg(0);
-      slopeRead?.set(slopeRatio.toFixed(4));
+      ratioRead?.set(Number.isFinite(r) ? r.toFixed(4) : '仍是 0/0');
+      // 一阶导之比；分母导数为 0 时（二阶不定式）要给的是该例真正的极限值
+      const ratio0 = Math.abs(c.dg(0)) > 1e-9 ? c.df(0) / c.dg(0) : Number.NaN;
+      slopeRead?.set(
+        Number.isFinite(ratio0) ? ratio0.toFixed(4) : `${c.limit.toFixed(4)}（二阶）`,
+      );
     }
   };
 
@@ -96,7 +107,7 @@ export function createViz() {
         body: '分子分母同趋于 0，但极限可能各不相同。',
       });
       ratioRead = readout(host, { label: 'f(x)/g(x) 当前值', value: '—' });
-      slopeRead = readout(host, { label: "f'(0)/g'(0)（洛必达答案）", value: '—' });
+      slopeRead = readout(host, { label: '洛必达给出的极限', value: '—' });
 
       slider(host, {
         label: '例子', min: 0, max: 2, step: 1, value: 0,

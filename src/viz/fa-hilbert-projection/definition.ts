@@ -8,7 +8,7 @@
  * 第二节（交互）投影到一个闭圆盘：拖点 x，盘外的点沿径向压到圆周，
  * 盘内的点最近点就是它自己。
  */
-import { phaseOf, smoothstep } from '../kit/anim';
+import { phaseOf, smoothstep, timing } from '../kit/anim';
 import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
 import { card, hint, readout } from '../kit/panel';
@@ -26,6 +26,8 @@ import {
 const U = unit({ x: Math.cos(0.44), y: Math.sin(0.44) });
 const X: Vec2 = { x: 2.0, y: 1.5 };
 const DEC = projectOnLine(X, U);
+const LINE_SECONDS = [2.8, 4.0, 3.4] as const;
+const LINE_ENDS = timing(LINE_SECONDS).ends;
 
 /** Vec2 / 元组 → Plot 需要的 Point */
 const pt = (v: Vec2 | readonly number[]): [number, number] => {
@@ -77,7 +79,7 @@ export function createViz() {
   const drawLine = (t: number): void => {
     const p = plot;
     if (!p) return;
-    const { index, local } = phaseOf(t, [0.32, 0.7, 1]);
+    const { index, local } = phaseOf(t, LINE_ENDS);
 
     p.clear();
     p.axes({ grid: true, xLabel: 'x', yLabel: 'y' });
@@ -100,7 +102,7 @@ export function createViz() {
       p.dot(q.x, q.y, { r: 4 });
       p.text((X.x + q.x) / 2 + 0.14, (X.y + q.y) / 2 + 0.16, `‖x−q‖ = ${norm(subv(X, q)).toFixed(2)}`, {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-default)',
       });
       if (local > 0.9) {
@@ -116,12 +118,12 @@ export function createViz() {
       if (index === 2) {
         p.text((DEC.p.x + X.x) / 2 + 0.18, (DEC.p.y + X.y) / 2 + 0.05, `‖d‖ = ${norm(DEC.d).toFixed(2)}`, {
           anchor: 'start',
-          size: 13,
+          size: 12,
           color: 'var(--bm-fg-default)',
         });
         p.text(DEC.p.x / 2 - 0.1, DEC.p.y / 2 + 0.22, `‖p‖ = ${norm(DEC.p).toFixed(2)}`, {
           anchor: 'end',
-          size: 13,
+          size: 12,
           color: 'var(--bm-fg-default)',
         });
       }
@@ -214,7 +216,7 @@ export function createViz() {
     {
       title: '投影到一条直线',
       intro: 'M 是过原点的一条直线。在 M 上找离 x 最近的点，该从哪里下手？',
-      seconds: [2.8, 4.0, 3.4],
+      seconds: LINE_SECONDS,
       captions: [
         '把 M 上的点逐个试一遍：距离在某个位置取到最小。',
         '最近点 p 来自正交：x − p 垂直于 M，这条垂线只有一条。',

@@ -7,7 +7,7 @@
  * 第一节（播放）三幕：等高线是一族平行线 → 代表向量垂直于它们 → 范数取在 a/‖a‖；
  * 第二节（交互）拖 a 的两个分量。
  */
-import { phaseOf, smoothstep } from '../kit/anim';
+import { phaseOf, smoothstep, timing } from '../kit/anim';
 import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
 import { card, hint, readout, slider } from '../kit/panel';
@@ -30,6 +30,8 @@ const PAD = [30, 36, 46, 56] as const;
 const W = 580;
 const H = 500;
 const A0: Vec2 = { x: 1.3, y: 0.9 };
+const SECONDS = [2.8, 3.4, 3.6] as const;
+const ENDS = timing(SECONDS).ends;
 
 export function createViz() {
   let plot: Plot | null = null;
@@ -39,13 +41,17 @@ export function createViz() {
     norm: ReturnType<typeof readout>;
     max: ReturnType<typeof readout>;
   } | null = null;
+  let freeReads: {
+    norm: ReturnType<typeof readout>;
+    max: ReturnType<typeof readout>;
+  } | null = null;
 
   const circleRadius = (p: Plot): number => Math.abs(p.sx(1) - p.sx(0));
 
   const drawTimed = (t: number): void => {
     const p = plot;
     if (!p) return;
-    const { index, local } = phaseOf(t, [0.34, 0.68, 1]);
+    const { index, local } = phaseOf(t, ENDS);
     const na = functionalNorm(A0);
 
     p.clear();
@@ -71,7 +77,7 @@ export function createViz() {
       }
       p.text(0.1, -2.55, '同一条线上的点，f 的取值相同', {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-default)',
       });
     } else if (index === 1) {
@@ -89,7 +95,7 @@ export function createViz() {
       p.dot(A0.x, A0.y, { r: 5 });
       p.text(0.15, -2.55, 'a 与每条等高线都垂直', {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-default)',
       });
     } else {
@@ -146,19 +152,19 @@ export function createViz() {
     p.dot(m.x, m.y, { r: 5.5, fill: 'var(--bm-chart-dot)', label: 'argmax', labelAt: 'top' });
     p.text(-2.7, -2.55, '单位圆上 f 的最大值恰是 ‖a‖', {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-default)',
     });
 
-    reads?.norm.set(na.toFixed(3));
-    reads?.max.set(na.toFixed(3));
+    freeReads?.norm.set(na.toFixed(3));
+    freeReads?.max.set(na.toFixed(3));
   };
 
   return lesson(
     {
       title: '泛函的等高线',
       intro: 'f(x)=⟨x,a⟩ 把每个点映成一个数。同一个数落在一条直线上。',
-      seconds: [2.8, 3.4, 3.6],
+      seconds: SECONDS,
       captions: [
         '等高线是一族平行直线：f 沿着法向增大。',
         '于是所有等高线共用同一个法向 —— 那就是代表向量 a。',
@@ -234,7 +240,7 @@ export function createViz() {
             drawFree();
           },
         });
-        reads = {
+        freeReads = {
           norm: readout(host, { label: '‖a‖', value: functionalNorm(a).toFixed(3) }),
           max: readout(host, { label: '单位圆上 max f', value: functionalNorm(a).toFixed(3) }),
         };

@@ -87,7 +87,7 @@ export function createViz() {
       const x = 0.2 + pts[i] * 1.6;
       plot?.dot(x, (i / n) * 0.9 - 0.3, { r: 2.2, fill: 'var(--bm-chart-fill)', opacity: 0.8 });
     }
-    // 聚点（0.5 附近的震荡中心）
+    // 偶数项组成收敛子列，其聚点是 0.5
     const cluster = 0.2 + 0.5 * 1.6;
     plot?.circle(cluster, 0.2, 14, { stroke: 'var(--bm-accent)', width: 1.6, dash: '4 4', opacity: 0.7 });
     plot?.dot(cluster, 0.2, { r: 5, fill: 'var(--bm-chart-dot)', label: '聚点', labelAt: 'top' });

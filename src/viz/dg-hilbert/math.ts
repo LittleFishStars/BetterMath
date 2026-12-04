@@ -1,15 +1,11 @@
 /**
  * Hilbert 定理的纯数学（不碰 DOM）。
  *
- * 伪球面（tractricoid）是 K ≡ -1 的旋转曲面：
- *   x(u,v) = sech u · cos v
- *   y(u,v) = sech u · sin v
- *   z(u,v) = u - tanh u
- * 它在 u → ∞ 方向完备，但在 u = 0 处终止于一条「脊」（z = 0 上的单位圆），
- * 曲面在这里不光滑、无法再延拓 —— 这正是「K ≡ 负常数不能完备」的直观体现。
+ * tractricoid 是 $K\\equiv-1$ 的局部曲面模型；$u\\to0$ 时参数化退化，出现有限边界。
+ * 这只说明此模型不是完备双曲平面的全局嵌入，不构成 Hilbert 定理的证明。
  *
- * 完备性的论证用到：完备曲面上以某点为心的最大测地球，在其边界（离中心最远）
- * 处曲面必与球相切且弯向球内，于是那一点的两个主曲率同号、K > 0。
+ * Hilbert 定理的结论是双曲平面不存在完备等距浸入 $\\mathbb R^3$；其证明依赖
+ * 全局几何论证，不能简化为「完备曲面必有某点 $K>0$」。
  */
 export type V3 = readonly [number, number, number];
 
@@ -23,19 +19,12 @@ export function tractricoid(u: number, v: number): V3 {
   return [sech * Math.cos(v), sech * Math.sin(v), u - Math.tanh(u)];
 }
 
-/**
- * 伪球面在 u 处的脊半径（u → 0 时趋于 1，是那条尖脊所在圆）。
- * 用来在曲面上标出「无法延拓」的边界。
- */
+/** 伪球面在 u 处的边界圆半径（u → 0 时趋于 1）。 */
 export function ridgeRadius(u: number): number {
   return 1 / Math.cosh(u);
 }
 
-/**
- * 完备曲面上「最远点」论证里的一个截面示意：
- * 在球面（K = 1/R² > 0）上取一点 q，展示它附近曲面凸向内部，
- * 两个主曲率同号。这里直接返回球面上的一点与法向，供渲染使用。
- */
+/** 球面上的示意点与外法向，仅用于展示正曲率局部模型；不作 Hilbert 定理证明。 */
 export function spherePoint(radius: number, theta: number, phi: number): V3 {
   return [
     radius * Math.sin(theta) * Math.cos(phi),

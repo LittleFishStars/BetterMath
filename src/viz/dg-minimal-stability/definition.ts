@@ -231,7 +231,8 @@ export function createViz() {
           width: 640,
           height: 220,
           xDomain: [-1.1, 1.1],
-          yDomain: [8.9, 9.35],
+          // ε=±1 时面积约 10.34；留出完整曲线范围并稍加余量。
+          yDomain: [8.9, 10.5],
           padding: [16, 20, 34, 44],
         });
 

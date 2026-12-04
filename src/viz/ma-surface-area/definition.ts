@@ -165,7 +165,7 @@ export function createViz() {
           );
           scene.label([(x0 + x1) / 2, meridian(x1) + 0.12, 0], 'ds', {
             color: PALETTE.strong,
-            size: 14,
+            size: 12,
           });
         }
       }
@@ -254,7 +254,7 @@ export function createViz() {
 
     plot.textAt(plot.width - 34, 30, `W = ${fmt(forceWork(b), 3)} J`, {
       anchor: 'end',
-      size: 15,
+      size: 14,
       color: 'var(--bm-accent)',
     });
 
@@ -325,7 +325,7 @@ export function createViz() {
     const labelY = -(stripDepth + thick / 2);
     plot.text(wStrip / 2 + 0.12, labelY, `dF = ${fmt(stripForce(stripDepth), 0)} N/m × dd`, {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-strong)',
     });
 

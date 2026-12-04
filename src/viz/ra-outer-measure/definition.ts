@@ -111,7 +111,7 @@ function axis(g: SVGGElement): void {
         'stroke-width': 1,
       }),
     );
-    g.append(txt(sx(v), AXIS_Y + 24, String(v), { size: 13, fill: 'var(--bm-fg-muted)' }));
+    g.append(txt(sx(v), AXIS_Y + 24, String(v), { size: 12, fill: 'var(--bm-fg-muted)' }));
   }
 }
 
@@ -148,7 +148,7 @@ function lengthBar(
     }),
   );
   g.append(
-    txt(AX0 + BAR_SCALE + 8, y + 12, '1', { size: 13, fill: 'var(--bm-fg-muted)', anchor: 'start' }),
+    txt(AX0 + BAR_SCALE + 8, y + 12, '1', { size: 12, fill: 'var(--bm-fg-muted)', anchor: 'start' }),
   );
   if (options.caption) {
     g.append(txt(AX1, y - 12, options.caption, { size: 14, fill: 'var(--bm-fg-muted)', anchor: 'end' }));
@@ -172,7 +172,7 @@ export function createViz() {
       axis(g);
       g.append(
         txt(AX0, 46, '把 [0,1] 里的有理数点一个个摆出来', {
-          size: 17,
+          size: 16,
           fill: 'var(--bm-fg-default)',
           anchor: 'start',
         }),
@@ -190,13 +190,13 @@ export function createViz() {
       });
       g.append(
         txt(AX0, 238, '任意一个小区间里都还有有理数', {
-          size: 15,
+          size: 14,
           fill: 'var(--bm-fg-muted)',
           anchor: 'start',
         }),
       );
       g.append(
-        txt(AX0, 264, '直觉上它该占满整段', { size: 15, fill: 'var(--bm-fg-muted)', anchor: 'start' }),
+        txt(AX0, 264, '直觉上它该占满整段', { size: 14, fill: 'var(--bm-fg-muted)', anchor: 'start' }),
       );
       readCount?.set('可数无限');
       readTotal?.set('直觉：1');
@@ -268,7 +268,7 @@ export function createViz() {
       g.append(rect(sx(span.a), y, sx(span.b) - sx(span.a), 15, 'var(--bm-chart-fill)', 7, 0.5));
       g.append(
         txt(sx(span.a) + 10, y + 12, `${(span.b - span.a).toFixed(2)}`, {
-          size: 13,
+          size: 12,
           fill: 'var(--bm-fg-muted)',
           anchor: 'start',
         }),

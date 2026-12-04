@@ -1,12 +1,11 @@
 /**
  * Hilbert 定理
  *
- * 一句话：完备的、Gauss 曲率恒为负常数的曲面，不可能等距浸入 $\mathbb R^3$。
+ * 一句话：Hilbert 定理指出，双曲平面不存在完备的等距浸入 $\\mathbb R^3$。
  *
- * 第一节盯着伪球面（$K\equiv -1$）：它一路弯下去，却必须在一条「脊」上停下 ——
- * 这是 $K$ 恒负的曲面「差一点点就能完备」的样子。
- * 第二节给出为什么：完备曲面在离中心最远的地方，局部必须凸向内部，那里 $K>0$，
- * 与「$K$ 处处为负」正面相撞。第三节收束成定理。
+ * 第一节展示 tractricoid 的负曲率模型，并强调它不是完备双曲平面的全局嵌入。
+ * 第二节只作示意：局部相切比较可以约束曲率符号，但不能替代全局证明。
+ * 第三节收束成定理。
  */
 import { smoothstep, type Phase } from '../kit/anim';
 import { lesson } from '../kit/lesson';
@@ -104,37 +103,25 @@ export function createViz() {
     if (!sceneB) return;
     const { index, local } = phase;
 
-    // 以原点为心的球，半径随动画从内部扩张到「贴着曲面」的最远点
-    const R = index === 0 ? 0.55 + 0.75 * smoothstep(0.05, 0.9, local) : 1.3;
+    // 局部比较示意，不模拟最大测地球，也不将其作为 Hilbert 定理证明。
+    const R = 1.3;
     const THETA = 1.1;
     const PHI = 0.5;
 
     sceneB.begin();
-    // 一片完备曲面（球冠示意），K = 1/R² > 0
-    sceneB.surface((t, p) => spherePoint(1.3, t, p), {
+    // 球面的局部片只展示正曲率模型，不代表一般完备曲面。
+    sceneB.surface((t, p) => spherePoint(R, t, p), {
       u: [0.18, 1.5],
-      v: [-1.1, 1.1],
-      res: [36, 40],
+      v: [PHI - 0.72, PHI + 0.72],
+      res: [36, 32],
       fill: PALETTE.accent,
       alpha: 0.14,
       wire: PALETTE.accentSoft,
       wireAlpha: 0.14,
     });
 
-    // 内部测地球：半透明，展示「最大内切球」
-    sceneB.surface((t, p) => spherePoint(R, t, p), {
-      u: [0.18, Math.PI - 0.18],
-      v: [-1.1, 1.1],
-      res: [26, 30],
-      fill: PALETTE.accent,
-      alpha: 0.1,
-      wire: PALETTE.line,
-      wireAlpha: 0.22,
-    });
-
-    // 最远点 q：球与曲面相切处
-    const q = spherePoint(1.3, THETA, PHI);
-    const n = sphereNormal(1.3, THETA, PHI);
+    const q = spherePoint(R, THETA, PHI);
+    const n = sphereNormal(R, THETA, PHI);
     const qAlpha = index === 1 ? smoothstep(0.05, 0.6, local) : 0;
     if (qAlpha > 0.02) {
       sceneB.point(q, { color: PALETTE.strong, radius: 5 });
@@ -143,13 +130,13 @@ export function createViz() {
         width: 2.4,
         opacity: qAlpha,
       });
-      sceneB.label([q[0] + n[0] * 0.62, q[1] + n[1] * 0.62, q[2] + n[2] * 0.62], 'q：最远点，K>0', {
+      sceneB.label([q[0] + n[0] * 0.62, q[1] + n[1] * 0.62, q[2] + n[2] * 0.62], '球面局部：K>0', {
         color: PALETTE.strong,
       });
     }
 
     sceneB.end();
-    readsB?.status.set(index === 0 ? '球在扩张……' : 'q 处曲面凸向内部，两个主曲率同号');
+    readsB?.status.set(index === 0 ? '局部相切示意，不构成全局证明' : '此球面模型 K=1/R²>0');
   };
 
   // ── 第三节：结论 ─────────────────────────────────────
@@ -211,16 +198,16 @@ export function createViz() {
     },
     {
       title: '完备曲面必有 K>0 的点',
-      intro: '完备曲面在离中心最远的地方，局部必须凸向内部 —— 那一处的两个主曲率同号。',
+      intro: '局部相切比较可以约束曲率符号，但 Hilbert 定理需要全局论证。',
       seconds: [4.0, 3.6],
       captions: [
-        '取以某点为心的测地球，让它不断扩张，直到贴着曲面。',
-        '相切点 q 处曲面弯向球内：$k_1,k_2$ 同号，所以 $K>0$。',
+        '先看球面局部片：这里 $K=1/R^2>0$，仅作曲率符号示意。',
+        '这幅图不证明一般曲面的曲率结论；Hilbert 定理的核心是双曲平面不存在完备等距浸入。',
       ],
       pauseAtSegments: [1],
       columns: 1,
       mountFigure(host) {
-        const built = stageOf(host, '最大测地球与曲面在最远点相切', 0.5);
+        const built = stageOf(host, '球面局部曲率示意（不代表 Hilbert 定理证明）', 0.5);
         sceneB = built.scene;
         sceneB.onChange = () => drawB(lastPhaseB);
         drawB(lastPhaseB);
@@ -228,14 +215,14 @@ export function createViz() {
       },
       mountPanel(host) {
         readsB = {
-          status: readout(host, { label: '论证' }),
+          status: readout(host, { label: '说明' }),
         };
         card(host, {
-          title: '关键一步',
-          body: '完备曲面能被一个内切球「撑到最远点」，那里曲面必凸。',
-          formula: 'K=k_1k_2>0',
+          title: '局部示意与全局定理',
+          body: '图中球面局部片满足 $K=1/R^2>0$。Hilbert 定理并非由这张图直接推出。',
+          formula: '\\text{双曲平面不存在完备等距浸入 }\\mathbb R^3',
         });
-        hint(host, '于是处处 $K<0$ 的完备曲面不可能存在 —— 与伪球面看到的脊是一回事。');
+        hint(host, '伪球面是常负曲率的局部模型；其有限边界本身不证明一般曲面必不完备。');
       },
       update(_t, phase) {
         drawB(phase);
@@ -243,12 +230,12 @@ export function createViz() {
     },
     {
       title: 'Hilbert 定理',
-      intro: '把两步合起来：负常曲率要求曲面不断分叉，而完备性又逼出正曲率点。',
+      intro: '双曲平面具有常负曲率，但不能作为完备曲面等距浸入三维欧氏空间。',
       seconds: [4.2],
-      captions: ['完备 + 常负曲率 = 矛盾：这样的曲面在 $\\mathbb R^3$ 里不存在。'],
+      captions: ['Hilbert 定理：不存在双曲平面到 $\\mathbb R^3$ 的完备等距浸入。'],
       columns: 0,
       mountFigure(host) {
-        const built = stageOf(host, '伪球面：K≡-1 的曲面必然终止于脊', 0.42);
+        const built = stageOf(host, 'Hilbert 定理：双曲平面不存在完备等距浸入', 0.42);
         sceneC = built.scene;
         sceneC.onChange = () => drawC(lastCT);
         overlay = document.createElement('div');
@@ -256,9 +243,9 @@ export function createViz() {
         overlay.style.opacity = '0';
         overlay.style.visibility = 'hidden';
         const cards: readonly [string, string, string][] = [
-          ['常负曲率', '伪球面 $K\\equiv-1$，却终止于一条脊', 'K=-1'],
-          ['完备性', '完备曲面必有某点 $K>0$', 'K=k_1k_2>0'],
-          ['矛盾', '两者不能同时成立，故不可浸入', '\\nexists\\ S\\hookrightarrow\\mathbb R^3'],
+          ['常负曲率', '伪球面是 $K\\equiv-1$ 的局部模型', 'K=-1'],
+          ['全局障碍', '不能把局部模型直接延拓为完备嵌入', 'H^2\\not\\hookrightarrow_{\\mathrm{isom}}\\mathbb R^3'],
+          ['定理', '双曲平面不存在完备等距浸入三维欧氏空间', 'Hilbert'],
         ];
         for (const [title, body, formula] of cards) {
           const item = document.createElement('div');

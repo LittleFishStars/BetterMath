@@ -142,13 +142,13 @@ export function createCompactOperatorViz() {
       if (index === 0) {
         p.textAt(A_W / 2, A_H - 10, '64 个点撑满圆盘：有界，但一点也不「小」', {
           anchor: 'middle',
-          size: 13,
+          size: 12,
           color: 'var(--bm-fg-default)',
         });
       } else {
         p.textAt(A_W / 2, A_H - 10, '第 n 个坐标除以 n：圆盘被压成半轴 1 与 1/2 的椭圆', {
           anchor: 'middle',
-          size: 13,
+          size: 12,
           color: 'var(--bm-fg-default)',
         });
       }
@@ -173,7 +173,7 @@ export function createCompactOperatorViz() {
         });
         p.textAt(p.sx(n), p.sy(0) + 17, String(n), {
           anchor: 'middle',
-          size: 10,
+          size: 11,
           color: 'var(--bm-fg-muted)',
         });
       }
@@ -204,7 +204,7 @@ export function createCompactOperatorViz() {
       });
     }
 
-    readsA?.sup.set('1.000（取不到）');
+    readsA?.sup.set('1.000（e₁ 取到）');
     readsA?.tail.set(fmt3(tailBound(dimA + 1)));
   };
 
@@ -445,7 +445,7 @@ export function createCompactOperatorViz() {
         });
 
         readsA = {
-          sup: readout(wrap, { label: '首坐标上确界', value: '1.000（取不到）' }),
+          sup: readout(wrap, { label: '首坐标上确界', value: '1.000（e₁ 取到）' }),
           tail: readout(wrap, { label: '尾部残余界', value: fmt3(tailBound(dimA + 1)) }),
         };
         card(wrap, {

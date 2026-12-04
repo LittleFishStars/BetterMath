@@ -1,8 +1,8 @@
 /**
  * 曲面论基本定理
  *
- * 一句话：第一、第二基本形式这两张表决定了曲面的形状，但两张表不能随便配 ——
- * 它们必须满足 Gauss-Codazzi 方程；满足之后，曲面就被唯一确定（差一个刚体运动）。
+ * 一句话：第一、第二基本形式满足 Gauss-Codazzi 方程时局部可积，并在连通域上由初始标架唯一确定（差一个刚体运动）。
+ * 本页第二节只检查平坦度量与常系数对角第二基本形式这一特例，不能替代一般条件。
  *
  * 第一节把一张纸卷成筒：$I$ 一点没变，变的只有 $II$。
  * 第二节把它变成一道判定：拖两个主曲率，看两条积分路径走不走得到同一个点。
@@ -232,7 +232,7 @@ export function createViz() {
     {
       title: '两张表能不能配得上',
       intro: '固定 $I=du^{2}+dv^{2}$，只让 $II=k_1du^{2}+k_2dv^{2}$ 变：大多数组合拼不出曲面。',
-      captions: ['两条积分路径走到同一个点，才说明这两张表真能拼出曲面。'],
+      captions: ['此处只演示平坦度量 $I=du^{2}+dv^{2}$ 与常系数对角 $II=k_1du^{2}+k_2dv^{2}$ 这一特例：须有 $k_1k_2=0$。'],
       columns: 1,
       mountFigure(host) {
         const built = stageOf(host, '从同一点出发的两条积分路径与它们的缺口', 0.5);
@@ -243,7 +243,7 @@ export function createViz() {
       },
       mountPanel(host) {
         readsB = {
-          product: readout(host, { label: 'k₁k₂（Gauss 方程要求 = 0）' }),
+          product: readout(host, { label: 'k₁k₂（此特例要求 = 0）' }),
           gap: readout(host, { label: '两条路径的缺口' }),
           status: badge(host, 'accent'),
         };
@@ -271,7 +271,7 @@ export function createViz() {
         });
         hint(
           host,
-          '$K$ 由 $I$ 算出是 0，由 $II$ 算出是 $k_1k_2$：两边必须相等，这就是 Gauss 方程。',
+          '在平坦度量与常系数对角 $II$ 这一特例中，Gauss 方程要求 $k_1k_2=0$。',
         );
         drawB();
       },

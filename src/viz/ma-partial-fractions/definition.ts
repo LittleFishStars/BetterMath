@@ -87,12 +87,12 @@ export function createViz() {
 
       p.text(1.12, 4.55, `A/(x−1)，A = ${A.toFixed(2)}`, {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
       p.text(-2.88, 4.55, `B/(x+2)，B = ${B.toFixed(2)}`, {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
     }
@@ -112,7 +112,7 @@ export function createViz() {
       }
       p.text(2.05, 3.6, 'F = A ln|x−1| + B ln|x+2|', {
         anchor: 'end',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
     }
@@ -157,12 +157,12 @@ export function createViz() {
 
     p.text(params.p + 0.14, 4.9, `A = ${A.toFixed(2)}`, {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-strong)',
     });
     p.text(params.q - 0.14, 4.9, `B = ${B.toFixed(2)}`, {
       anchor: 'end',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-strong)',
     });
 

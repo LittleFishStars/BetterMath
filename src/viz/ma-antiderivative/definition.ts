@@ -166,12 +166,12 @@ export function createViz() {
 
     p.text(0.42, F(x0) + 0.5, '原函数', {
       anchor: 'start',
-      size: 13,
+      size: 14,
       color: 'var(--bm-chart-dot)',
     });
     p.text(0.42, f(x0) + 0.5, '被积函数', {
       anchor: 'start',
-      size: 13,
+      size: 14,
       color: 'var(--bm-chart-line)',
     });
 

@@ -113,7 +113,7 @@ export function createViz() {
       },
       update(_t, phase) {
         void _t;
-        const eps = phase.index === 0 ? 0 + lastEpsA * phase.local : lastEpsA;
+        const eps = phase.index === 0 ? 0.12 * phase.local : lastEpsA;
         drawPotential(eps);
       },
     },

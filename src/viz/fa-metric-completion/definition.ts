@@ -46,7 +46,7 @@ function label(
     x,
     y,
     'text-anchor': options.anchor ?? 'middle',
-    'font-size': options.size ?? 13,
+    'font-size': options.size ?? 12,
     'font-weight': options.weight ?? 400,
     fill: options.fill ?? 'var(--bm-fg-muted)',
   });
@@ -147,7 +147,7 @@ function buildSectionOne(host: HTMLElement): SectionOne {
   );
   sceneA.append(
     label(axOf(SQRT2), AXIS_Y - 22, '√2 不在 ℚ 里', {
-      size: 15,
+      size: 14,
       fill: 'var(--bm-status-warning)',
       weight: 500,
     }),
@@ -177,7 +177,7 @@ function buildSectionOne(host: HTMLElement): SectionOne {
       opacity: 0,
     });
     const text = label(labelX, 132, `x${sub(i)}`, {
-      size: 15,
+      size: 14,
       fill: 'var(--bm-accent)',
       weight: 500,
     });
@@ -355,12 +355,12 @@ function buildSectionTwo(host: HTMLElement): SectionTwo {
     'stroke-width': 1.5,
   });
   const xLabel = label(0, 0, 'xₙ（十进截断）', {
-    size: 13,
+    size: 12,
     fill: 'var(--bm-fg-default)',
     weight: 500,
   });
   const yLabel = label(0, 0, 'yₙ（牛顿迭代）', {
-    size: 13,
+    size: 12,
     fill: 'var(--bm-fg-muted)',
     weight: 500,
   });

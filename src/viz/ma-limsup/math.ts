@@ -47,10 +47,17 @@ export function tailSup(n: number, p: OscParams): number {
   return Math.max(term(firstOfParity(n, 0), p), term(firstOfParity(n, 1), p));
 }
 
-/** 尾部下确界 inf_{n≥N} x_n，同样的道理取两者较小者 */
+/**
+ * 尾部下确界 inf_{n≥N} x_n。
+ *
+ * 注意与上确界不同：两个子列都严格**递减**，所以尾部的下确界不是首项，
+ * 而是它们的极限 —— 奇数项一路降向 c − r，偶数项降向 c + r，
+ * 于是 inf = c − |r|，与 N 无关（这个值不被任何一项取到）。
+ * N < 1 时无定义，返回 NaN。
+ */
 export function tailInf(n: number, p: OscParams): number {
   if (n < 1) return Number.NaN;
-  return Math.min(term(firstOfParity(n, 0), p), term(firstOfParity(n, 1), p));
+  return p.center - Math.abs(p.amp);
 }
 
 /** 上极限 c + |r| */

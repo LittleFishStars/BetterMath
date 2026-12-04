@@ -72,10 +72,10 @@ export function createViz() {
       }
     }
 
-    p.text(0.5, 0.52, '夹层 = 1', { size: 18, color: 'var(--bm-fg-strong)' });
+    p.text(0.5, 0.52, '夹层 = 1', { size: 16, color: 'var(--bm-fg-strong)' });
     p.text(0.02, 1.1, `n = ${n} 段`, {
       anchor: 'start',
-      size: 15,
+      size: 14,
       color: 'var(--bm-fg-muted)',
     });
     readN?.set(`${n}`);
@@ -118,7 +118,7 @@ export function createViz() {
     });
     p.text(0.004, -0.45, `覆盖总长 ${coverTotal(eps, COVER_K).toFixed(3)}，仍小于 ε`, {
       anchor: 'start',
-      size: 15,
+      size: 14,
       color: 'var(--bm-fg-muted)',
     });
 
@@ -137,7 +137,7 @@ export function createViz() {
 
     p.text(1.0, 1.3, '∫D = 1·0 + 0·1 = 0', {
       anchor: 'end',
-      size: 18,
+      size: 16,
       color: 'var(--bm-accent)',
     });
 

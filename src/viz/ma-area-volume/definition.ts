@@ -27,7 +27,7 @@ const H_MAIN = 330;
 const H_SHELL = 236;
 
 const X_DOMAIN = [-0.2, 3.3] as const;
-const Y_DOMAIN = [-1.75, 1.75] as const;
+const Y_DOMAIN = [-1.95, 1.9] as const;
 
 interface LabelOptions {
   size?: number;
@@ -42,7 +42,7 @@ function label(plot: Plot, x: number, y: number, text: string, options: LabelOpt
     x: plot.sx(x),
     y: plot.sy(y),
     'text-anchor': options.anchor ?? 'middle',
-    'font-size': options.size ?? 15,
+    'font-size': options.size ?? 14,
     fill: options.color ?? 'var(--bm-fg-default)',
     opacity: options.opacity ?? 1,
   });
@@ -118,9 +118,9 @@ export function createViz() {
           });
         }
       }
-      label(plot, A + dx / 2, -f(A) - 0.22, 'Δx', { size: 13, color: 'var(--bm-fg-muted)', opacity: sliceIn });
+      label(plot, A + dx / 2, -f(A) - 0.22, 'Δx', { size: 14, color: 'var(--bm-fg-muted)', opacity: sliceIn });
       label(plot, B - 0.02, 1.55, `切成 ${n} 片`, {
-        size: 15,
+        size: 14,
         anchor: 'end',
         color: 'var(--bm-fg-strong)',
         weight: 600,
@@ -133,7 +133,7 @@ export function createViz() {
     if (outIn > 0.01) {
       plot.textAt(WIDTH - 34, 30, `V = π∫ f² dx = ${fmt(VOLUME, 3)}`, {
         anchor: 'end',
-        size: 15,
+        size: 14,
         color: 'var(--bm-accent)',
       });
     }
@@ -175,7 +175,7 @@ export function createViz() {
     );
     plot.segment([0, f(x)], [circumference, f(x)], { color: 'var(--bm-chart-line)', width: 2.6 });
     label(plot, circumference / 2, f(x) / 2, `长 = 2πx = ${fmt(circumference, 2)}`, {
-      size: 15,
+      size: 14,
       color: 'var(--bm-fg-strong)',
       weight: 600,
     });

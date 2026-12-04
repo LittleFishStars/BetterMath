@@ -103,7 +103,7 @@ export function createViz() {
     gapArea(plot1, X0, halfW);
     plot1.dot(X0, y0, { r: 4.5, fill: 'var(--bm-chart-dot)' });
     plot1.textAt(plot1.width - 150, 28, `×${Math.round(zoom)}`, {
-      size: 13,
+      size: 14,
       color: 'var(--bm-fg-strong)',
       weight: 600,
     });
@@ -145,6 +145,8 @@ export function createViz() {
       });
     }
 
+    const linearY = y0 + m * dx;
+    const actualY = sqrt(x0 + dx);
     // 误差区：曲线与切线之间（暖色 = 误差）
     const steps = 32;
     const left = x0;
@@ -168,7 +170,12 @@ export function createViz() {
       width: 1.2,
       dash: '3 4',
     });
-    plot2.segment([x0 + dx, y0], [x0 + dx, sqrt(x0 + dx)], {
+    plot2.segment([x0, y0], [x0 + dx, linearY], {
+      color: 'var(--bm-chart-outline)',
+      width: 1.4,
+      dash: '3 4',
+    });
+    plot2.segment([x0 + dx, linearY], [x0 + dx, actualY], {
       color: 'var(--bm-chart-line)',
       width: 1.4,
     });
@@ -228,7 +235,7 @@ export function createViz() {
         slider(host, {
           label: 'x₀',
           min: 0.5,
-          max: 4,
+          max: 3.8,
           step: 0.05,
           value: state.x0,
           format: (v) => v.toFixed(2),

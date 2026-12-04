@@ -30,20 +30,25 @@ export function curvature(x: number): number {
 }
 
 /**
- * 曲率圆（密切圆）半径与圆心。半径 r = 1/|κ|。
- * 圆心沿法线方向偏离：法线单位向量 (−f', 1)/√(1+f'²)。
- * 返回 { cx, cy, r }；κ=0 时 r 无穷大，返回 null。
+ * 密切圆（曲率圆）的圆心与半径。
+ *
+ * 圆心落在法线上，偏移量是**带符号**的 (1+f'²)/f''：
+ *
+ *   cx = x − f'(1+f'²)/f'',   cy = f(x) + (1+f'²)/f'',   r = 1/|κ|
+ *
+ * f'' < 0（曲线向下凹）时圆心在曲线的另一侧 —— 若把分母写成 |f''|，
+ * 圆心会被翻到法线的反方向（例：f = x³−3x 在 x = −1 处，
+ * 正确圆心 (−1, 1.833)，写成 |f''| 会给出 (−1, 2.167)）。
+ * f'' = 0（拐点）时曲率为 0、半径无穷大，返回 null。
  */
 export function osculatingCircle(x: number): { cx: number; cy: number; r: number } | null {
-  const k = curvature(x);
-  if (Math.abs(k) < 1e-9) return null;
-  const r = 1 / Math.abs(k);
   const slope = df(x);
-  const nx = -slope / Math.hypot(slope, 1);
-  const ny = 1 / Math.hypot(slope, 1);
-  const cx = x + nx * r;
-  const cy = f(x) + ny * r;
-  return { cx, cy, r };
+  const second = ddf(x);
+  if (Math.abs(second) < 1e-9) return null;
+  const k = curvature(x);
+  const r = 1 / Math.abs(k);
+  const offset = (1 + slope * slope) / second;
+  return { cx: x - slope * offset, cy: f(x) + offset, r };
 }
 
 /** 单调区间/凹凸区间的符号快照：供面板读数组 */

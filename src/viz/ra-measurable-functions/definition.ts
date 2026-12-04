@@ -83,7 +83,7 @@ function drawLevel(plot: Plot, c: number): void {
 
   const m = levelMeasure(c);
   plot.textAt(70, 22, `|{ f < c }| = ${f3(m)}`, {
-    size: 13,
+    size: 12,
     color: 'var(--bm-accent)',
     weight: 600,
   });

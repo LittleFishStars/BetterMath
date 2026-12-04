@@ -61,8 +61,8 @@ export function createViz() {
         opacity: alphaSum,
         label: 'x+y',
       });
-      plotOne.text(x[0] + 0.08, x[1], 'x', { anchor: 'start', size: 15 });
-      plotOne.text(y[0], y[1] + 0.14, 'y', { anchor: 'middle', size: 15 });
+      plotOne.text(x[0] + 0.08, x[1], 'x', { anchor: 'start', size: 14 });
+      plotOne.text(y[0], y[1] + 0.14, 'y', { anchor: 'middle', size: 14 });
     }
 
     if (alphaDiff > 0.01) {
@@ -85,7 +85,7 @@ export function createViz() {
       plotOne.dot(y[0], y[1], { r: 4.5, opacity: alphaDiff });
       plotOne.text(0.62, -0.72, '把 x−y 平移到原点，它的长度就是距离', {
         anchor: 'middle',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
     }
@@ -116,7 +116,7 @@ export function createViz() {
     });
     plotBall.text(1.42, 1.12, p >= 7.5 ? '接近正方形' : p <= 1.2 ? '菱形' : '圆形', {
       anchor: 'end',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-muted)',
     });
 

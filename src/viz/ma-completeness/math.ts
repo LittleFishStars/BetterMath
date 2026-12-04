@@ -30,12 +30,11 @@ export function cauchySeq(n: number): number[] {
   return out;
 }
 
-/** 有界无穷点列（在 [0,1] 内震荡），收敛子列收敛到某个聚点 */
+/** 有界无穷点列：偶数号子列单调收敛到 0.5，奇数号子列在 [0.05, 0.25] 内无序震荡 */
 export function boundedSeq(n: number): number[] {
-  return Array.from({ length: n }, (_, i) => {
-    const t = i;
-    return 0.5 + 0.4 * Math.sin(t * 1.3) * Math.cos(t * 0.7);
-  });
+  return Array.from({ length: n }, (_, i) =>
+    i % 2 === 0 ? 0.5 + 0.15 * 2 ** (-(i / 2 + 1)) : 0.05 + 0.2 * Math.abs(Math.sin(i * 1.7)),
+  );
 }
 
 /** 覆盖 [a,b] 的开区间族（等宽、略微重叠），演示有限覆盖 */

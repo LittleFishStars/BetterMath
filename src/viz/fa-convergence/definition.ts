@@ -96,7 +96,7 @@ export function createConvergenceViz() {
 
     p.text(0.5, 1.36, '逐坐标看，这根 1 一路右移，每个固定分量最终都归零', {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-default)',
     });
     p.text(0.5, 1.12, `‖e_n‖ ≡ 1：整体一步都没变小`, {
@@ -140,7 +140,7 @@ export function createConvergenceViz() {
 
     p.text(0.5, 1.36, '把 x 交进测试泛函 y，只读出一个标量', {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-default)',
     });
     p.text(0.5, 1.12, '虚线是 y_k = 1/k；读数正好是第 n 个分量', {
@@ -178,7 +178,7 @@ export function createConvergenceViz() {
 
     p.text(0.5, 1.36, '蓝色是 x_n，虚线是极限 x，暖色是没盖住的尾巴', {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-default)',
     });
     p.text(0.5, 1.12, `‖x_n − x‖ = ${fmtTiny(prefixError(n))}`, {
@@ -217,7 +217,7 @@ export function createConvergenceViz() {
 
     p.text(0.04, 1.11, 'n 越大曲线越贴近 0，右端点却始终在 1', {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-default)',
     });
     p.text(0.98, 1.14, 'sup|f_n − f| = 1', {

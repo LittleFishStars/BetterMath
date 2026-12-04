@@ -40,7 +40,8 @@ export function createViz(): VizDefinition {
     plot.dot(A, f(A), { r: 5, fill: 'var(--bm-chart-dot)', label: 'f(1)=−1', labelAt: 'right' });
     plot.dot(B, f(B), { r: 5, fill: 'var(--bm-chart-dot)', label: 'f(2)=5', labelAt: 'left' });
 
-    if (t > T1) {
+    // 水平线只在第二幕出现；第三幕只讲二分，避免残留的 η 线与读数打架
+    if (t > T1 && t <= T2) {
       const local = Math.min(1, (t - T1) / (T2 - T1));
       const eta = -1 + 6 * smoothstep(0, 1, local);
       const root = solveBisection(eta);
@@ -80,12 +81,14 @@ export function createViz(): VizDefinition {
       }
       const last = steps[shown];
       plot.segment([last.lo, -1.18], [last.hi, -1.18], { color: 'var(--bm-status-warning)', width: 2.4 });
-      plot.text(1.5, -1.02, `10 次后区间长 ${fmt(last.hi - last.lo, 6)}`, {
+      plot.text(1.5, -1.02, `${shown} 次后区间长 ${fmt(last.hi - last.lo, 6)}`, {
         size: 12,
         color: 'var(--bm-fg-strong)',
       });
-      outX?.set('1.32472');
-      outFx?.set('0.000');
+      // 读数从同一个二分函数推，不写死
+      const root = solveBisection(0);
+      outX?.set(fmt(root, 5));
+      outFx?.set(fmt(f(root), 4));
     }
   };
 

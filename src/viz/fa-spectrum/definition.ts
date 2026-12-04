@@ -2,10 +2,10 @@
  * 谱与预解集
  *
  * 一句话：λI−T 不可逆的那些 λ 组成谱。有限维里谱就是特征值；
- * 无限维还会多出整整一段连续谱 —— 谱内每一点都不不可逆，却没有一个是特征值。
+ * 无限维还会多出整整一段连续谱 —— 谱内每一点都使 λI−T 不可逆，却没有一个是特征值。
  *
  * 第一节（有限维，2 幕）：A = [[2,1],[1,2]]。
- *   幕 1：λ 从 2.6 滑到 0.5，单位圆被压成椭圆，det ≠ 0，始终可逆；
+ *   幕 1：λ 从 2.6 滑到 1.2，避开特征值 1 与 3，单位圆被压成椭圆，det ≠ 0，始终可逆；
  *   幕 2：拖 λ 逼近 1 或 3 —— 椭圆塌成线段、det → 0、‖(λI−A)⁻¹‖ = 1/dist 炸开，
  *         det 的两个零点就是谱，也就是两个特征值。
  * 第二节（无限维，3 幕）：乘法算子 (Tf)(t) = t·f(t)。
@@ -297,7 +297,7 @@ export function createSpectrumViz(): VizDefinition {
     }
 
     g.append(
-      label(PLANE.cx, 62, '单位圆 → 椭圆', { size: 13, weight: 600, fill: 'var(--bm-fg-strong)' }),
+      label(PLANE.cx, 62, '单位圆 → 椭圆', { size: 12, weight: 600, fill: 'var(--bm-fg-strong)' }),
       label(PLANE.cx, 404, `虚线：单位圆　　填充：像，面积 ${fmt(imageArea(lambda), 2)}`, {
         size: 11,
       }),
@@ -377,7 +377,7 @@ export function createSpectrumViz(): VizDefinition {
         label(l1x(v), AXIS1_Y + 18, String(v), { size: 11 }),
       );
     }
-    g.append(label(COL.right, AXIS1_Y + 18, 'λ', { size: 13, anchor: 'end' }));
+    g.append(label(COL.right, AXIS1_Y + 18, 'λ', { size: 12, anchor: 'end' }));
 
     g.append(
       el('line', {
@@ -445,7 +445,7 @@ export function createSpectrumViz(): VizDefinition {
         opacity: 0.85 * dim,
       }),
       label(bandX - 12, (BAND.top + BAND.bottom) / 2 + 5, 'σ(T)', {
-        size: 13,
+        size: 12,
         anchor: 'end',
         weight: 600,
         fill: 'var(--bm-fg-strong)',
@@ -464,7 +464,7 @@ export function createSpectrumViz(): VizDefinition {
         label(l2x(v), AX2_Y + 18, String(v), { size: 11 }),
       );
     }
-    g.append(label(690, AX2_Y + 18, 'λ', { size: 13, anchor: 'end' }));
+    g.append(label(690, AX2_Y + 18, 'λ', { size: 12, anchor: 'end' }));
 
     const lowerBottom = phase.index === 1 ? BUMP.bottom : NORM2.bottom;
     g.append(
@@ -677,7 +677,7 @@ export function createSpectrumViz(): VizDefinition {
         }),
         label(cB(0) + 12, rowB + 5, '0', { size: 11, anchor: 'start', fill: 'var(--bm-fg-strong)' }),
         label(cB(1) - 12, rowB + 5, '1', { size: 11, anchor: 'end', fill: 'var(--bm-fg-strong)' }),
-        label((cB(0) + cB(1)) / 2, rowB + 30, '每一点都不不可逆，却没有一个是特征值', {
+        label((cB(0) + cB(1)) / 2, rowB + 30, '每一点都使 λI−T 不可逆，却没有特征值', {
           size: 11,
         }),
       );

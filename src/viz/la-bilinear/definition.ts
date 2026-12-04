@@ -84,6 +84,7 @@ function clampTo(point: Vec2, plot: Plot): Vec2 {
 export function createViz(): VizDefinition {
   // ── 第一节：固定一边，另一边就是线性函数 ──────────────
   let plotA: Plot | null = null;
+  let readB: ReturnType<typeof readout> | null = null;
 
   const drawA = (t: number): void => {
     const plot = plotA;
@@ -92,6 +93,8 @@ export function createViz(): VizDefinition {
 
     const u: Vec2 = { x: 1.6, y: 0.4 };
     const v: Vec2 = { x: 0.5, y: 1.3 };
+    const valAB = bilinear(A, u, v);
+    readB?.set(valAB.toFixed(2));
 
     plot.clear();
     plot.axes({ xLabel: 'x', yLabel: 'y' });
@@ -107,7 +110,7 @@ export function createViz(): VizDefinition {
       const glen = Math.hypot(g.x, g.y) || 1;
       const dir = { x: -g.y / glen, y: g.x / glen };
       // 画一条过 u 的等高线
-      const val = bilinear(A, u, v);
+      const val = valAB;
       plot.segment(
         [u.x - dir.x * 2.6, u.y - dir.y * 2.6],
         [u.x + dir.x * 2.6, u.y + dir.y * 2.6],
@@ -234,7 +237,7 @@ export function createViz(): VizDefinition {
           body: '$B(e_i,e_j)$ 填成矩阵，配对就变成矩阵乘法。',
           formula: 'A=\\begin{pmatrix}B(e_1,e_1) & B(e_1,e_2)\\\\ B(e_2,e_1) & B(e_2,e_2)\\end{pmatrix}',
         });
-        readout(host, { label: 'B(u, v)', value: '1.45' });
+        readB = readout(host, { label: 'B(u, v)' });
         hint(host, '固定一边，另一边就是线性函数 —— 这是「双线性」名字的由来。');
       },
       update(t) {

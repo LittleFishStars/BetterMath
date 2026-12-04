@@ -5,8 +5,8 @@
  *
  * 两节：
  *   ① 质量贴着墙逃走 —— f_n = n·1_(0,1/n]。
- *      尖峰越窄越高，面积恒为 1；逐点极限却是 0。
- *      上包络 ⌊1/x⌋ 不可积，压不住。
+ *      尖峰越窄越高，面积恒为 1；除 x=0 外逐点趋于 0（故 a.e. 趋于 0）。
+ *      上包络 floor(1/x) 与 1/x 同阶，不可积，压不住。
  *   ② 被可积函数压住 —— f_n = √n·1_(0,1/n]，g = 1/√x，∫g = 2。
  *      一样往墙里挤，但高度只有 √n，面积 1/√n → 0，
  *      这一次积分与极限可以交换。
@@ -90,13 +90,13 @@ export function createViz() {
 
     p.text(0.3, 0.85 * yMax, 'sup f_n ≈ 1/x', {
       anchor: 'start',
-      size: 15,
+      size: 14,
       italic: true,
       color: 'var(--bm-fg-muted)',
     });
     p.text(w + 0.02, h * 0.62, `n = ${n}`, {
       anchor: 'start',
-      size: 15,
+      size: 14,
       color: 'var(--bm-fg-muted)',
     });
 
@@ -157,13 +157,13 @@ export function createViz() {
 
     p.text(0.055, 4.9, 'g = 1/√x', {
       anchor: 'start',
-      size: 15,
+      size: 14,
       italic: true,
       color: 'var(--bm-fg-muted)',
     });
     p.text(Math.min(w + 0.02, 0.9), Math.max(h * 0.72, 0.4), `n = ${n}`, {
       anchor: 'start',
-      size: 15,
+      size: 14,
       color: 'var(--bm-fg-muted)',
     });
 

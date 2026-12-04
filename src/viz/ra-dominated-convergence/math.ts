@@ -22,7 +22,10 @@ export const badWidth = (n: number): number => 1 / Math.max(n, 1);
 /** 反例：面积恒为 1，与 n 无关 */
 export const badIntegral = (_n: number): number => 1;
 
-/** 反例的上包络：sup_n f_n(x) = ⌊1/x⌋（x ∈ (0,1]） */
+/** 反例的点态上确界：$\sup_n n\,1_{(0,1/n]}(x)=\lfloor 1/x\rfloor$（x∈(0,1]）
+ *
+ * 端点采用闭区间：对固定 x，允许的 n 满足 n≤1/x，最大整数为 floor(1/x)。
+ */
 export function badEnvelope(x: number): number {
   if (x <= 0) return Number.POSITIVE_INFINITY;
   return Math.floor(1 / x);

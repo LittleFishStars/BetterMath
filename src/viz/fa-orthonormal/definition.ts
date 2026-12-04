@@ -7,7 +7,7 @@
  * 第一节（播放）三幕：一项差得远 → 项数增加贴合 → 能量视角看缺口；
  * 第二节（交互）拖项数，并可显示残差。
  */
-import { phaseOf, smoothstep } from '../kit/anim';
+import { phaseOf, smoothstep, timing } from '../kit/anim';
 import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
 import { card, hint, readout, slider, toggle } from '../kit/panel';
@@ -16,6 +16,8 @@ import { ENERGY_TOTAL, PI, besselGap, energyPartial, partialSum } from './math';
 const PAD = [30, 36, 46, 56] as const;
 const W = 620;
 const H = 460;
+const SECONDS = [2.4, 5.2, 3.6] as const;
+const ENDS = timing(SECONDS).ends;
 
 const sampleCurve = (n: number, from = -PI, to = PI, steps = 400) =>
   Array.from({ length: steps + 1 }, (_, i) => {
@@ -42,7 +44,7 @@ export function createViz() {
   const drawTimed = (t: number): void => {
     const p = plot;
     if (!p) return;
-    const { index, local } = phaseOf(t, [0.3, 0.7, 1]);
+    const { index, local } = phaseOf(t, ENDS);
     const n = index === 0 ? 1 : index === 1 ? Math.round(1 + 14 * smoothstep(0.05, 0.95, local)) : 15;
 
     if (index < 2) {
@@ -58,8 +60,8 @@ export function createViz() {
         opacity: 0.85,
       });
       p.curve(sampleCurve(n), { color: 'var(--bm-chart-line)', width: 2.6 });
-      p.text(-3.0, 3.7, `S_${n}（${n} 项）`, { anchor: 'start', size: 13, color: 'var(--bm-fg-strong)' });
-      p.text(3.05, 3.7, 'f(x)=x', { anchor: 'end', size: 13, color: 'var(--bm-fg-muted)' });
+      p.text(-3.0, 3.7, `S_${n}（${n} 项）`, { anchor: 'start', size: 12, color: 'var(--bm-fg-strong)' });
+      p.text(3.05, 3.7, 'f(x)=x', { anchor: 'end', size: 12, color: 'var(--bm-fg-muted)' });
       reads?.n.set(String(n));
     } else {
       const energy = energyPartial(n);
@@ -127,7 +129,7 @@ export function createViz() {
     {
       title: '一项一项地投影',
       intro: '把 f(x)=x 投影到 sin x, sin 2x, … 上。先看只取一项时差多少。',
-      seconds: [2.4, 5.2, 3.6],
+      seconds: SECONDS,
       captions: [
         '只留第一项 $2\\sin x$：形状对了一点点，还差得远。',
         '逐项加上去，部分和在中间段迅速贴合 f(x)=x。',

@@ -4,13 +4,17 @@
  * 一、四种断点并排看：拖探针靠近断点，读左右极限。
  * 二、连续 = 极限存在且等于函数值；可去间断补一点就连续。
  */
-import { smoothstep } from '../kit/anim';
+import { phaseOf, smoothstep, timing } from '../kit/anim';
 import { lesson } from '../kit/lesson';
 import { hint, readout, slider } from '../kit/panel';
 import { Plot } from '../kit/plot';
 import { el, h } from '../svg';
 import type { VizContext, VizDefinition } from '../types';
 import { GAPS, X0, gapValue, sampleGap, type GapKind } from './math';
+
+/** 第二节的三幕秒数；幕边界由它自动推 */
+const SECONDS_B = [3.0, 3.6, 3.0];
+const ENDS_B = timing(SECONDS_B).ends;
 
 function pathFrom(plot: Plot, points: Array<[number, number | null]>, breakAt: (x: number) => boolean, clip: [number, number]): string {
   const parts: string[] = [];
@@ -141,8 +145,9 @@ export function createViz(): VizDefinition {
     const g = (x: number): number => (x * x) / 2 + 0.5;
     plot.curve(g, { from: -0.4, to: 2.4, width: 2.8 });
 
-    const phase = t < 0.42 ? 0 : t < 0.78 ? 1 : 2;
-    const local = phase === 0 ? t / 0.42 : phase === 1 ? (t - 0.42) / 0.36 : 1;
+    // 幕边界从段秒数自动推，不写死 0.42 / 0.78
+    const { index, local } = phaseOf(t, ENDS_B);
+    const phase = index;
     const px = phase === 0 ? 0.05 + 0.9 * smoothstep(0, 1, local) : 2.35 - 1.45 * smoothstep(0, 1, local);
 
     if (phase >= 1) {
@@ -238,7 +243,7 @@ export function createViz(): VizDefinition {
     {
       title: '二、连续要求极限等于函数值',
       intro: '笔尖沿曲线滑到 c：连续时落点正好是 f(c)，可去间断时却落在一个被改高的点上。',
-      seconds: [3.0, 3.6, 3.0],
+      seconds: SECONDS_B,
       captions: [
         '连续：$x\\to c$ 时 $f(x)\\to f(c)$，笔尖不用抬起来。',
         '可去间断：极限是 1，函数值却是 2.2；改回一个点就连续。',

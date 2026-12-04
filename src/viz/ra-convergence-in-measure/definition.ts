@@ -145,7 +145,7 @@ export function createViz() {
 
     p.text(0.015, eps + 0.06, 'ε', {
       anchor: 'start',
-      size: 17,
+      size: 16,
       italic: true,
       color: 'var(--bm-fg-strong)',
     });
@@ -165,7 +165,7 @@ export function createViz() {
     p.rect(0, -0.3, Math.max(mass, 0.003), 0.06, { fill: 'var(--bm-chart-fill)', rx: 3 });
     p.text(0.004, -0.38, `m(B_n) = ${mass.toFixed(4)}`, {
       anchor: 'start',
-      size: 15,
+      size: 14,
       color: 'var(--bm-fg-muted)',
     });
 
@@ -225,12 +225,12 @@ export function createViz() {
     p.rect(0, -0.46, 1 / k, 0.06, { fill: 'var(--bm-chart-fill)', rx: 3 });
     p.text(0.004, -0.56, `m(B) = 1/${k} = ${(1 / k).toFixed(3)}`, {
       anchor: 'start',
-      size: 15,
+      size: 14,
       color: 'var(--bm-fg-muted)',
     });
     p.text(0.02, 1.16, `第 ${k} 组，第 ${j} 段`, {
       anchor: 'start',
-      size: 15,
+      size: 14,
       color: 'var(--bm-fg-default)',
     });
 
@@ -246,7 +246,7 @@ export function createViz() {
       intro: '先看一个老实的例子：函数列逐点收敛，坏点集也在缩小。',
       seconds: [2.6, 4.6, 3.8],
       captions: [
-        '$f_n(x)=x^n$ 在 $[0,1]$ 上逐点趋于 0。',
+        '$f_n(x)=x^n$ 在 $[0,1]$ 上除了 $x=1$ 外逐点趋于 0（即 a.e.）。',
         '取阈值 $\\varepsilon$：$f_n\\ge\\varepsilon$ 的那一段就是坏点集。',
         '它的测度 $1-\\varepsilon^{1/n}\\to 0$：依测度收敛。',
       ],

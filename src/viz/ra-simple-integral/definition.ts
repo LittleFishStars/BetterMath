@@ -22,6 +22,7 @@ import {
   levelCount,
   stepDeficit,
   stepPoints,
+  targetFn,
 } from './math';
 
 const T_STEP = timing([2.6, 4.4, 3.8]);
@@ -54,7 +55,13 @@ export function createViz() {
     p.axes({ xLabel: 'x', yLabel: 'y', xTicks: 5, yTicks: 4 });
 
     // 曲线下的底纹（完整的 2/3）
-    p.area((x) => Math.sqrt(x), { steps: 220, fill: 'var(--bm-chart-area)' });
+    // from/to 必须显式给：坐标域左边是 -0.02，sqrt(负数) 会产生 NaN
+    p.area(targetFn, {
+      from: 0,
+      to: 1,
+      steps: 220,
+      fill: 'var(--bm-chart-area)',
+    });
 
     // 阶梯下方：已经算出来的部分
     p.area([...stairs, [1, 0] as const], {
@@ -68,7 +75,7 @@ export function createViz() {
     for (let i = 0; i <= samples; i += 1) {
       const x = i / samples;
       d.push(
-        `${i === 0 ? 'M' : 'L'} ${p.sx(x).toFixed(2)} ${p.sy(Math.sqrt(x)).toFixed(2)}`,
+        `${i === 0 ? 'M' : 'L'} ${p.sx(x).toFixed(2)} ${p.sy(targetFn(x)).toFixed(2)}`,
       );
     }
     for (let k = M - 1; k >= 0; k -= 1) {
@@ -82,7 +89,7 @@ export function createViz() {
       el('path', { d: d.join(' '), fill: 'var(--bm-chart-gap)', opacity: 0.8 }),
     );
 
-    p.curve((x) => Math.sqrt(x), {
+    p.curve(targetFn, {
       from: 0,
       to: 1,
       steps: 240,
@@ -93,7 +100,7 @@ export function createViz() {
 
     p.text(0.02, 1.07, `2^n = ${M} 层`, {
       anchor: 'start',
-      size: 15,
+      size: 14,
       color: 'var(--bm-fg-muted)',
     });
     p.text(0.88, 0.9, 'y = √x', {
@@ -124,7 +131,9 @@ export function createViz() {
     p.axes({ xLabel: 'x', yLabel: 't', xTicks: 5, yTicks: 4 });
 
     // 已经累起来的面积：min(f, t) 下面那块
-    p.area((x) => Math.min(Math.sqrt(x), cut), {
+    p.area((x) => Math.min(targetFn(x), cut), {
+      from: 0,
+      to: 1,
       steps: 240,
       fill: 'var(--bm-chart-fill)',
       opacity: 0.85,
@@ -142,7 +151,7 @@ export function createViz() {
       });
     }
 
-    p.curve((x) => Math.sqrt(x), {
+    p.curve(targetFn, {
       from: 0,
       to: 1,
       steps: 240,
@@ -162,7 +171,7 @@ export function createViz() {
     });
     p.text(0.004, -0.24, `m{f ≥ t} = ${layerMeasure(cut).toFixed(3)}`, {
       anchor: 'start',
-      size: 15,
+      size: 14,
       color: 'var(--bm-fg-muted)',
     });
 

@@ -205,7 +205,7 @@ function drawRing(g: SVGGElement, a: number, n: number, withCaption: boolean): v
 
   text(g, CX, CY - 4, `N · a = ${total.toFixed(2)}`, {
     anchor: 'middle',
-    size: 26,
+    size: 28,
     color: state === 'over' ? 'var(--bm-status-warning)' : 'var(--bm-fg-strong)',
     weight: 600,
   });
@@ -223,7 +223,7 @@ function drawRing(g: SVGGElement, a: number, n: number, withCaption: boolean): v
           : `还差 ${f2(1 - total)} 没盖到；想铺满就得加大 a，那又会有副本放不下。`;
     text(g, CX, CY + RAD + 42, line, {
       anchor: 'middle',
-      size: 13,
+      size: 12,
       color: state === 'over' ? 'var(--bm-status-warning)' : 'var(--bm-fg-default)',
     });
   }
@@ -265,7 +265,7 @@ export function createViz() {
     if (index === 2) {
       text(ring1, CX, 40, 'a 再小也没用：取 N = ⌈1/a⌉ + 1 就一定溢出', {
         anchor: 'middle',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-default)',
       });
     }
@@ -306,8 +306,8 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: 'Vitali 集',
-          body: '每堆挑一个代表。每一堆都可数，可堆有不可数多堆 —— 挑出来的 $V$ 每个区间都碰。',
-          formula: 'V\\subset[0,1),\\quad |V\\cap I|>0\\ \\text{对每个区间 } I',
+          body: '每个等价类（可数、稠密）里挑一个代表凑成 $V$；$V$ 的有理平移（模 1）互不相交并铺满整圆。',
+          formula: 'V\subset[0,1),\qquad [0,1)=\bigsqcup_{q\in\mathbb{Q}\ (\mathrm{mod}\,1)}(V+q)',
         });
         hint(host, '示意：真实的堆是可数无穷多、且在整条线上稠密；画面上每行代表一堆。');
       },

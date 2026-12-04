@@ -116,7 +116,7 @@ export function createViz() {
         });
         plotOne.text(v.x * len * 1.12, v.y * len * 1.12 + 0.06, name, {
           anchor: 'middle',
-          size: 13,
+          size: 12,
           color: 'var(--bm-fg-strong)',
         });
       }

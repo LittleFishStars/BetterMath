@@ -49,7 +49,7 @@ function label(plot: Plot, x: number, y: number, text: string, options: LabelOpt
     x: plot.sx(x),
     y: plot.sy(y),
     'text-anchor': options.anchor ?? 'middle',
-    'font-size': options.size ?? 15,
+    'font-size': options.size ?? 14,
     fill: options.color ?? 'var(--bm-fg-default)',
     opacity: options.opacity ?? 1,
   });
@@ -72,7 +72,7 @@ function drawRail(plot: Plot, alpha: number): void {
       opacity: alpha,
     });
     label(plot, v, RAIL - 0.14, v === 0 ? '0' : v.toFixed(2), {
-      size: 14,
+      size: 12,
       anchor: 'middle',
       opacity: alpha,
     });
@@ -132,13 +132,13 @@ export function createViz() {
         opacity: bandIn,
       });
       label(plot, SUP - eps - 0.012, RAIL + 0.44, `1−ε`, {
-        size: 15,
+        size: 12,
         anchor: 'end',
         color: 'var(--bm-fg-muted)',
         opacity: bandIn,
       });
       label(plot, SUP - eps / 2, RAIL + 0.28, `ε = ${fmt(eps, 2)}`, {
-        size: 15,
+        size: 12,
         anchor: 'middle',
         color: 'var(--bm-accent)',
         opacity: bandIn,
@@ -158,7 +158,7 @@ export function createViz() {
         opacity: boundIn,
       });
       label(plot, SUP - 0.015, RAIL + 0.56, '上界 1', {
-        size: 16,
+        size: 14,
         anchor: 'end',
         color: 'var(--bm-fg-strong)',
         weight: 600,
@@ -176,7 +176,7 @@ export function createViz() {
         opacity: counterIn,
       });
       label(plot, m - 0.012, RAIL - 0.4, '0.9 不是上界', {
-        size: 15,
+        size: 12,
         anchor: 'end',
         color: 'var(--bm-fg-muted)',
         opacity: counterIn,
@@ -197,7 +197,7 @@ export function createViz() {
         opacity: supIn,
       });
       label(plot, SUP - 0.015, RAIL - 0.5, 'sup S = 1，但 1 ∉ S', {
-        size: 17,
+        size: 14,
         anchor: 'end',
         color: 'var(--bm-accent)',
         weight: 600,
@@ -238,7 +238,7 @@ export function createViz() {
       width: 2.4,
     });
     label(plot, SUP - eps / 2, RAIL + 0.28, `ε = ${fmt(eps, 3)}`, {
-      size: 15,
+      size: 12,
       color: 'var(--bm-accent)',
       weight: 600,
     });
@@ -250,7 +250,7 @@ export function createViz() {
       dash: '4 4',
     });
     label(plot, SUP - eps - 0.012, RAIL - 0.5, '1−ε', {
-      size: 15,
+      size: 12,
       anchor: 'end',
       color: 'var(--bm-fg-muted)',
     });
@@ -259,13 +259,13 @@ export function createViz() {
     const n = firstInside(eps);
     if (n <= N_MAX) {
       label(plot, element(n), RAIL - 0.28, `x${n}`, {
-        size: 15,
+        size: 12,
         anchor: 'middle',
         color: 'var(--bm-fg-strong)',
       });
     } else {
       label(plot, SUP - 0.05, RAIL - 0.28, `带太窄：前 ${N_MAX} 项都还在外面`, {
-        size: 15,
+        size: 12,
         anchor: 'end',
         color: 'var(--bm-fg-muted)',
       });

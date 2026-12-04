@@ -46,7 +46,7 @@ function label(plot: Plot, x: number, y: number, text: string, options: LabelOpt
     x: plot.sx(x),
     y: plot.sy(y),
     'text-anchor': options.anchor ?? 'middle',
-    'font-size': options.size ?? 15,
+    'font-size': options.size ?? 14,
     fill: options.color ?? 'var(--bm-fg-default)',
     opacity: options.opacity ?? 1,
   });
@@ -122,7 +122,7 @@ export function createViz() {
         }
       }
       label(plot, 0, -1.5, `${n} 段折线：${fmt(polylineLength(n), 4)}`, {
-        size: 15,
+        size: 14,
         color: 'var(--bm-fg-strong)',
         weight: 600,
         opacity: inRate,
@@ -131,7 +131,7 @@ export function createViz() {
 
     plot.textAt(WIDTH - 34, 30, `弧长 L = ${fmt(PERIMETER, 4)}`, {
       anchor: 'end',
-      size: 15,
+      size: 14,
       color: 'var(--bm-chart-line)',
     });
 
@@ -200,7 +200,7 @@ export function createViz() {
     });
     plot.textAt(WIDTH - 34, 30, `κ = ${fmt(curvature(t), 4)}`, {
       anchor: 'end',
-      size: 15,
+      size: 14,
       color: 'var(--bm-chart-line)',
     });
 
@@ -264,7 +264,7 @@ export function createViz() {
         });
         readKappa = readout(host, { label: '曲率 κ', value: fmt(curvature(angle), 4) });
         readR = readout(host, { label: '曲率半径 R = 1/κ', value: fmt(radiusOfCurvature(angle), 3) });
-        hint(host, '长轴端点处 $\\kappa$ 最小、曲率圆最大；短轴端点处 $\\kappa$ 最大、圆最小。');
+        hint(host, '长轴端点（t = 0）处 $\\kappa$ 最大、曲率圆最小；短轴端点（t = π/2）处 $\\kappa$ 最小、圆最大。');
         drawCurv();
       },
     },

@@ -284,7 +284,7 @@ export function createViz(): VizDefinition {
         card(host, {
           title: '这个矩阵',
           body: '第一列是 $T(e_1)$，第二列是 $T(e_2)$。线性性把它们钉死。',
-          formula: 'M=\\begin{pmatrix}1.6 & 0.4\\\\ 0.5 & 1.1\\end{pmatrix}',
+          formula: 'M=\\begin{pmatrix}1.6 & 0.5\\\\ 0.4 & 1.1\\end{pmatrix}',
         });
         readout(host, { label: 'det M', value: '1.56' });
         hint(host, '平行四边形的面积是 $|\\det M|$ 倍；行列式为负时平面会翻个面。');

@@ -108,8 +108,8 @@ export function createViz() {
     plot1.segment(A, B, { color: 'var(--bm-chart-outline)', width: 1.8, dash: '7 5' });
     plot1.dot(A[0], A[1], { r: 4, fill: 'var(--bm-chart-dot)' });
     plot1.dot(B[0], B[1], { r: 4, fill: 'var(--bm-chart-dot)' });
-    plot1.text(A[0] - 0.08, A[1] + 0.22, 'a', { anchor: 'end', size: 13 });
-    plot1.text(B[0] + 0.08, B[1] + 0.22, 'b', { anchor: 'start', size: 13 });
+    plot1.text(A[0] - 0.08, A[1] + 0.22, 'a', { anchor: 'end', size: 12 });
+    plot1.text(B[0] + 0.08, B[1] + 0.22, 'b', { anchor: 'start', size: 12 });
 
     // 中值点处的切线：水平 → 平行于割线
     const xiY = shifted(xi);
@@ -118,7 +118,7 @@ export function createViz() {
       width: 2.4,
     });
     plot1.dot(xi, xiY, { r: 5, fill: 'var(--bm-chart-fill)' });
-    plot1.text(xi + 0.06, xiY + 0.25, 'ξ', { anchor: 'start', size: 13, color: 'var(--bm-fg-strong)' });
+    plot1.text(xi + 0.06, xiY + 0.25, 'ξ', { anchor: 'start', size: 12, color: 'var(--bm-fg-strong)' });
 
     readK?.set(k.toFixed(3));
     readXi?.set(xi.toFixed(4));
@@ -128,10 +128,11 @@ export function createViz() {
   // ── 第二节：交互 ─────────────────────────────────────────
   let plot2: Plot | null = null;
   const state = { a: 0.3, b: 2, cauchy: false };
+  let sliderA: ReturnType<typeof slider> | null = null;
+  let sliderB: ReturnType<typeof slider> | null = null;
   let readXi2: ReturnType<typeof readout> | null = null;
   let readK2: ReturnType<typeof readout> | null = null;
   let readS2: ReturnType<typeof readout> | null = null;
-
   const drawSecond = (): void => {
     if (!plot2) return;
     const { a, b, cauchy } = state;
@@ -160,7 +161,7 @@ export function createViz() {
       plot2.dot(a, f(a), { r: 4, fill: 'var(--bm-chart-dot)' });
       plot2.dot(b, f(b), { r: 4, fill: 'var(--bm-chart-dot)' });
       plot2.dot(xi, f(xi), { r: 5, fill: 'var(--bm-chart-fill)' });
-      plot2.text(xi + 0.06, f(xi) - 0.5, 'ξ', { anchor: 'start', size: 13 });
+      plot2.text(xi + 0.06, f(xi) - 0.5, 'ξ', { anchor: 'start', size: 12 });
       readXi2?.set(xi.toFixed(4));
       readK2?.set(k.toFixed(4));
       readS2?.set(df(xi).toFixed(4));
@@ -195,7 +196,7 @@ export function createViz() {
         width: 1,
         dash: '3 4',
       });
-      plot2.text(g(xi) + 0.12, f(xi) + 0.5, 'ξ', { anchor: 'start', size: 13 });
+      plot2.text(g(xi) + 0.12, f(xi) + 0.5, 'ξ', { anchor: 'start', size: 12 });
       readXi2?.set(xi.toFixed(4));
       readK2?.set(chord.toFixed(4));
       readS2?.set(tangent.toFixed(4));
@@ -205,7 +206,7 @@ export function createViz() {
   return lesson(
     {
       title: '把割线减掉',
-      intro: '两端连一条割线，再把曲线整体减去这条割线，会发生什么？',
+      intro: '在 $[a,b]$ 上连续、在 $(a,b)$ 内可导：中间一定有切线平行于割线。',
       seconds: [2.6, 4.2, 4.0],
       captions: [
         '曲线上取两点，割线的斜率是平均变化率。',
@@ -226,7 +227,7 @@ export function createViz() {
         });
         readK = readout(host, { label: '割线斜率 k' });
         readXi = readout(host, { label: '中值点 ξ' });
-        readSlope = readout(host, { label: '切线斜率 f′(ξ)' });
+        readSlope = readout(host, { label: '平移后曲线的切线斜率' });
         hint(host, '$f(x)=x^3-3x+1$ 在 $[0,2]$ 上，$k=1$，$\\xi=\\sqrt{4/3}$。');
       },
       update(t) {
@@ -243,7 +244,7 @@ export function createViz() {
         drawSecond();
       },
       mountPanel(host) {
-        slider(host, {
+        sliderA = slider(host, {
           label: 'a（左端点）',
           min: 0,
           max: 1,
@@ -252,10 +253,11 @@ export function createViz() {
           format: (v) => v.toFixed(2),
           onInput(value) {
             state.a = Math.min(value, state.b - 0.2);
+            sliderA?.set(state.a);
             drawSecond();
           },
         });
-        slider(host, {
+        sliderB = slider(host, {
           label: 'b（右端点）',
           min: 1.4,
           max: 2.6,
@@ -264,6 +266,7 @@ export function createViz() {
           format: (v) => v.toFixed(2),
           onInput(value) {
             state.b = Math.max(value, state.a + 0.2);
+            sliderB?.set(state.b);
             drawSecond();
           },
         });

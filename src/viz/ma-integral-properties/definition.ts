@@ -6,7 +6,7 @@
  * 第一节（4 幕）：
  *   ① 面积算得出来（F(b) − F(a)），可它「平均有多高」还没有答案；
  *   ② 用区间上的最小值、最大值各搭一个矩形，面积被夹在中间；
- *   ③ 把矩形高度从 m 一路抬到 M：暖色那块（矩形减曲边梯形）由负变正，中途必然归零；
+ *   ③ 把矩形高度从 m 一路抬到 M：矩形与曲边梯形的面积差由负变正，中途必然归零；
  *   ④ 归零处的高度就是 f(ξ)：中值定理，矩形与曲边梯形面积相等。
  *
  * 第二节：可加性交给读者拖 —— 分割点怎么挪，左右两块之和都不变。
@@ -41,7 +41,7 @@ function label(plot: Plot, x: number, y: number, text: string, options: LabelOpt
     x: plot.sx(x),
     y: plot.sy(y),
     'text-anchor': options.anchor ?? 'middle',
-    'font-size': options.size ?? 15,
+    'font-size': options.size ?? 14,
     fill: options.color ?? 'var(--bm-fg-default)',
     opacity: options.opacity ?? 1,
   });
@@ -103,7 +103,7 @@ export function createViz() {
           opacity: 0.85 * boundIn,
         });
         label(plot, A - 0.05, level + 0.06, name, {
-          size: 15,
+          size: 12,
           anchor: 'end',
           color: 'var(--bm-fg-muted)',
           opacity: boundIn,
@@ -122,7 +122,8 @@ export function createViz() {
         dash: '7 5',
         rx: 0,
       });
-      // 暖色：矩形与曲边梯形之差（有正有负，归零就是答案）
+      // 暖色：曲线与高度线 h 之间的那一条（面积恒为正；
+      // 「矩形 − 曲边梯形」的有正有负由右侧读数给出）
       const diff = Math.abs(gap(h));
       const gapIn = Math.min(1, diff / 0.25) * rectIn;
       if (gapIn > 0.01) {
@@ -135,7 +136,7 @@ export function createViz() {
         });
       }
       label(plot, B + 0.02, h + 0.05, `h = ${fmt(h, 2)}`, {
-        size: 15,
+        size: 12,
         anchor: 'start',
         color: 'var(--bm-fg-strong)',
         weight: 600,
@@ -157,7 +158,8 @@ export function createViz() {
 
     // ④ ξ 与 f(ξ)：只有高度正好等于平均值时才出现
     const xi = XI;
-    const xiIn = index === 3 ? smoothstep(0.45, 0.8, local) : 0;
+    // 等 h 收敛到平均值之后再亮出 ξ，否则 ξ 点的水平线与矩形顶边对不上
+    const xiIn = index === 3 ? smoothstep(0.58, 0.85, local) : 0;
     if (xiIn > 0.01) {
       plot.segment([xi, 0], [xi, f(xi)], {
         color: 'var(--bm-chart-outline)',
@@ -167,7 +169,7 @@ export function createViz() {
       });
       plot.dot(xi, f(xi), { r: 6, fill: 'var(--bm-chart-dot)', opacity: xiIn });
       label(plot, xi + 0.08, f(xi) + 0.1, `ξ ≈ ${fmt(xi, 2)}，f(ξ) ≈ ${fmt(f(xi), 2)}`, {
-        size: 15,
+        size: 12,
         anchor: 'start',
         color: 'var(--bm-accent)',
         weight: 600,
@@ -204,9 +206,9 @@ export function createViz() {
       dash: '6 5',
     });
     plot.dot(cut, f(cut), { r: 5.5, fill: 'var(--bm-chart-dot)' });
-    label(plot, cut, -0.14, 'c', { size: 16, color: 'var(--bm-fg-strong)' });
-    label(plot, (A + cut) / 2, 0.35, `左 ${fmt(left, 2)}`, { size: 14, color: 'var(--bm-fg-strong)' });
-    label(plot, (cut + B) / 2, 0.35, `右 ${fmt(right, 2)}`, { size: 14, color: 'var(--bm-fg-strong)' });
+    label(plot, cut, -0.14, 'c', { size: 12, color: 'var(--bm-fg-strong)' });
+    label(plot, (A + cut) / 2, 0.35, `左 ${fmt(left, 2)}`, { size: 12, color: 'var(--bm-fg-strong)' });
+    label(plot, (cut + B) / 2, 0.35, `右 ${fmt(right, 2)}`, { size: 12, color: 'var(--bm-fg-strong)' });
     plot.textAt(WIDTH - 34, 30, `左 + 右 = ${fmt(left + right, 3)}`, {
       anchor: 'end',
       size: 14,
@@ -226,7 +228,7 @@ export function createViz() {
       captions: [
         '面积定下来了，可「平均高度」还是个问号。',
         '用区间上的最小值、最大值各围一个矩形：面积被它们夹在中间。',
-        '把高度从 $m$ 抬到 $M$，暖色那块由负变正，中途必然踩到 0。',
+        '把高度从 $m$ 抬到 $M$：矩形比曲边梯形少了多少，中间必然有一次为零。',
         '踩到 0 的高度就是 $f(\\xi)$：矩形与曲边梯形面积相等。',
       ],
       pauseAtSegments: [1, 2],

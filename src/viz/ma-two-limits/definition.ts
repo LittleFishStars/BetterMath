@@ -3,6 +3,7 @@
  *
  * ① 单位圆里，三块面积夹出 sin x / x：三角形 < 扇形 < 切线三角形。
  * ② 复利次数 n 越大，(1+1/n)^n 越贴近 e = 2.718281828…
+ *
  */
 import { fmt, smoothstep } from '../kit/anim';
 import { lesson } from '../kit/lesson';
@@ -153,7 +154,7 @@ export function createViz(): VizDefinition {
       cosPts.push([gx(q), gy(Math.cos(q))]);
     }
     frag.append(
-      el('path', { d: pathOf(ratioPts) + ` L${gx(1.2)},${gy(1.02)} L${gx(0.02)},${gy(1.02)} Z`, fill: 'var(--bm-chart-area)' }),
+      el('path', { d: pathOf(ratioPts) + ` L${gx(1.18)},${gy(1.02)} L${gx(0.02)},${gy(1.02)} Z`, fill: 'var(--bm-chart-area)' }),
       el('path', { d: pathOf(cosPts), fill: 'none', stroke: 'var(--bm-chart-outline)', 'stroke-width': 1.2, 'stroke-dasharray': '4 4' }),
       el('path', { d: pathOf(ratioPts), fill: 'none', stroke: 'var(--bm-chart-line)', 'stroke-width': 2.6 }),
     );

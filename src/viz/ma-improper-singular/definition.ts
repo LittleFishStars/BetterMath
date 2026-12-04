@@ -89,12 +89,13 @@ export function createViz() {
         width: 2,
         dash: '7 5',
       });
-      plot.text(0.42, 3.2, `p = 0.9：面积 ${fmt(singularIntegral(ghost, eps), 2)}`, {
-        size: 13,
+      // 标的是**当前 ε 处的面积**，不是收敛值（p=0.9 的收敛值才是 10）
+      plot.text(0.42, 3.2, `p = 0.9：积到 ε 处 ${fmt(singularIntegral(ghost, eps), 2)}`, {
+        size: 12,
         color: 'var(--bm-fg-default)',
       });
-      plot.text(0.42, 2.5, `p = 1.1：面积 ${fmt(singularIntegral(1.1, eps), 2)}`, {
-        size: 13,
+      plot.text(0.42, 2.5, `p = 1.1：积到 ε 处 ${fmt(singularIntegral(1.1, eps), 2)}`, {
+        size: 12,
         color: 'var(--bm-accent)',
       });
     }
@@ -115,7 +116,7 @@ export function createViz() {
     const area = singularIntegral(p, eps);
     plot.textAt(plot.width - 34, 30, `∫_ε^1 x^{-p} dx = ${fmt(area, 3)}`, {
       anchor: 'end',
-      size: 15,
+      size: 14,
       color: 'var(--bm-accent)',
     });
     plot.textAt(plot.width - 34, 52, `ε = ${eps.toExponential(1)}`, {
@@ -173,11 +174,11 @@ export function createViz() {
       });
       plot.curve(fConv, { from: Math.max(eps, 0.0006), to: 1, color: 'var(--bm-chart-line)', width: 3 });
 
-      plot.text(0.46, 6.4, 'g = x^{-0.8}（上界）', { size: 13, color: 'var(--bm-fg-default)' });
-      plot.text(0.46, 5.5, 'f = 1/(x^{0.8}+x^{0.3})', { size: 13, color: 'var(--bm-accent)' });
+      plot.text(0.46, 6.4, 'g = x^{-0.8}（上界）', { size: 12, color: 'var(--bm-fg-default)' });
+      plot.text(0.46, 5.5, 'f = 1/(x^{0.8}+x^{0.3})', { size: 12, color: 'var(--bm-accent)' });
       plot.textAt(plot.width - 34, 30, `∫f = ${fmt(fConvPartial(eps), 3)} ≤ 5`, {
         anchor: 'end',
-        size: 15,
+        size: 14,
         color: 'var(--bm-accent)',
       });
 
@@ -209,11 +210,11 @@ export function createViz() {
       });
       plot.curve(fDiv, { from: Math.max(eps, 0.102), to: 1, color: 'var(--bm-chart-line)', width: 3 });
 
-      plot.text(0.46, 6.4, 'f = 1/(x+x²)', { size: 13, color: 'var(--bm-accent)' });
-      plot.text(0.46, 5.5, 'g = 1/(2x)（下界）', { size: 13, color: 'var(--bm-fg-default)' });
+      plot.text(0.46, 6.4, 'f = 1/(x+x²)', { size: 12, color: 'var(--bm-accent)' });
+      plot.text(0.46, 5.5, 'g = 1/(2x)（下界）', { size: 12, color: 'var(--bm-fg-default)' });
       plot.textAt(plot.width - 34, 30, `∫f = ${fmt(fDivPartial(eps), 3)} → ∞`, {
         anchor: 'end',
-        size: 15,
+        size: 14,
         color: 'var(--bm-status-warning)',
       });
 

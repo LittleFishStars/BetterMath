@@ -29,7 +29,7 @@ const N_DOTS = 32;
 const WIDTH = 760;
 const HEIGHT = 400;
 const X_DOMAIN = [0.5, 32.6] as const;
-const Y_DOMAIN = [-0.12, 1.62] as const;
+const Y_DOMAIN = [-0.12, 1.86] as const;
 
 /** 第一节里 N 走过的范围 */
 const N_FROM = 8;
@@ -48,7 +48,7 @@ function label(plot: Plot, x: number, y: number, text: string, options: LabelOpt
     x: plot.sx(x),
     y: plot.sy(y),
     'text-anchor': options.anchor ?? 'middle',
-    'font-size': options.size ?? 15,
+    'font-size': options.size ?? 14,
     fill: options.color ?? 'var(--bm-fg-default)',
     opacity: options.opacity ?? 1,
   });
@@ -135,7 +135,7 @@ export function createViz() {
         opacity: cutIn,
       });
       label(plot, from + 0.5, Y_DOMAIN[1] - 0.1, `N = ${N}`, {
-        size: 15,
+        size: 14,
         anchor: 'start',
         color: 'var(--bm-fg-strong)',
         weight: 600,
@@ -160,7 +160,7 @@ export function createViz() {
         opacity: cutIn,
       });
       label(plot, ruler - 0.55, high + 0.1, `带宽 ${fmt(high - low, 2)}`, {
-        size: 15,
+        size: 14,
         anchor: 'end',
         color: 'var(--bm-chart-dot)',
         weight: 600,
@@ -169,7 +169,7 @@ export function createViz() {
     }
 
     label(plot, x0 + 0.4, Y_DOMAIN[1] - 0.1, 'aₙ = 1 + (−1)ⁿ / n', {
-      size: 15,
+      size: 14,
       anchor: 'start',
       color: 'var(--bm-fg-muted)',
     });
@@ -234,13 +234,13 @@ export function createViz() {
     });
 
     label(plot, SERIES_N - 3, 0.62, '调和级数：不肯归零', {
-      size: 15,
+      size: 14,
       anchor: 'end',
       color: 'var(--bm-fg-muted)',
       weight: 600,
     });
     label(plot, SERIES_N - 3, 0.12, '收敛列：趋于 0', {
-      size: 15,
+      size: 14,
       anchor: 'end',
       color: 'var(--bm-chart-line)',
       weight: 600,

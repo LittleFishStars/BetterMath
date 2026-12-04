@@ -39,9 +39,15 @@ export const IRRATIONAL_PROBES: readonly number[] = [
   1 / Math.sqrt(3), // ≈ 0.5774
 ];
 
-/** 分母 ≤ maxDen 的有理数个数（欧拉函数求和，用于读数） */
+/** 分母 ≤ maxDen 的有理数个数（欧拉函数求和，用于读数）
+ *
+ * 精确个数是 $1+\sum_{d=2}^{D}\varphi(d)$：分母 1 时只有 0 一个，
+ * 分母 d≥2 时是 $0/1,\dots$ 去掉公因子后落在 $[0,1]$ 里的既约分数，共 $\varphi(d)$ 个
+ * （$d\ge2$ 时 $\varphi(d)$ 正好是不超过 $d$ 且与 $d$ 互素的整数个数，
+ * 端点 0 与 1 在既约形式下算作 $0/1$ 与 $1/1$，各算一次）。
+ */
 export function rationalCount(maxDen: number): number {
-  let total = 1;
+  let total = 2; // 分母 1 时有两个既约分数：0/1 与 1/1
   for (let den = 2; den <= maxDen; den += 1) {
     let phi = den;
     let n = den;

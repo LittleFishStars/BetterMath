@@ -11,7 +11,7 @@ import { phaseOf, timing } from '../kit/anim';
 import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
 import { card, hint, readout, slider } from '../kit/panel';
-import { sinError, sinTaylor, termLabel } from './math';
+import { sinError, sinTaylor, termPlain } from './math';
 
 const TIMER = timing([2.6, 4.4, 4.0]);
 const T_ENDS = TIMER.ends;
@@ -29,9 +29,29 @@ function playbackOrder(local: number): number {
   return steps[idx];
 }
 
+/** 仅在泰勒多项式仍完全落于坐标窗内的连通区间填色 */
+function drawErrorBands(plot: Plot, n: number): void {
+  const steps = 320;
+  const limit = 8;
+  const points: Array<[number, number]> = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const x = X_MIN + ((X_MAX - X_MIN) * i) / steps;
+    const value = sinTaylor(n, x);
+    if (Number.isFinite(value) && Math.abs(value) <= limit) points.push([x, value]);
+    else if (points.length > 1) {
+      plot.area(points, { fill: 'var(--bm-chart-gap)', opacity: 0.18, baseline: 0, steps: points.length });
+      points.length = 0;
+    } else points.length = 0;
+  }
+  if (points.length > 1) {
+    plot.area(points, { fill: 'var(--bm-chart-gap)', opacity: 0.18, baseline: 0, steps: points.length });
+  }
+}
+
 export function createViz() {
   let plot: Plot | null = null;
   let userN = 5;
+  let currentRead: ReturnType<typeof readout> | null = null;
   let lastT = 0;
   let errRead: ReturnType<typeof readout> | null = null;
 
@@ -50,10 +70,7 @@ export function createViz() {
 
     // 误差带：|泰勒 − sin|，画成上下两条包络，中间填充暖色
     if (index >= 2) {
-      const errTop = (x: number) => sinTaylor(n, x) + sinError(n, x);
-      const errBot = (x: number) => sinTaylor(n, x) - sinError(n, x);
-      plot.curve(errTop, { from: X_MIN, to: X_MAX, color: 'var(--bm-chart-gap)', width: 1.2, dash: '4 4', opacity: 0.8 });
-      plot.curve(errBot, { from: X_MIN, to: X_MAX, color: 'var(--bm-chart-gap)', width: 1.2, dash: '4 4', opacity: 0.8 });
+      drawErrorBands(plot, n);
     }
 
     // 泰勒多项式（蓝色填充，稍透明）
@@ -99,21 +116,19 @@ export function createViz() {
         formula: '\\sin x = x - \\frac{x^3}{3!} + \\frac{x^5}{5!} - \\cdots',
       });
 
-      const currentRead = readout(host, { label: '当前多项式', value: 'x' });
+      currentRead = readout(host, { label: '当前多项式', value: 'x' });
       errRead = readout(host, { label: '在 x=2 处的误差', value: '—' });
-
       slider(host, {
         label: '阶数 n', min: 1, max: 13, step: 2, value: userN,
         format: (v) => String(Math.round(v)),
         onInput: (v) => {
-          userN = Math.max(1, Math.round(v / 2) * 2 + 1); // 只取奇数阶
+          userN = Math.max(1, Math.round(v)); // 滑杆 min=1、step=2 已保证奇数阶
           // 让读数与滑杆同步
           const terms: string[] = [];
           for (let k = 0; 2 * k + 1 <= userN; k += 1) {
-            terms.push(termLabel(k).tex);
+            terms.push(termPlain(k));
           }
-          const label = terms.length ? `$${terms.join(' ')}$$` : '0';
-          currentRead.set(label.replace(/^\$|\$$/g, ''));
+          currentRead?.set(terms.join(' + ').replace(/\+ -/g, '− '));
           if (ctx.progress < T_ENDS[2]) ctx.setProgress(T_ENDS[2]);
           draw(lastT);
         },

@@ -239,7 +239,7 @@ function drawCapacity(g: SVGGElement, n: number, local: number): void {
   }
   text(g, L, boxTop + boxH + 20, '[0, 1)', { size: 11 });
 
-  text(g, L, 186, `N = ${n}`, { size: 26, color: 'var(--bm-fg-strong)', weight: 600 });
+  text(g, L, 186, `N = ${n}`, { size: 28, color: 'var(--bm-fg-strong)', weight: 600 });
   text(g, L + 118, 186, `N · a = ${total.toFixed(2)}`, {
     size: 20,
     color: over ? 'var(--bm-status-warning)' : 'var(--bm-accent)',
@@ -247,13 +247,13 @@ function drawCapacity(g: SVGGElement, n: number, local: number): void {
   });
   text(g, L + 118, 206, '容量上限 1', { size: 11 });
 
-  text(g, L, 248, over ? '副本都在 [0,1) 里，总长却超过 1 —— 矛盾。' : 'a 再小，取 N = ⌈1/a⌉ 也会撑破。', {
-    size: 13,
+  text(g, L, 248, over ? '副本都在 [0,1) 里，总长却超过 1 —— 矛盾。' : '只要 a>0，取 N > 1/a，长度预算就会超过 1。', {
+    size: 12,
     color: over ? 'var(--bm-status-warning)' : 'var(--bm-fg-default)',
   });
-  text(g, L, 274, '于是 a = 0；而可数可加又要求 1 = Σa = 0。', { size: 13, color: 'var(--bm-fg-default)' });
+  text(g, L, 274, '于是 a = 0；而可数可加又要求 1 = Σa = 0。', { size: 12, color: 'var(--bm-fg-default)' });
   text(g, L, 302, 'V 不可测 —— 卡拉西奥多里的等式不可能对所有 A 成立。', {
-    size: 13,
+    size: 12,
     color: 'var(--bm-accent)',
     weight: 600,
   });

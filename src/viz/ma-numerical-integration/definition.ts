@@ -120,12 +120,12 @@ export function createViz() {
 
     plot.textAt(plot.width - 34, 30, `${parabolic ? 'S' : 'T'}ₙ = ${fmt(value, 6)}`, {
       anchor: 'end',
-      size: 15,
+      size: 14,
       color: 'var(--bm-accent)',
     });
     plot.textAt(plot.width - 34, 52, `误差 ${error.toExponential(1)}`, {
       anchor: 'end',
-      size: 13,
+      size: 12,
       color: 'var(--bm-status-warning)',
     });
 
@@ -247,9 +247,9 @@ export function createViz() {
       const sb = LOG_Y(simpsonError(64));
       plot.segment([xb, sa], [xb, sb], { color: 'var(--bm-chart-gap)', width: 1.4, opacity: slopeIn });
       if (slopeIn > 0.55) {
-        plot.text(xb - 0.05, (sa + sb) / 2, '÷ 256', {
+        plot.text(xb - 0.05, (sa + sb) / 2, '÷ 4096', {
           anchor: 'end',
-          size: 13,
+          size: 12,
           color: 'var(--bm-status-warning)',
         });
       }
@@ -303,7 +303,7 @@ export function createViz() {
       title: '误差怎么降',
       captions: [
         '两条线都在往下走，但梯形是斜率 −2，抛物线是 −4。',
-        '$n$ 翻 8 倍：梯形误差只剩 $1/64$，抛物线只剩 $1/256$。',
+        '$n$ 翻 8 倍：梯形误差只剩 $1/64$，抛物线只剩 $1/4096$。',
       ],
       seconds: SECONDS_2,
       pauseAtSegments: [0],

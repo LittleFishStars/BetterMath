@@ -59,7 +59,7 @@ function label(
     x,
     y,
     'text-anchor': options.anchor ?? 'middle',
-    'font-size': options.size ?? 13,
+    'font-size': options.size ?? 12,
     'font-weight': options.weight ?? 400,
     fill: options.fill ?? 'var(--bm-fg-muted)',
   });
@@ -130,8 +130,8 @@ function buildSectionOne(host: HTMLElement): SectionOne {
       class: 'viz__axis',
     }),
   );
-  g.append(label(AX_RIGHT, GRAPH_BOTTOM + 20, 'x', { anchor: 'end', size: 13 }));
-  g.append(label(AX_LEFT - 10, GRAPH_TOP - 2, 'f(x)', { anchor: 'end', size: 13 }));
+  g.append(label(AX_RIGHT, GRAPH_BOTTOM + 20, 'x', { anchor: 'end', size: 12 }));
+  g.append(label(AX_LEFT - 10, GRAPH_TOP - 2, 'f(x)', { anchor: 'end', size: 12 }));
   g.append(
     label(AX_RIGHT - 4, GRAPH_TOP + 4, 'y = x', { anchor: 'end', size: 12 }),
   );
@@ -171,7 +171,7 @@ function buildSectionOne(host: HTMLElement): SectionOne {
       fill: 'var(--bm-fg-strong)',
     }),
   );
-  g.append(label(AX_LEFT, BAR_TOP - 20, 'f 的逐层像区间', { anchor: 'start', size: 13 }));
+  g.append(label(AX_LEFT, BAR_TOP - 20, 'f 的逐层像区间', { anchor: 'start', size: 12 }));
 
   host.append(svg);
   return { bars };

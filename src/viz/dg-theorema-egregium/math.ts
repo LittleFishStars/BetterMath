@@ -1,11 +1,8 @@
 /**
  * Gauss 绝妙定理 —— 纯数学（不碰 DOM）
  *
- * 环面 r(u, v) = ((R + r cos u) cos v, (R + r cos u) sin v, r sin u)：
- *
- *   E = r²,  F = 0,  G = (R + r cos u)²
- *   k₁ = 1/r（管子自身的弯曲，恒定）
- *   k₂ = cos u / (R + r cos u)（沿纬向，过腰线时变号）
+ *   k₁ = −1/r（管子自身的弯曲，外法向约定）
+ *   k₂ = −cos u / (R + r cos u)（沿纬向，过腰线时变号）
  *   K  = k₁k₂ = cos u / (r (R + r cos u))
  *
  * 另一笔账：只拿 E、F、G 按正交坐标下的公式算

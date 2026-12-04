@@ -16,6 +16,7 @@ import { h } from '../svg';
 import {
   centeredOrigin,
   intersectionDirection,
+  lineDirection,
   planeLineDims,
   planePlaneDims,
   scaleVec,
@@ -95,12 +96,13 @@ export function createViz() {
 
     // L：垂直于 U 的 z 轴；直线版里它是主角
     if (lineMix > 0.01) {
-      scene.arrow([0, 0, -1.5], [0, 0, 1.75], {
+      const dir = lineDirection(phi);
+      scene.arrow(scaleVec(dir, -1.5), scaleVec(dir, 1.75), {
         color: PALETTE.strong,
         width: 3,
         opacity: lineMix,
       });
-      scene.label([0, 0, 1.95], 'L', { color: PALETTE.strong });
+      scene.label(scaleVec(dir, 1.95), 'L', { color: PALETTE.strong });
     }
 
     // 交线：法向量叉乘的方向（转开之后是 x 轴）
@@ -193,7 +195,7 @@ export function createViz() {
         animLast = opts;
         render(scene, opts);
 
-        const dims = lineMix >= 0.5 ? planeLineDims(0) : planePlaneDims(phi);
+        const dims = lineMix >= 0.5 ? planeLineDims(phi) : planePlaneDims(phi);
         animReads[0]?.set('2');
         animReads[1]?.set(lineMix >= 0.5 ? '1' : '2');
         const [l1, l2, l3] = dimsText(dims);

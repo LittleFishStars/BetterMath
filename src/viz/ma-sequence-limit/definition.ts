@@ -42,7 +42,7 @@ function label(plot: Plot, x: number, y: number, text: string, options: LabelOpt
     x: plot.sx(x),
     y: plot.sy(y),
     'text-anchor': options.anchor ?? 'middle',
-    'font-size': options.size ?? 15,
+    'font-size': options.size ?? 14,
     fill: options.color ?? 'var(--bm-fg-default)',
     opacity: options.opacity ?? 1,
   });
@@ -116,7 +116,7 @@ function render(
       dash: '5 5',
     });
     label(plot, n + 0.9, LIMIT + eps + 0.07, `N = ${n}`, {
-      size: 15,
+      size: 14,
       anchor: 'start',
       color: 'var(--bm-fg-strong)',
       weight: 600,
@@ -125,7 +125,7 @@ function render(
 
   // 顶部：数列本身
   label(plot, x0 + 0.35, Y_DOMAIN[1] - 0.055, 'aₙ = 1 + (−1)ⁿ / n', {
-    size: 15,
+    size: 12,
     anchor: 'start',
     color: 'var(--bm-fg-muted)',
   });

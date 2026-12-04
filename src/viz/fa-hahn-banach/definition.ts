@@ -78,7 +78,7 @@ export function createViz() {
       width: 1.6,
       dash: '7 6',
     });
-    p.text(3.05, 0.18, 'M', { anchor: 'end', size: 13, color: 'var(--bm-fg-muted)' });
+    p.text(3.05, 0.18, 'M', { anchor: 'end', size: 12, color: 'var(--bm-fg-muted)' });
     p.dot(1, 0, { r: 5, fill: 'var(--bm-chart-dot)', label: 'p', labelAt: 'bottom' });
 
     // 延拓 F 的等值线 F=1
@@ -98,14 +98,14 @@ export function createViz() {
     } else if (index === 2) {
       p.text(1.18, 1.55, '相切 = 支撑线：‖F‖=1', {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
     }
 
     p.text(-3.0, -2.15, index === 2 ? '这条切线把整个单位球留在一侧' : '转动等值线，找一个不切进球里的角度', {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-default)',
     });
 
@@ -148,7 +148,7 @@ export function createViz() {
     });
     p.text(-2.55, -2.3, '正方形单位球：整条边都可以是支撑集', {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-default)',
     });
 

@@ -148,7 +148,7 @@ export function createSpectralTheoremViz(): VizDefinition {
     if (residualAlpha > 0.01) {
       const half2 = S.l2 * residualAlpha;
       p.segment(pt(scale(S.v2, -half2)), pt(scale(S.v2, half2)), {
-        color: 'var(--bm-chart-gap)',
+        color: 'var(--bm-chart-outline)',
         width: 6,
         opacity: residualAlpha,
       });
@@ -159,9 +159,9 @@ export function createSpectralTheoremViz(): VizDefinition {
       color: 'var(--bm-fg-default)',
     });
     if (residualAlpha > 0.4) {
-      p.textAt(24, 498, '暖色残差 = 另一个投影 λ₂P₂', {
+      p.textAt(24, 498, '蓝色分量 = 另一个投影 λ₂P₂', {
         size: 12,
-        color: 'var(--bm-status-warning)',
+        color: 'var(--bm-fg-default)',
       });
     }
   };
@@ -236,7 +236,7 @@ export function createSpectralTheoremViz(): VizDefinition {
 
     // 谱轴
     p.segment([x0, axisY], [x1, axisY], { color: 'var(--bm-chart-axis)', width: 1.8 });
-    p.text(x1 + 0.12, axisY - 0.3, 'λ', { size: 13, color: 'var(--bm-fg-muted)' });
+    p.text(x1 + 0.12, axisY - 0.3, 'λ', { size: 12, color: 'var(--bm-fg-muted)' });
 
     // 扫描线 = 当前谱测度的截断位置
     p.segment([mu, axisY - 0.35], [mu, axisY + 1.55], {
@@ -269,7 +269,7 @@ export function createSpectralTheoremViz(): VizDefinition {
         color: 'var(--bm-fg-muted)',
       });
       p.text(atom.lam, axisY + 1.3, atom.proj, {
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
     }

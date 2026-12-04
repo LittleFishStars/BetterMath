@@ -52,10 +52,9 @@ export function createViz() {
       const isLast = k === pts.length - 1;
 
       if (k < pts.length - 1) {
-        // 从 (xk, f(xk)) 画切线到 x 轴（下一个交点）
         const tan = tangentAt(xk);
         const xNext = pts[k + 1];
-        plot.curve(tan, { from: xk, to: xNext, color: 'var(--bm-accent)', width: 1.8, opacity: 0.85 });
+        plot.curve(tan, { from: Math.min(xk, xNext), to: Math.max(xk, xNext), color: 'var(--bm-accent)', width: 1.8, opacity: 0.85 });
       }
 
       // 曲线上的点（用 k 的深浅区分先后）
@@ -127,7 +126,10 @@ export function createViz() {
         // 用 viewBox 坐标换算
         const vb = svg.viewBox.baseVal;
         const px = ((e.clientX - rect.left) / rect.width) * vb.width;
-        const xWorld = X_MIN + (px - p.sx(X_MIN)) / (p.sx(X_MAX) - p.sx(X_MIN)) * (X_MAX - X_MIN);
+        const plotLeft = p.sx(X_MIN);
+        const plotRight = p.sx(X_MAX);
+        if (rect.width <= 0 || px < plotLeft || px > plotRight) return;
+        const xWorld = X_MIN + (px - plotLeft) / (plotRight - plotLeft || 1) * (X_MAX - X_MIN);
         setX0(xWorld);
       });
 

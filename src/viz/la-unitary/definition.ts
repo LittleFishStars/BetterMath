@@ -227,7 +227,7 @@ export function createViz(): VizDefinition {
       const h = 12;
       const split = (abs2(image.z1) / 2) * w;
       bars.append(
-        el('rect', { x: x0, y, width: w, height: h, rx: 6, fill: 'var(--bm-brand-a08)' }),
+        el('rect', { x: x0, y, width: w, height: h, rx: 6, fill: 'var(--bm-bg-tint)' }),
         el('rect', {
           x: x0,
           y,

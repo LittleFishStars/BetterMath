@@ -50,10 +50,10 @@ export function createViz() {
     // 正在切的那一条
     if (mode === 'x') {
       plot.segment([cut, 0], [cut, 1], { color: 'var(--bm-accent)', width: 2.4 });
-      plot.text(cut, 1.06, 'x', { size: 13, color: 'var(--bm-fg-muted)' });
+      plot.text(cut, 1.06, 'x', { size: 12, color: 'var(--bm-fg-muted)' });
     } else {
       plot.segment([0, cut], [1, cut], { color: 'var(--bm-accent)', width: 2.4 });
-      plot.text(1.06, cut, 'y', { size: 13, color: 'var(--bm-fg-muted)', anchor: 'start' });
+      plot.text(1.06, cut, 'y', { size: 12, color: 'var(--bm-fg-muted)', anchor: 'start' });
     }
     plot.textAt(6, 16, 'f(x,y) = 1 + x²y', { size: 12, color: 'var(--bm-fg-muted)' });
   };
@@ -116,7 +116,7 @@ export function createViz() {
     plot.axes({ grid: false });
     for (let i = 0; i < n; i += 1) {
       for (let j = 0; j < n; j += 1) {
-        const v = density((i + 0.5) / n, (j + 0.5) / n);
+        const v = density(i / n, j / n); // 与 leftSum 使用同一左端点取值
         plot.rect(i / n, j / n, 1 / n, 1 / n, {
           fill: 'var(--bm-chart-fill)',
           opacity: 0.06 + 0.42 * (v - 1),
@@ -174,7 +174,7 @@ export function createViz() {
     },
     {
       title: '格子越细，两种顺序一起收敛',
-      captions: ['每格取左端点：两种顺序的和本来就相等，只是离真值还差一点。'],
+      captions: ['每格取左下角：两种顺序的有限和相等，只是离真值还差一点。'],
       columns: 1,
       mountFigure(host) {
         finePlot = new Plot(host, {

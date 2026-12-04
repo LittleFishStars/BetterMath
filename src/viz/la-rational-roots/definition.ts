@@ -203,7 +203,7 @@ export function createViz() {
           width: 90,
           height: 4,
           rx: 2,
-          fill: 'var(--bm-brand-a08)',
+          fill: 'var(--bm-bg-tint)',
         }),
       );
       if (height > 0) {

@@ -45,7 +45,7 @@ function label(
     x,
     y,
     'text-anchor': options.anchor ?? 'middle',
-    'font-size': options.size ?? 13,
+    'font-size': options.size ?? 12,
     'font-weight': options.weight ?? 400,
     fill: options.fill ?? 'var(--bm-fg-muted)',
   });
@@ -225,7 +225,7 @@ export function createViz() {
             }),
           );
           g.append(label(cx, 268, titles[k], { size: 16, weight: 600, fill: 'var(--bm-fg-strong)' }));
-          g.append(label(cx, 296, lines[k], { size: 13, fill: 'var(--bm-fg-default)' }));
+          g.append(label(cx, 296, lines[k], { size: 12, fill: 'var(--bm-fg-default)' }));
           g.append(
             label(
               cx,

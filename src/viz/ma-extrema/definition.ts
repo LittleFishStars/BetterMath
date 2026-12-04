@@ -12,6 +12,7 @@ import { phaseOf, smoothstep, timing } from '../kit/anim';
 import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
 import { card, hint, readout, slider } from '../kit/panel';
+import { el } from '../svg';
 import {
   CRITICAL,
   INFLECTION,
@@ -25,10 +26,34 @@ import {
 const TIMER = timing([2.6, 3.4, 3.4, 3.6]);
 const T_ENDS = TIMER.ends;
 
-const X_MIN = -2.4;
-const X_MAX = 2.4;
-const Y_MIN = -3.4;
-const Y_MAX = 3.4;
+const X_MIN = -1.6;
+const X_MAX = 1.6;
+const Y_MIN = -2.6;
+const Y_MAX = 2.6;
+
+/**
+ * 导数曲线是按原值画的，但 f' 与 f'' 的量级（±6…±20）远大于主曲线的取值范围，
+ * 直接画会整条飞出画面。这里统一除以 DERIV_DIV 压回同一纵向尺度，
+ * 并在图上标出「×(1/12)」。
+ */
+const DERIV_DIV = 4;
+
+/** 图框裁剪：.viz__plot 是 overflow: visible，曲线冲出坐标区会画到页面上 */
+const CLIP_ID = 'ma-extrema-clip';
+
+function addClip(plot: Plot): void {
+  const defs = el('defs', {});
+  const clip = el('clipPath', { id: CLIP_ID });
+  // Plot 的缺省内边距是 [上 30, 右 36, 下 46, 左 56]
+  clip.append(el('rect', { x: 56, y: 30, width: 528, height: 384 }));
+  defs.append(clip);
+  plot.svg.append(defs);
+}
+
+function clipped(node: SVGPathElement): SVGPathElement {
+  node.setAttribute('clip-path', `url(#${CLIP_ID})`);
+  return node;
+}
 
 export function createViz() {
   let plot: Plot | null = null;
@@ -48,8 +73,8 @@ export function createViz() {
     plot.clear();
     plot.axes({ grid: true, xLabel: 'x', yLabel: 'y' });
 
-    // 主曲线
-    plot.curve(f, { from: X_MIN, to: X_MAX, color: 'var(--bm-chart-line)', width: 2.8 });
+    // 主曲线（裁到图框内，否则 x³ 会冲出画面画到页头上）
+    clipped(plot.curve(f, { from: X_MIN, to: X_MAX, color: 'var(--bm-chart-line)', width: 2.8 }));
 
     // 第一幕：只标出两个峰谷（疑问）
     // 第二幕：极值点 + 一阶导变号
@@ -60,20 +85,31 @@ export function createViz() {
 
     // 第二幕：一阶导曲线（在下半区画一条缩放的 f' 示意）
     if (index >= 1) {
-      const g = (x: number) => df(x);
-      plot.curve(g, {
+      const g = (x: number) => df(x) / DERIV_DIV;
+      clipped(plot.curve(g, {
         from: X_MIN, to: X_MAX,
         color: 'var(--bm-chart-outline)', width: 2, dash: '5 4', opacity: 0.9,
+      }));
+      // 标在曲线右侧的空白处，避开主曲线与坐标轴
+      plot.text(0.18, 1.42, `f′（纵坐标 ÷${DERIV_DIV}）`, {
+        size: 12,
+        anchor: 'start',
+        color: 'var(--bm-fg-muted)',
       });
     }
 
     // 第三幕：拐点 + 二阶导
     if (index >= 2) {
       plot.dot(INFLECTION, f(INFLECTION), { r: 6, fill: 'var(--bm-accent)', label: '拐点', labelAt: 'bottom' });
-      const g2 = (x: number) => ddf(x);
-      plot.curve(g2, {
+      const g2 = (x: number) => ddf(x) / DERIV_DIV;
+      clipped(plot.curve(g2, {
         from: X_MIN, to: X_MAX,
         color: 'var(--bm-chart-fill)', width: 1.8, opacity: 0.7,
+      }));
+      plot.text(0.18, -1.62, `f″（纵坐标 ÷${DERIV_DIV}）`, {
+        size: 12,
+        anchor: 'start',
+        color: 'var(--bm-fg-muted)',
       });
     }
 
@@ -83,13 +119,22 @@ export function createViz() {
       const intercept = f(x) - slope * x;
       const tangent = (xx: number) => slope * xx + intercept;
       const span = 1.6;
-      plot.curve(tangent, { from: x - span, to: x + span, color: 'var(--bm-accent)', width: 1.8 });
+      clipped(plot.curve(tangent, { from: x - span, to: x + span, color: 'var(--bm-accent)', width: 1.8 }));
 
       const circle = osculatingCircle(x);
       if (circle) {
-        plot.circle(circle.cx, circle.cy, Math.min(140, circle.r * 40), {
-          stroke: 'var(--bm-accent)', width: 1.4, opacity: 0.6, dash: '4 4',
-        });
+        // 密切圆用世界坐标画：Plot.circle 的半径是屏幕像素，与世界单位对不上
+        const pts: Array<readonly [number, number]> = [];
+        for (let i = 0; i <= 180; i += 1) {
+          const theta = (Math.PI * 2 * i) / 180;
+          pts.push([circle.cx + circle.r * Math.cos(theta), circle.cy + circle.r * Math.sin(theta)]);
+        }
+        clipped(plot.curve(pts, {
+          color: 'var(--bm-accent)',
+          width: 1.4,
+          dash: '4 4',
+          opacity: 0.6,
+        }));
       }
 
       plot.dot(x, f(x), { r: 6, fill: 'var(--bm-chart-dot)' });
@@ -128,6 +173,7 @@ export function createViz() {
         xDomain: [X_MIN, X_MAX],
         yDomain: [Y_MIN, Y_MAX],
       });
+      addClip(plot);
       draw(0);
     },
     mountPanel(host, ctx) {

@@ -204,9 +204,9 @@ export function createViz() {
       },
       mountPanel(host) {
         slider(host, {
-          label: 'x₀',
+          label: 'x₀（定点）',
           min: -1.3,
-          max: 1.6,
+          max: 1.0,
           step: 0.01,
           value: state.x0,
           format: (v) => v.toFixed(2),
@@ -218,7 +218,7 @@ export function createViz() {
         slider(host, {
           label: 'h（第二点的偏移）',
           min: 0.02,
-          max: 1.2,
+          max: 0.8,
           step: 0.01,
           value: state.h,
           format: (v) => v.toFixed(2),

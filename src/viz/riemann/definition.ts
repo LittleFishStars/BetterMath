@@ -230,7 +230,7 @@ export function createRiemannViz(): VizDefinition {
         x, y: PLOT.bottom + 24, class: 'viz__divider-label', 'text-anchor': 'middle',
       });
       label.textContent = 'x';
-      const sub = el('tspan', { dy: '3.4', 'font-size': '8.5' });
+      const sub = el('tspan', { dy: '3.4', 'font-size': '11' });
       sub.textContent = String(i);
       label.append(sub);
       ticks.append(label);

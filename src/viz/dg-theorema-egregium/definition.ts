@@ -128,8 +128,9 @@ export function createViz() {
     stateB = { index, local };
     if (!sceneB) return;
 
-    const kappa =
-      index === 0 ? 0 : index === 1 ? KAPPA_MAX * smoothstep(0.05, 0.9, local) : KAPPA_MAX;
+      // 外法向约定下，两条主曲率在外圈均为负，乘积 K 仍为正。
+      const kappa =
+        index === 0 ? 0 : index === 1 ? KAPPA_MAX * smoothstep(0.05, 0.9, local) : KAPPA_MAX;
     const pr = stripPrincipal(kappa);
 
     sceneB.begin();
@@ -182,8 +183,8 @@ export function createViz() {
           formula: 'K=\\frac{1}{r\\,(R+r\\cos u)}\\cos u',
         });
         readsA = {
-          k1: readout(host, { label: 'k₁（管子方向）', value: '2.222' }),
-          k2: readout(host, { label: 'k₂（大圆方向）', value: '0.409' }),
+          k1: readout(host, { label: 'k₁（管子方向，外法向）', value: '-2.222' }),
+          k2: readout(host, { label: 'k₂（大圆方向）', value: '-0.409' }),
           kExt: readout(host, { label: 'K = k₁k₂', value: '0.907' }),
           kInt: readout(host, { label: 'K（只用 E、G）', value: '0.907' }),
         };

@@ -65,7 +65,7 @@ export function createViz() {
         ...(on ? { stroke: 'var(--bm-chart-line)', strokeWidth: 1.6 } : {}),
       });
     }
-    lp.curve(f, { from: 0, to: X_LIMIT, color: 'var(--bm-chart-line)', width: 2.6 });
+    lp.curve(f, { from: 0.0001, to: X_LIMIT, color: 'var(--bm-chart-line)', width: 2.6 });
 
     // ── 右：u = x² 坐标下的同一块面积 ──
     rp.clear();
@@ -93,12 +93,12 @@ export function createViz() {
       const value = exactArea(X_LIMIT).toFixed(3);
       lp.text(0.06, 1.36, `面积 = ${value}`, {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
       rp.text(0.06, 1.03, `面积 = ${value}`, {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
     }
@@ -175,17 +175,17 @@ export function createViz() {
       const ax = a - (a - 1) * 0.5;
       p.text(ax, Math.log(ax) * 0.42, `A = ${logArea(a).toFixed(3)}`, {
         anchor: 'middle',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
       p.text(0.2, lnA * 0.55, `B = ${expArea(a).toFixed(3)}`, {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
       p.text(a - 0.05, lnA + 0.075, `a·ln a = ${rectangleArea(a).toFixed(3)}`, {
         anchor: 'end',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
     }

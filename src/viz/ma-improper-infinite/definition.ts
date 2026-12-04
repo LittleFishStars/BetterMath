@@ -82,7 +82,7 @@ export function createViz() {
     const area = partialIntegral(p, R);
     plot.textAt(plot.width - 34, 30, `∫₁^R x^{-p} dx = ${fmt(area, 3)}`, {
       anchor: 'end',
-      size: 15,
+      size: 14,
       color: 'var(--bm-accent)',
     });
     if (index === 2) {
@@ -91,7 +91,7 @@ export function createViz() {
         R + (R_MAX - R) / 2,
         Math.max(power(p, R) * 0.5, 0.12),
         `尾巴 = 1/R = ${fmt(tail, 3)}`,
-        { size: 13, color: 'var(--bm-status-warning)' },
+        { size: 12, color: 'var(--bm-status-warning)' },
       );
     }
 
@@ -153,7 +153,7 @@ export function createViz() {
 
       // p ≤ 1 的地带：没有有限极限
       plot.rect(0.6, 0, 0.4, 5.2, { fill: 'var(--bm-chart-gap)', opacity: 0.28, rx: 0 });
-      plot.text(0.8, 4.5, '发散', { size: 13, color: 'var(--bm-status-warning)' });
+      plot.text(0.8, 4.5, '发散', { size: 12, color: 'var(--bm-status-warning)' });
       plot.segment([1, 0], [1, 5.2], {
         color: 'var(--bm-chart-divider)',
         width: 1.6,
@@ -167,7 +167,7 @@ export function createViz() {
         width: 3,
         steps: 260,
       });
-      plot.text(2.7, 1.15, '1/(p−1)', { size: 14, color: 'var(--bm-chart-line)' });
+      plot.text(2.7, 1.15, '1/(p−1)', { size: 12, color: 'var(--bm-chart-line)' });
 
       if (pSel > 1.02) {
         const lim = limitValue(pSel);

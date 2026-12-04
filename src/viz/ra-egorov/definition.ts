@@ -80,7 +80,7 @@ function draw(plot: Plot, eps: number, N: number): void {
   });
 
   plot.textAt(70, 22, `坏点集 |E_N| = ${f3(badMeasure(eps, N))}`, {
-    size: 13,
+    size: 12,
     color: 'var(--bm-status-warning)',
     weight: 600,
   });

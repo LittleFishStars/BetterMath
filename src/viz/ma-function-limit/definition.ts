@@ -8,7 +8,7 @@
  *   一、自己拖 ε 与 δ —— 把 implication 画成两个窗口，越界的那段用暖色标出来
  *   二、ε 一路缩小 —— δ_max 在双对数图上跟着缩，斜率 1 说明 δ ~ ε/|f′(x₀)|
  */
-import { fmt, smoothstep } from '../kit/anim';
+import { fmt, phaseOf, timing } from '../kit/anim';
 import { lesson } from '../kit/lesson';
 import { card, hint, readout, slider } from '../kit/panel';
 import { Plot } from '../kit/plot';
@@ -24,6 +24,11 @@ const B_Y: [number, number] = [-4.2, 0.3];
 const B_W = 720;
 const B_H = 440;
 const B_PAD = { left: 66, right: 28, top: 34, bottom: 58 } as const;
+
+/** 第二节的三幕：ε 各缩一个数量级（1 → 0.1 → 0.01 → 0.001） */
+const B_SEG_SECONDS = [3.0, 3.4, 3.2];
+const B_TIMER = timing(B_SEG_SECONDS);
+const B_ENDS = B_TIMER.ends;
 
 const bx = scale([B_X[0], B_X[1]], [B_PAD.left, B_W - B_PAD.right]);
 const by = scale([B_Y[0], B_Y[1]], [B_H - B_PAD.bottom, B_PAD.top]);
@@ -84,7 +89,7 @@ export function createViz(): VizDefinition {
 
     // δ 窗口：竖着的一条带
     plot.rect(X0 - delta, ya, 2 * delta, yb - ya, {
-      fill: 'var(--bm-brand-a08)',
+      fill: 'var(--bm-brand-a07)',
       rx: 0,
     });
     // ε 带：横着的一条带
@@ -166,7 +171,10 @@ export function createViz(): VizDefinition {
   const drawB = (t: number): void => {
     const g = gB;
     if (!g) return;
-    const eps = 10 ** (-3 * smoothstep(0.04, 0.9, t));
+    // ε 每一幕缩一个数量级：1 → 0.1 → 0.01 → 0.001
+    // （说明文字里报的 δ_max 就是这几个 ε 对应的值）
+    const { index, local } = phaseOf(t, B_ENDS);
+    const eps = 10 ** -(index + local);
     const dmax = deltaMax(eps);
     const u = Math.log10(eps);
     const v = Math.log10(dmax);
@@ -325,7 +333,7 @@ export function createViz(): VizDefinition {
     {
       title: '二、ε 一路缩小，δ 跟着缩',
       intro: '把 ε 从 1 压到 0.001，看看 δ_max 在双对数坐标里怎么走。',
-      seconds: [3.0, 3.4, 3.2],
+      seconds: B_SEG_SECONDS,
       captions: [
         'ε 从 1 缩到 0.1，δ_max 从 0.236 落到 0.0248。',
         '再缩到 0.01：δ_max 只剩 0.00250，几乎是一条斜率 1 的直线。',

@@ -37,6 +37,40 @@ export function termLabel(k: number): { tex: string; degree: number } {
   return { tex: frac, degree };
 }
 
+/** 上标数字 */
+const SUPERSCRIPT: Record<string, string> = {
+  '0': '⁰',
+  '1': '¹',
+  '2': '²',
+  '3': '³',
+  '4': '⁴',
+  '5': '⁵',
+  '6': '⁶',
+  '7': '⁷',
+  '8': '⁸',
+  '9': '⁹',
+};
+
+/**
+ * 第 k 个单项的**纯文本**写法，如 "x"、"-x³/6"、"x⁵/120"。
+ *
+ * 面板读数是普通文本（不走 KaTeX），把 LaTeX 源码塞进去会显示成
+ * `\frac{x^{3}}{6}` 这样的原样字符串。
+ */
+export function termPlain(k: number): string {
+  const degree = 2 * k + 1;
+  const sign = k % 2 === 0 ? '' : '-';
+  const denom = factorial(degree);
+  const power =
+    degree === 1
+      ? 'x'
+      : `x${String(degree)
+          .split('')
+          .map((d) => SUPERSCRIPT[d] ?? d)
+          .join('')}`;
+  return denom === 1 ? `${sign}${power}` : `${sign}${power}/${denom}`;
+}
+
 /**
  * 多项式与 sin x 的偏差。在 x 处，用 |泰勒值 − sin x| 度量。
  * 用于画「误差带」：偏差大的区域用暖色标出。

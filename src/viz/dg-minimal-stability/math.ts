@@ -12,7 +12,7 @@
  */
 export type V3 = readonly [number, number, number];
 
-/** 高斯钟形扰动（紧支、光滑） */
+/** 高斯钟形扰动（光滑且快速衰减，但并非紧支） */
 export function bump(x: number, y: number, sigma: number): number {
   return Math.exp(-(x * x + y * y) / (2 * sigma * sigma));
 }

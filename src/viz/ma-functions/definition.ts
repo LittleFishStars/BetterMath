@@ -52,7 +52,7 @@ function label(plot: Plot, x: number, y: number, text: string, options: LabelOpt
     x: plot.sx(x),
     y: plot.sy(y),
     'text-anchor': options.anchor ?? 'middle',
-    'font-size': options.size ?? 15,
+    'font-size': options.size ?? 14,
     fill: options.color ?? 'var(--bm-fg-default)',
     opacity: options.opacity ?? 1,
   });
@@ -138,7 +138,7 @@ export function createViz() {
         opacity: arrowIn,
       });
       label(plot, h / 2 + 0.22, k / 2 + 0.45, `(${fmt(h, 1)}, ${fmt(k, 1)})`, {
-        size: 15,
+        size: 12,
         anchor: 'start',
         color: 'var(--bm-accent)',
         weight: 600,
@@ -154,21 +154,21 @@ export function createViz() {
 
     // 图例与结论
     label(plot, x0 + 0.3, y1 - 0.4, '虚线：原图　实线：平移后', {
-      size: 15,
+      size: 12,
       anchor: 'start',
       color: 'var(--bm-fg-muted)',
       opacity: intro,
     });
     if (noteIn > 0.01) {
       label(plot, x1 - 0.3, y0 + 0.6, `g(x) = f(x − ${fmt(h, 0)}) + ${fmt(k, 0)}`, {
-        size: 17,
+        size: 14,
         anchor: 'end',
         color: 'var(--bm-accent)',
         weight: 600,
         opacity: noteIn,
       });
       label(plot, x1 - 0.3, y0 + 1.1, '形状没变，只是挪了位置', {
-        size: 15,
+        size: 12,
         anchor: 'end',
         color: 'var(--bm-fg-muted)',
         opacity: noteIn,
@@ -221,7 +221,7 @@ export function createViz() {
     if (value > plot.yRange[0] + 0.2 && value < plot.yRange[1] - 0.2) {
       plot.dot(1, value, { r: 5.5, fill: 'var(--bm-chart-dot)' });
       label(plot, 1.18, value + 0.3, `g(1) = ${fmt(value, 2)}`, {
-        size: 15,
+        size: 12,
         anchor: 'start',
         color: 'var(--bm-fg-strong)',
       });
@@ -253,7 +253,7 @@ export function createViz() {
       dash: '6 5',
     });
     label(plot, yMax - 0.35, yMax - 0.75, 'y = x', {
-      size: 15,
+      size: 12,
       anchor: 'end',
       color: 'var(--bm-fg-muted)',
     });
@@ -269,13 +269,13 @@ export function createViz() {
       dash: '8 5',
     });
     label(plot, 2.2, transform(IDENTITY, 2.2) + 0.4, 'g', {
-      size: 17,
+      size: 14,
       anchor: 'start',
       color: 'var(--bm-chart-line)',
       weight: 600,
     });
     label(plot, transform(IDENTITY, 2.2) + 0.42, 2.2, 'g⁻¹', {
-      size: 17,
+      size: 14,
       anchor: 'start',
       color: 'var(--bm-fg-muted)',
       weight: 600,
@@ -290,13 +290,13 @@ export function createViz() {
     plot.dot(x, y0, { r: 6, fill: 'var(--bm-chart-dot)' });
     plot.dot(y0, x, { r: 6, fill: 'var(--bm-chart-dot)' });
     label(plot, x - 0.2, y0 + 0.35, 'P', {
-      size: 16,
+      size: 12,
       anchor: 'end',
       color: 'var(--bm-fg-strong)',
       weight: 600,
     });
     label(plot, y0 + 0.22, x - 0.22, 'P′', {
-      size: 16,
+      size: 12,
       anchor: 'start',
       color: 'var(--bm-fg-strong)',
       weight: 600,
@@ -406,8 +406,9 @@ export function createViz() {
       mountPanel(host) {
         slider(host, {
           label: 'y₀（取点的纵坐标）',
-          min: -4,
-          max: 4,
+          // 范围与 MIRROR_DOMAIN 一致：y₀ 超出 ±3 时，点 P′ 会落在反函数曲线之外
+          min: -2.9,
+          max: 2.9,
           step: 0.05,
           value: y0,
           format: (v) => v.toFixed(2),

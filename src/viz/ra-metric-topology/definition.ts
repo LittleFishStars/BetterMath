@@ -119,7 +119,7 @@ function paint(g: SVGGElement, scene: Scene): void {
       'stroke-linejoin': 'round',
     }),
   );
-  g.append(txt(px(-1.12), py(1.18), 'S', { size: 17, fill: 'var(--bm-fg-muted)', anchor: 'end' }));
+  g.append(txt(px(-1.12), py(1.18), 'S', { size: 16, fill: 'var(--bm-fg-muted)', anchor: 'end' }));
 
   const d = radiusOf(point, metric);
 
@@ -137,7 +137,7 @@ function paint(g: SVGGElement, scene: Scene): void {
     );
     g.append(
       txt(px(point.x), py(point.y) - r * K - 10, `B(P, ${r.toFixed(2)})`, {
-        size: 13,
+        size: 12,
         fill: 'var(--bm-accent)',
       }),
     );
@@ -147,7 +147,7 @@ function paint(g: SVGGElement, scene: Scene): void {
   g.append(el('circle', { cx: px(point.x), cy: py(point.y), r: 6, fill: 'var(--bm-chart-dot)' }));
   g.append(
     txt(px(point.x) + 12, py(point.y) - 12, 'P', {
-      size: 17,
+      size: 16,
       fill: 'var(--bm-fg-strong)',
       anchor: 'start',
       weight: 600,
@@ -169,7 +169,7 @@ function paint(g: SVGGElement, scene: Scene): void {
   );
   g.append(
     txt(px(point.x * 0.62) - 6, py(point.y * 0.62) - 12, `d = ${d.toFixed(2)}`, {
-      size: 13,
+      size: 12,
       fill: 'var(--bm-fg-muted)',
       anchor: 'end',
     }),
