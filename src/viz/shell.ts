@@ -137,6 +137,8 @@ export class VizShell {
     // 上一节 / 下一节只建一组，位置固定在进度条上方 ——
     // 各部分的进度条会互相切换，按钮不必跟着重建。
     //
+    // 导航放进时间轴容器里：容器是定位上下文，按钮绝对定位居中后，
+    // 有进度条就叠在它上方，没有进度条就正好落在进度条的位置。
     // 没有时间轴的节（segments 为空）永远到不了「播完」，
     // 所以它一挂上就把导航显示出来；有时间轴的节仍按老规矩，
     // 播到本段末尾再出现。
@@ -152,8 +154,8 @@ export class VizShell {
 
       nav.append(this.prevBtn, this.navNextBtn);
       this.navWrap = nav;
-      // 插在进度条之前 —— 它要在进度条上方居中，不是下方
-      this.timelineHost.before(nav);
+      // 放进时间轴容器：按钮相对容器绝对定位，叠在进度条上方居中
+      this.timelineHost.append(nav);
     }
 
     // 逐个部分建容器、面板与进度条

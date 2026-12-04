@@ -975,7 +975,14 @@
   grid-template-columns: minmax(0, 2.15fr) minmax(var(--viz-panel-min), var(--viz-panel-flex));
   gap: clamp(1.2rem, 3vw, 2.2rem);
   align-items: center;
+  align-content: center;
+  justify-content: center;
   min-height: 0;
+  /* 宽屏上限 + 自动外边距：图与面板作为一组在页面里整体居中，
+     不至于在 1920 上贴左、右侧空一大片 */
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
   /* 刻意不给 grid-template-columns 加过渡：栏数是瞬间切换的，
      若列宽还在 360ms 里慢慢收，中间会出现「面板已 display:flex、
      列宽却仍是 0」的帧 —— 那几帧里说明文字退化成每行一个字，
@@ -988,6 +995,11 @@
 .viz__stage[data-panel-cols='0'] {
   grid-template-columns: minmax(0, 1fr);
   gap: 0;
+}
+
+/* 没有右栏时图独占整行：给一个舒适上限再居中，别让它拉到满屏宽 */
+.viz__stage[data-panel-cols='0'] .viz__figure {
+  max-width: min(100%, 860px);
 }
 
 .viz__plot {
@@ -1283,7 +1295,10 @@
    用 display:contents 让它对 .viz 的 flex 布局完全透明 ——
    进度条仍像 .viz 的直接子元素一样参与排版。 */
 .viz__timelines {
-  display: contents;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 4.25rem;
 }
 
 .viz__timeline.is-hidden {
@@ -1326,7 +1341,7 @@
   justify-content: center;
   align-items: center;
   gap: 0.6rem;
-  margin: 0;
+  margin: 0 0 0.5rem;
 }
 
 .viz__nav.is-shown {
@@ -1699,6 +1714,13 @@
 .viz__figure {
   position: relative;
   min-width: 0;
+  /* 图占满所在栏时 auto 外边距无从居中；收一点才能在栏内居中。
+     结论幕没有右栏，图可以更大，单独放开上限。 */
+  max-width: 100%;
+  width: 100%;
+  margin-inline: auto;
+  /* 竖直方向也归中：图与右侧面板是一行，各自在行内居中 */
+  align-self: center;
 }
 
 .viz__intro {
@@ -1782,7 +1804,7 @@
   .viz__stage[data-panel-cols='0'] {
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(1rem, 2.4vh, 1.6rem);
-    align-content: start;
+    align-content: center;
   }
 
   /* 结论幕（0 栏）在窄屏只有图这一行，居中比贴顶稳 —— 贴顶会在
