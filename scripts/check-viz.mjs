@@ -18,7 +18,6 @@ const chapters = new Set([
   'functional-analysis',
   'calculus-on-manifolds',
   'differential-geometry',
-  'differential-geometry-lectures',
 ]);
 
 const problems = [];

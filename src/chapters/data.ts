@@ -147,16 +147,9 @@ export const CATEGORIES: readonly Category[] = [
       },
       {
         id: 'differential-geometry',
-        title: '微分几何',
-        description: '曲线、曲面与它们的曲率',
+        title: '微分几何与讲义',
+        description: '曲线曲面、流形、联络与曲率',
         figure: 'surface',
-        ready: true,
-      },
-      {
-        id: 'differential-geometry-lectures',
-        title: '微分几何讲义',
-        description: '流形、联络与黎曼几何',
-        figure: 'connection',
         ready: true,
       },
     ],
