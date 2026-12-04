@@ -165,7 +165,7 @@ export function createViz(): VizDefinition {
       label(gx(0.6), G_Y0 + 18, '0.6', { size: 11, fill: 'var(--bm-fg-muted)' }),
       label(gx(1.2), G_Y0 + 18, '1.2', { size: 11, fill: 'var(--bm-fg-muted)' }),
       label(G_X1 - 4, G_Y1 - 10, 'sin x / x', { anchor: 'end', size: 11, fill: 'var(--bm-chart-line)' }),
-      label(G_X1 - 4, gy(Math.cos(1.2)) + 18, 'cos x', { anchor: 'end', size: 11, fill: 'var(--bm-fg-muted)' }),
+      label(gx(0.52), gy(Math.cos(0.52)) - 8, 'cos x', { anchor: 'start', size: 11, fill: 'var(--bm-fg-muted)' }),
       label((G_X0 + G_X1) / 2, 446, 'x', { italic: true, size: 12, fill: 'var(--bm-fg-muted)' }),
     );
 

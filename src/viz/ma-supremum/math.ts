@@ -32,11 +32,11 @@ export function gap(n: number): number {
  *
  * x_n > 1 − ε ⇔ 1/n < ε ⇔ n > 1/ε，所以 n = ⌊1/ε⌋ + 1。
  * （加 1e-9 是防浮点：1/0.1 若算成 9.999…，取下整会提前一位。）
- * ε ≥ 1 时第一项 0 就在邻域里，n = 1 即可。
+ * ε > 1 时第一项 0 就在邻域里，n = 1 即可；ε = 1 时 x₁ = 0 不满足严格不等式，取 n = 2。
  */
 export function firstInside(eps: number): number {
   if (!(eps > 0)) return Number.POSITIVE_INFINITY;
-  if (eps >= 1) return 1;
+  if (eps > 1) return 1;
   return Math.floor(1 / eps + 1e-9) + 1;
 }
 

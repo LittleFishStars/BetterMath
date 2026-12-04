@@ -228,7 +228,7 @@ export function createViz() {
         liveReads = {
           A: readout(host, { label: 'A = (ap+b)/(p−q)' }),
           B: readout(host, { label: 'B = (aq+b)/(q−p)' }),
-          err: readout(host, { label: '两项和与原式的最大偏差' }),
+          err: readout(host, { label: '两项和与原式的最大相对偏差' }),
         };
 
         slider(host, {

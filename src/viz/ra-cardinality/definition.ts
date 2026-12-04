@@ -18,7 +18,6 @@ import {
   bitsTable,
   cantorPairIndex,
   differsEverywhere,
-  enumerateRationals,
   flippedDiagonal,
 } from './math';
 
@@ -449,9 +448,8 @@ export function createViz() {
       readCurrent?.set('房号 ×2');
     } else {
       const counted = sceneRationals(g, local);
-      const last = enumerateRationals(Math.max(1, counted));
       readCount?.set(`${counted} / 25 格`);
-      readCurrent?.set(counted > 0 ? `第 ${counted} 个：${last[last.length - 1].toFixed(3)}` : '—');
+      readCurrent?.set(counted > 0 ? `第 ${counted} 对：按格子右上角编号` : '—');
     }
   };
 

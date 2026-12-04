@@ -18,6 +18,8 @@ export const sliceY = (y: number): number => 1 + y / 3;
 
 /** A 在 [0,t] 上的积分：t + t³/6（到 t=1 得 7/6） */
 export const partial = (t: number): number => t + (t * t * t) / 6;
+/** B 在 [0,t] 上的积分：t + t²/6（到 t=1 同样得 7/6） */
+export const partialY = (t: number): number => t + (t * t) / 6;
 
 /**
  * n 等分、每格取左端点的二重黎曼和：

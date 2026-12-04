@@ -291,7 +291,7 @@ export function createViz() {
             drawYoung(lastT);
             // 还没演到「切分」那一幕时，把进度推过去，别让读者以为滑杆坏了
             if (ctx.progress < ENDS[0]) {
-              ctx.setProgress(ENDS[1] - 0.02);
+              ctx.setProgress(ENDS[1]);
             }
           },
         });
