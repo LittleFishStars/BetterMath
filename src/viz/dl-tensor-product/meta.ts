@@ -4,6 +4,6 @@ export const meta: VizMeta = {
   chapter: 'differential-geometry',
   title: '张量积',
   description: '四条乘法凑出 4 维，纯张量只占 3 维',
-  group: '第二章 多重线性函数',
-  order: 104,
+  group: '张量与外代数',
+  order: 16,
 };

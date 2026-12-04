@@ -4,6 +4,6 @@ export const meta: VizMeta = {
   chapter: 'differential-geometry',
   title: '向量丛与张量丛',
   description: '每一点粘一个向量空间',
-  group: '第三章 外微分',
-  order: 107,
+  group: '向量丛、外微分与 Stokes',
+  order: 19,
 };

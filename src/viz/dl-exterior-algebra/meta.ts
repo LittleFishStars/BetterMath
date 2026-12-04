@@ -4,6 +4,6 @@ export const meta: VizMeta = {
   chapter: 'differential-geometry',
   title: '外代数',
   description: '楔积反对称，α∧α 恒为零',
-  group: '第二章 多重线性函数',
-  order: 106,
+  group: '张量与外代数',
+  order: 18,
 };

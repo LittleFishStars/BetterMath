@@ -26,17 +26,11 @@ function parse(pathname: string): Route {
   if (clean === '/') return { view: 'home' };
   if (clean === '/chapters') return { view: 'chapters' };
 
-  // 讲义并入微分几何后，旧链接仍要能打开：把章节 id 统一到新地址
-  const normalized = clean.replace(
-    /^\/chapters\/differential-geometry-lectures(\/|$)/,
-    '/chapters/differential-geometry$1',
-  );
-
   // 三级要放在二级之前判断，否则 /chapters/a/b 会先被二级规则拒掉
-  const viz = /^\/chapters\/([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(normalized);
+  const viz = /^\/chapters\/([a-z0-9-]+)\/([a-z0-9-]+)$/.exec(clean);
   if (viz) return { view: 'viz', chapterId: viz[1], contentId: viz[2] };
 
-  const match = /^\/chapters\/([a-z0-9-]+)$/.exec(normalized);
+  const match = /^\/chapters\/([a-z0-9-]+)$/.exec(clean);
   if (match) return { view: 'chapter', chapterId: match[1] };
 
   return { view: 'home' };
