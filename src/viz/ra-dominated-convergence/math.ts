@@ -27,7 +27,7 @@ export const badIntegral = (_n: number): number => 1;
  * 端点采用闭区间：对固定 x，允许的 n 满足 n≤1/x，最大整数为 floor(1/x)。
  */
 export function badEnvelope(x: number): number {
-  if (x <= 0) return Number.POSITIVE_INFINITY;
+  if (x <= 0) return 0; // x=0 不属于任何 (0,1/n]，故上确界为 0
   return Math.floor(1 / x);
 }
 

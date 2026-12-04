@@ -2648,11 +2648,20 @@
 .kit-plot__text,
 .kit-plot__label {
   font-family: var(--bm-font-sans);
-  font-size: 13px;
   fill: var(--bm-fg-default);
+  font-variant-numeric: tabular-nums;
 }
 
-.kit-plot__label {
+/*
+ * 字号由 Plot.text / Plot.label 写成 SVG 的 font-size 属性，但 CSS 声明会盖住
+ * 表现属性（presentation attribute）。只在调用方没写字号时兜底，否则改一处
+ * 样式表就会把所有页面的标注压成同一个大小。
+ */
+.kit-plot__text:not([font-size]) {
+  font-size: 12px;
+}
+
+.kit-plot__label:not([font-size]) {
   font-size: 14px;
   font-weight: var(--bm-font-weight-medium);
 }

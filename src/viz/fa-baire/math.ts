@@ -41,10 +41,9 @@ export const IRRATIONAL_PROBES: readonly number[] = [
 
 /** 分母 ≤ maxDen 的有理数个数（欧拉函数求和，用于读数）
  *
- * 精确个数是 $1+\sum_{d=2}^{D}\varphi(d)$：分母 1 时只有 0 一个，
- * 分母 d≥2 时是 $0/1,\dots$ 去掉公因子后落在 $[0,1]$ 里的既约分数，共 $\varphi(d)$ 个
- * （$d\ge2$ 时 $\varphi(d)$ 正好是不超过 $d$ 且与 $d$ 互素的整数个数，
- * 端点 0 与 1 在既约形式下算作 $0/1$ 与 $1/1$，各算一次）。
+ * 精确个数是 $2+\sum_{d=2}^{D}\varphi(d)$：分母 1 时既约分数是 $0/1$ 与 $1/1$；
+ * 分母 $d\ge2$ 时落在 $[0,1]$ 里的既约分数恰有 $\varphi(d)$ 个，
+ * 于是 $D=48$ 时共有 713 个（与 rationalsUpTo 返回的长度一致）。
  */
 export function rationalCount(maxDen: number): number {
   let total = 2; // 分母 1 时有两个既约分数：0/1 与 1/1

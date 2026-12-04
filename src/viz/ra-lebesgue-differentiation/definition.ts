@@ -156,7 +156,7 @@ export function createViz() {
         slopeRead = readout(host, { label: '平均斜率（弦）' });
         derivRead = readout(host, { label: 'F′(x)（切线）' });
         gapRead = readout(host, { label: '差', hint: '随 h → 0 趋于 0' });
-        hint(host, '橙色短横是 Cantor 函数的平段：那里导数恰好为 0。');
+        hint(host, '橙色虚线标出 $C(1)-C(0)=1$；Cantor 函数虽 a.e. 导数为 0，却涨了整整 1。');
         draw(0);
       },
       update(t) {

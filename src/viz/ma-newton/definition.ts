@@ -76,7 +76,7 @@ export function createViz() {
   };
 
   const setX0 = (v: number): void => {
-    x0 = clamp(v, 0.35, 2.8);
+    x0 = clamp(v, 0.4, 2.8); // 下限 0.4：下一步 x₁≈2.7，仍在绘图域内
     draw();
   };
 

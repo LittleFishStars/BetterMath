@@ -32,7 +32,7 @@ function playbackOrder(local: number): number {
 /** 仅在泰勒多项式仍完全落于坐标窗内的连通区间填色 */
 function drawErrorBands(plot: Plot, n: number): void {
   const steps = 320;
-  const limit = 8;
+  const limit = Y_MAX;
   const points: Array<[number, number]> = [];
   for (let i = 0; i <= steps; i += 1) {
     const x = X_MIN + ((X_MAX - X_MIN) * i) / steps;
@@ -73,11 +73,20 @@ export function createViz() {
       drawErrorBands(plot, n);
     }
 
-    // 泰勒多项式（蓝色填充，稍透明）
-    plot.curve(
-      (x: number) => sinTaylor(n, x),
-      { from: X_MIN, to: X_MAX, color: 'var(--bm-accent)', width: 2.4, dash: '6 4' },
-    );
+    // 泰勒多项式（蓝色虚线）：出框处断开，避免 SVG overflow 把线画到页头
+    const steps = 320;
+    let seg: Array<[number, number]> = [];
+    for (let i = 0; i <= steps; i += 1) {
+      const x = X_MIN + ((X_MAX - X_MIN) * i) / steps;
+      const value = sinTaylor(n, x);
+      if (Number.isFinite(value) && Math.abs(value) <= Y_MAX) {
+        seg.push([x, value]);
+      } else {
+        if (seg.length > 1) plot.curve(seg, { color: 'var(--bm-accent)', width: 2.4, dash: '6 4' });
+        seg = [];
+      }
+    }
+    if (seg.length > 1) plot.curve(seg, { color: 'var(--bm-accent)', width: 2.4, dash: '6 4' });
 
     // 原点处的高亮：展开中心
     plot.dot(0, 0, { r: 5, fill: 'var(--bm-chart-dot)' });

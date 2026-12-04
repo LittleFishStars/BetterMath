@@ -271,6 +271,7 @@ export function createViz() {
         nRead = readout(host, { label: '斜坡陡度 n' });
         l1Read = readout(host, { label: '‖fₙ−f₂ₙ‖₁' });
         supRead = readout(host, { label: '‖fₙ−f₂ₙ‖∞' });
+        hint(host, '动画把 $n$ 连续插值以便看清收窄；离散结论只对整数 $n$ 成立。');
         card(host, {
           title: '两个范数，两种结论',
           body: '$L^1$ 距离趋于 0，sup 距离恒为 0.5。完备性是「空间 + 范数」的属性。',

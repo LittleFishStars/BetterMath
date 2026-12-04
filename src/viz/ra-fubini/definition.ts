@@ -13,7 +13,7 @@ import { phaseOf, smoothstep, timing } from '../kit/anim';
 import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
 import { card, hint, readout, slider } from '../kit/panel';
-import { TOTAL, density, leftSum, partial, sliceX, sliceY } from './math';
+import { TOTAL, density, leftSum, partial, partialY, sliceX, sliceY } from './math';
 
 const TIMER = timing([3.0, 5.2, 3.8]);
 const ENDS = TIMER.ends;
@@ -101,7 +101,7 @@ export function createViz() {
     drawSquare(GRID, 'y', cut);
     drawProfile('y', cut);
     sliceRead?.set(`B = ${sliceY(cut).toFixed(3)}`);
-    accRead?.set(partial(cut).toFixed(3));
+    accRead?.set(partialY(cut).toFixed(3));
   };
 
   // ── 第二节：拖等分数 ──────────────────────────────────────

@@ -8,7 +8,7 @@
  *   ① 单调函数的分点变差恒等于总增量，跟分得多细无关；
  *   ② 非单调的锯齿函数：变差曲线 V(x) 一直往上涨，F = P − N 把它拆成两个增函数；
  *   ③ 反例：Cantor 函数连续、有界变差，却不绝对连续 —— FTC 失效。
- * 第二节拖分割数 n，看变差单调爬向总变差。
+ * 第二节拖分割数 n，看均匀网格的变差逼近总变差（上确界）。
  */
 import { phaseOf, timing } from '../kit/anim';
 import { lesson } from '../kit/lesson';
@@ -154,8 +154,8 @@ export function createViz() {
       },
     },
     {
-      title: '分割越细，变差越大',
-      captions: ['锯齿函数的变差随分割加密单调上升，上确界就是总变差。'],
+      title: '分割越细，逼近总变差',
+      captions: ['上确界随分点加细单调不减；均匀网格的 Vₙ 逐次逼近总变差。'],
       columns: 1,
       mountFigure(host) {
         finePlot = new Plot(host, {
@@ -177,7 +177,7 @@ export function createViz() {
           value: 4,
           onInput: drawFine,
         });
-        hint(host, '单调函数的分点变差恒等于总增量，锯齿函数才会往上爬。');
+        hint(host, '单调函数的分点变差恒等于总增量；非单调时 Vₙ 逼近上确界。');
         drawFine(4);
       },
     },

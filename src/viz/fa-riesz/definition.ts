@@ -1,8 +1,8 @@
 /**
  * 里斯表示定理
  *
- * 一句话：每个连续线性泛函 f 都是和某个固定向量 a 的内积 ——
- * a 同时是 f 的等高线的法向、也是 f 在单位球上的最大值方向，且 ‖f‖ = ‖a‖。
+ * 一句话：实 Hilbert 空间上每个连续线性泛函 f 都是和某个固定向量 a 的内积 ——
+ * 当 a≠0 时，a 是等高线的法向、也是单位球上达到 ‖a‖ 的方向，且 ‖f‖=‖a‖；a=0 时任意单位向量都取到 0。
  *
  * 第一节（播放）三幕：等高线是一族平行线 → 代表向量垂直于它们 → 范数取在 a/‖a‖；
  * 第二节（交互）拖 a 的两个分量。
@@ -148,9 +148,11 @@ export function createViz() {
     }
 
     arrow(p, [0, 0], a, { color: 'var(--bm-chart-line)', width: 2.8, label: 'a' });
-    const m = maximizer(a);
-    p.dot(m.x, m.y, { r: 5.5, fill: 'var(--bm-chart-dot)', label: 'argmax', labelAt: 'top' });
-    p.text(-2.7, -2.55, '单位圆上 f 的最大值恰是 ‖a‖', {
+    if (na > 1e-9) {
+      const m = maximizer(a);
+      p.dot(m.x, m.y, { r: 5.5, fill: 'var(--bm-chart-dot)', label: 'argmax', labelAt: 'top' });
+    }
+    p.text(-2.7, -2.55, na > 1e-9 ? '单位圆上 f 的最大值恰是 ‖a‖' : '零泛函：单位圆上处处取 0', {
       anchor: 'start',
       size: 12,
       color: 'var(--bm-fg-default)',

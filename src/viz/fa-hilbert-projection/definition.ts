@@ -257,7 +257,7 @@ export function createViz() {
         card(host, {
           title: '闭凸集上的最近点',
           body: '放进来的闭圆盘仍是闭凸集，最近点照样存在且唯一。',
-          formula: 'p = c + r\\,\\frac{x-c}{\\|x-c\\|}',
+          formula: 'p=\\begin{cases}x, & \\|x-c\\|\\le r\\\\ c+r\\frac{x-c}{\\|x-c\\|}, & \\|x-c\\|>r\\end{cases}',
         });
         diskReads = {
           dist: readout(host, { label: '到圆盘的距离', value: '—' }),
