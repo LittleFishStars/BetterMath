@@ -175,7 +175,7 @@ function drawSectionA(sec: SectionA, t: number): void {
     'd',
     pts.map(([px, py], i) => `${i === 0 ? 'M' : 'L'} ${px.toFixed(2)} ${py.toFixed(2)}`).join(' '),
   );
-  sec.slide.setAttribute('opacity', String(index <= 0 ? smoothstep(0.2, 0.6, local) : 1));
+  sec.slide.setAttribute('opacity', '1');
 
   sec.readoutEl.textContent = `y = ${y.toFixed(2)} · 剖面 = φ(x − y)`;
 }
