@@ -196,6 +196,8 @@ export function createViz() {
           cell.style.minWidth = '190px';
           wrap.append(cell);
           return new Plot(cell, {
+            width: 700,
+            height: 380,
             xDomain: [-4.6, 4.6],
             yDomain: [-4.6, 4.6],
             equal: true,
