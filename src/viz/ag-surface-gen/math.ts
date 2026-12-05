@@ -58,7 +58,7 @@ export const PROFILES: readonly Profile[] = [
     vmin: -1.15,
     vmax: 1.15,
     r: (v) => Math.sqrt(Math.max(0, 1.15 ** 2 - v * v)),
-    tex: 'x^2+y^2+z^2=R^2',
+    tex: 'x^2+y^2+z^2 = R^2',
     note: '半圆绕直径旋转',
   },
   {
@@ -108,10 +108,9 @@ export function circleAt(z: number, r: number, steps = 76): V3[] {
 
 /* ─────────────────────── ② 柱面 ↔ 锥面 ─────────────────────── */
 
-/** 准线圆半径、准线所在高度、顶点高度 */
+/** 准线圆半径、扫掠高度（顶点高度） */
 export const RAIL_R = 1;
 export const SWEEP_H = 1.25;
-export const APEX: V3 = [0, 0, SWEEP_H];
 
 /** 准线圆（z = 0 平面内）上方位角 theta 处的点 */
 export function railPoint(theta: number): V3 {
