@@ -22,10 +22,11 @@ import {
 } from './math';
 
 // 画布：左边仿射平面，右边圆盘模型（上下不堆叠，一屏正好读完）
-const W = 480;
-const H = 330;
-const LEFT = { cx: 104, cy: 178, span: 120, yScale: 92 };
-const DISK = { cx: 352, cy: 174, r: 96 };
+// viewBox 比 480 小一档，窄屏 390px 缩放后文字仍可读
+const W = 440;
+const H = 316;
+const LEFT = { cx: 100, cy: 176, span: 112, yScale: 88 };
+const DISK = { cx: 340, cy: 172, r: 88 };
 const TIMER = timing([2.8, 4.0, 4.2]);
 
 interface PaintState {
@@ -81,7 +82,7 @@ export function createViz() {
 
     // 左：仿射平面（只有轴线，没有边框）
     root.append(
-      txt(104, 26, '仿射平面 z = 1', { size: 15, color: 'var(--bm-fg-muted)' }),
+      txt(LEFT.cx, 26, '仿射平面 z = 1', { size: 16, color: 'var(--bm-fg-muted)' }),
       el('line', {
         x1: ax(-st.viewHalf),
         y1: ay(0),
@@ -94,7 +95,7 @@ export function createViz() {
         x1: ax(0),
         y1: 38,
         x2: ax(0),
-        y2: 288,
+        y2: 286,
         stroke: 'var(--bm-chart-axis)',
         'stroke-width': 1.6,
       }),
@@ -108,8 +109,8 @@ export function createViz() {
         'stroke-width': 2.4,
         'stroke-linecap': 'round',
       }),
-      txt(ax(st.viewHalf) - 6, ay(st.h) - 11, 'ℓ', {
-        size: 17,
+        txt(ax(st.viewHalf) - 6, ay(st.h) - 11, 'ℓ', {
+          size: 18,
         color: 'var(--bm-accent)',
         anchor: 'end',
       }),
@@ -120,9 +121,9 @@ export function createViz() {
     const py = ay(st.h);
     root.append(
       el('circle', { cx: px, cy: py, r: 6, fill: 'var(--bm-chart-dot)' }),
-      txt(px, py - 15, 'P', { size: 16, color: 'var(--bm-fg-strong)' }),
-      txt(104, 308, `x = ${st.s.toFixed(st.s > 20 ? 0 : 2)}   y = ${st.h.toFixed(2)}`, {
-        size: 14,
+        txt(px, py - 15, 'P', { size: 18, color: 'var(--bm-fg-strong)' }),
+        txt(LEFT.cx, 306, `x = ${st.s.toFixed(st.s > 20 ? 0 : 2)}   y = ${st.h.toFixed(2)}`, {
+        size: 16,
         color: 'var(--bm-fg-muted)',
       }),
     );
@@ -130,7 +131,7 @@ export function createViz() {
     // 右：单位圆盘（z ≥ 0 的半球投到圆盘）
     const d = DISK;
     root.append(
-      txt(d.cx, 26, '圆盘模型', { size: 15, color: 'var(--bm-fg-muted)', alpha: st.diskAlpha }),
+      txt(d.cx, 26, '圆盘模型', { size: 16, color: 'var(--bm-fg-muted)', alpha: st.diskAlpha }),
       el('circle', {
         cx: d.cx,
         cy: d.cy,
@@ -150,7 +151,7 @@ export function createViz() {
         opacity: st.diskAlpha,
       }),
       txt(d.cx, d.cy + d.r + 27, '边界：z = 0', {
-        size: 14,
+        size: 16,
         color: 'var(--bm-accent)',
         alpha: st.diskAlpha,
       }),
@@ -170,7 +171,7 @@ export function createViz() {
             opacity: st.ghostAlpha,
           }),
           txt(gx, gy - 13, '∞', {
-            size: 19,
+            size: 20,
             color: 'var(--bm-accent)',
             alpha: st.ghostAlpha,
           }),
@@ -184,7 +185,7 @@ export function createViz() {
     root.append(
       el('circle', { cx: qx, cy: qy, r: 6, fill: 'var(--bm-chart-dot)', opacity: st.diskAlpha }),
       txt(qx + (diskP.x >= 0 ? 13 : -13), qy - 11, 'P′', {
-        size: 16,
+        size: 18,
         color: 'var(--bm-fg-strong)',
         anchor: diskP.x >= 0 ? 'start' : 'end',
         alpha: st.diskAlpha,

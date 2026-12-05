@@ -21,8 +21,8 @@ import {
   type Vec2,
 } from './math';
 
-const W = 480;
-const H = 238;
+const W = 440;
+const H = 226;
 const PAD = [24, 28, 34, 40] as const;
 const DOMAIN: readonly [number, number] = [-2.2, 2.2];
 const LINE_L: Line = { a: 1, b: 1, c: -1 };
@@ -243,8 +243,8 @@ export function createViz() {
           width: W,
           height: H,
           padding: PAD,
-          xDomain: [-1.2, 1.2],
-          yDomain: [0, 2],
+          xDomain: [-0.6, 0.6],
+          yDomain: [0.35, 1.55],
         });
         drawConcurrent(0);
       },
