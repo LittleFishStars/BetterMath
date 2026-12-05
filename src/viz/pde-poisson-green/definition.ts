@@ -145,9 +145,8 @@ function buildSectionA(host: HTMLElement): SectionA {
   return { source, curve, guide };
 }
 
-function drawSectionA(sec: SectionA, t: number, y: number): void {
-  const { index, local } = phaseOf(t, TIMER_A.ends);
-  const alpha = index <= 0 ? smoothstep(0, 0.2, local) : 1;
+function drawSectionA(sec: SectionA, y: number): void {
+  const alpha = 1;
 
   const points: Array<[number, number]> = [];
   for (let i = 0; i <= 160; i += 1) {
@@ -376,7 +375,7 @@ function buildSectionC(host: HTMLElement): SectionC {
     class: 'viz__plot',
     viewBox: `0 0 ${C_W} ${C_H}`,
     role: 'img',
-    'aria-label': '圆盘上的 Poisson 方程：点源的叠加与等值线',
+    'aria-label': '圆盘上的 Poisson 方程：环源逐圈加密，等值线贴住精确解',
   });
 
   // 圆盘：用极浅的填充表达「区域」，不描边框
@@ -503,7 +502,6 @@ export function createViz() {
   let sourceY = 0.5;
   let ringOverride: number | null = null;
   let coeffF = 1;
-  let lastTA = 0;
   let lastTB = 0;
   let lastTC = 0;
 
@@ -515,7 +513,7 @@ export function createViz() {
 
   const redrawA = (): void => {
     if (!secA) return;
-    drawSectionA(secA, lastTA, sourceY);
+    drawSectionA(secA, sourceY);
     const peak = maxA(sourceY);
     readPeakA?.set(`${fmt3(peak)}（在 x = ${fmt3(sourceY)}）`);
   };
@@ -584,7 +582,7 @@ export function createViz() {
         ctxRef = ctx;
         card(host, {
           title: '点源响应',
-          body: '在 $y$ 处放单位源，Green 函数满足 $-G\'\'=\delta_y$ 且 $G(0)=G(1)=0$。',
+          body: '在 $y$ 处放单位源，Green 函数满足 $-G\'\'=\\delta_y$ 且 $G(0)=G(1)=0$。',
           formula: 'G(x,y)=\\min(x,y)\\,(1-\\max(x,y))',
         });
         readPeakA = readout(host, { label: '折角高度' });
@@ -603,8 +601,7 @@ export function createViz() {
         });
         hint(host, '拖滑杆移动源的位置 —— 响应只是一座高度 $\\le 1/4$ 的帐篷。');
       },
-      update(t) {
-        lastTA = t;
+      update() {
         redrawA();
       },
     },
@@ -664,7 +661,7 @@ export function createViz() {
       captions: [
         '还没有源，圆盘里一片空白，等值线无处可画。',
         '只放 3 圈环源，等值线已经出来，但和虚线还差得远。',
-        '加到 12 圈，每一圈都贴住虚线 —— 环环叠加就是积分 $u(r)=-\int_0^1\rho\ln\max(r,\rho)\,d\rho$。',
+        '加到 12 圈，每一圈都贴住虚线 —— 环环叠加就是积分 $u(r)=-\\int_0^1\\rho\\ln\\max(r,\\rho)\\,d\\rho$。',
       ],
       pauseAtSegments: [2],
       columns: 1,
@@ -676,8 +673,8 @@ export function createViz() {
         ctxRef = ctx;
         card(host, {
           title: '圆盘的 Green 函数',
-          body: '镜像法：源 $\\rho$ 与镜像点 $\\rho/\\rho^{2}$ 的距离项相减，圆周上正好抵消。',
-          formula: 'G(r,\\rho)=\\tfrac{1}{2\\pi}\\left(\\ln(r\\rho)-\\ln|r-\\rho|\\right)',
+          body: '镜像法：源 $\\xi$ 与镜像点 $\\xi/|\\xi|^{2}$ 的距离相除，圆周上正好抵消；角向平均后得到环源响应。',
+          formula: '\\bar G(r,\\rho)=-\\tfrac{1}{2\\pi}\\ln\\max(r,\\rho)',
         });
         readMismatchC = readout(host, { label: '叠加 / 精确（r = 0.5）' });
         slider(host, {
