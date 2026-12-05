@@ -18,6 +18,17 @@ const chapters = new Set([
   'functional-analysis',
   'calculus-on-manifolds',
   'differential-geometry',
+  'abstract-algebra',
+  'complex-analysis',
+  'ode',
+  'pde',
+  'statistics',
+  'analytic-geometry',
+  'projective-geometry',
+  'numerical-analysis',
+  'discrete-math',
+  'highschool-math',
+  'university-physics',
 ]);
 
 const problems = [];
