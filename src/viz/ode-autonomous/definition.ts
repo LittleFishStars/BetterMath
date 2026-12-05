@@ -159,9 +159,9 @@ export function createViz() {
         formula: "y'=f(y),\\quad f(y^{\\ast})=0",
       });
 
-      y0Read = readout(host, { label: '初始值 $y_0$', value: '0.55' });
+      y0Read = readout(host, { label: '初始值 y₀', value: '0.55' });
       destRead = readout(host, { label: '最终去向', value: '+1' });
-      slopeRead = readout(host, { label: "该点 $f'(y^*)$", value: "−2（稳定）" });
+      slopeRead = readout(host, { label: "该点 f'(y*)" , value: "−2（稳定）" });
 
       slider(host, {
         label: '初始值 y₀',
