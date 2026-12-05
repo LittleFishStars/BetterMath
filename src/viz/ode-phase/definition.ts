@@ -37,9 +37,9 @@ const VIEW = 3.2;
 /** 相图里的采样种子：极坐标铺开，避开原点 */
 const SEEDS: readonly Vec[] = (() => {
   const out: Vec[] = [];
-  const radii = [0.7, 1.35, 2.0, 2.7];
+  const radii = [0.8, 1.6, 2.5];
   for (let r = 0; r < radii.length; r += 1) {
-    for (let k = 0; k < 8; k += 1) {
+    for (let k = 0; k < 6; k += 1) {
       const a = (k / 8) * Math.PI * 2 + r * 0.22;
       out.push([radii[r] * Math.cos(a), radii[r] * Math.sin(a)]);
     }
@@ -87,7 +87,7 @@ export function createViz() {
     plot.axes({ xLabel: 'x₁', yLabel: 'x₂', grid: true, xTicks: 4, yTicks: 4 });
 
     // 轨道：实根用解析式；复根绕圈，tMax 取大一点
-    const tMax = info.kind === 'center' ? 6.4 : 5;
+    const tMax = info.kind === 'center' ? 5.2 : 4.4;
     for (const seed of SEEDS) {
       const pts: Vec[] = [];
       for (let i = 0; i <= 200; i += 1) {
@@ -165,11 +165,11 @@ export function createViz() {
     tdHostCached = host;
     host.replaceChildren();
     const p = new Plot(host, {
-      width: 360,
-      height: 300,
+      width: 320,
+      height: 280,
       xDomain: TD_VIEW.trace,
       yDomain: TD_VIEW.det,
-      padding: [22, 22, 36, 44],
+      padding: [20, 20, 34, 42],
       tickCount: 4,
     });
     const m = matrix();
@@ -191,22 +191,22 @@ export function createViz() {
       dash: '2 5',
     });
 
-    p.text(-3.6, 4.6, '鞍点 Δ<0', { anchor: 'start', size: 12, color: 'var(--bm-fg-muted)' });
-    p.text(-4.6, 2.2, '稳定', { anchor: 'start', size: 12, color: 'var(--bm-fg-muted)' });
-    p.text(1.4, 2.2, '不稳定', { anchor: 'start', size: 12, color: 'var(--bm-fg-muted)' });
+    p.text(-3.5, 4.5, '鞍点 Δ<0', { anchor: 'start', size: 15, color: 'var(--bm-fg-muted)' });
+    p.text(-4.5, 2.1, '稳定', { anchor: 'start', size: 15, color: 'var(--bm-fg-muted)' });
+    p.text(1.3, 2.1, '不稳定', { anchor: 'start', size: 15, color: 'var(--bm-fg-muted)' });
 
     p.dot(trace, det, { r: 6, fill: 'var(--bm-accent)' });
     const e = eigen(m);
     p.text(trace + 0.15, det + 0.45, `${fmtNum(trace)}, ${fmtNum(det)}`, {
       anchor: 'start',
-      size: 12,
+      size: 14,
       color: 'var(--bm-fg-strong)',
     });
     p.text(
-      -4.6,
-      -3.4,
+      -4.5,
+      -3.3,
       e.im > 1e-9 ? '抛物线下方：复根，绕圈' : '抛物线上方：两个实根',
-      { anchor: 'start', size: 11, color: 'var(--bm-fg-muted)' },
+      { anchor: 'start', size: 13, color: 'var(--bm-fg-muted)' },
     );
   };
 
@@ -218,17 +218,7 @@ export function createViz() {
     captions: ['拖动画布上的 $x$，或调 $a$、$b$，看平衡点怎样从焦点变成中心。'],
     columns: 1,
     mountFigure(host) {
-      const wrap = document.createElement('div');
-      wrap.className = 'viz__phase-wrap';
-
-      const phaseHost = document.createElement('div');
-      phaseHost.className = 'viz__phase-main';
-      const tdHost = document.createElement('div');
-      tdHost.className = 'viz__phase-side';
-      wrap.append(phaseHost, tdHost);
-      host.append(wrap);
-
-      plot = new Plot(phaseHost, {
+      plot = new Plot(host, {
         width: W,
         height: H,
         xDomain: [-VIEW, VIEW],
@@ -277,12 +267,6 @@ export function createViz() {
       svg.style.touchAction = 'none';
       svg.style.cursor = 'crosshair';
 
-      // 右栏：迹–行列式平面（不随滑杆重画整张 SVG，只更新游标）
-      const sideWrap = document.createElement('div');
-      sideWrap.className = 'viz__phase-td';
-      tdHost.append(sideWrap);
-      drawTraceDet(sideWrap);
-
       drawPhase();
 
       return () => {
@@ -295,6 +279,11 @@ export function createViz() {
     mountPanel(host) {
       panelHost = host;
       host.setAttribute('aria-live', 'polite');
+
+      // 迹–行列式平面：放在右栏，宽度随外壳的栏宽走
+      const tdWrap = document.createElement('div');
+      host.append(tdWrap);
+      drawTraceDet(tdWrap);
 
       card(host, {
         title: '线性化',
@@ -341,6 +330,9 @@ export function createViz() {
       note.className = 'kit-hint';
       note.textContent = '注意：中心最不牢靠 —— 非线性项会把闭合椭圆扭成螺旋。';
       host.append(note);
+
+      // 无时间轴：update 不会被连续调用，这里补一次完整重绘
+      drawPhase();
     },
     update() {
       // 无时间轴：挂载时已经画好，之后由滑杆与拖拽驱动
