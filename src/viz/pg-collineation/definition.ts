@@ -159,6 +159,7 @@ export function createViz() {
       mountFigure(host) {
         view = sceneSetup(host);
         drawScene(0);
+        return () => view?.destroy();
       },
       mountPanel(host) {
         const box = document.createElement('div');
@@ -181,7 +182,7 @@ export function createViz() {
       captions: ['拖 $p$ 和中心高度：轴上 $(2,0)$ 始终原地不动。'],
       mountFigure(host) {
         flatPlot = new Plot(host, {
-          width: 480,
+          width: 440,
           height: 300,
           padding: PAD,
           xDomain: [-3, 3],

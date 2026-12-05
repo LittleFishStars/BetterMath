@@ -20,8 +20,8 @@ import {
   type Vec2,
 } from './math';
 
-const W = 480;
-const H = 232;
+const W = 440;
+const H = 224;
 const PAD = [22, 26, 30, 38] as const;
 const TARGET_DOMAIN: readonly [number, number] = [-0.6, 2.6];
 const TARGET_Y: readonly [number, number] = [-0.4, 2.0];

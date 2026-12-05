@@ -19,7 +19,7 @@ const PTS = [A, B, C, D];
 const NAMES = ['A', 'B', 'C', 'D'];
 const TIMER = timing([2.6, 4.4, 4.2]);
 const PAD = [24, 26, 34, 36] as const;
-const W = 480;
+const W = 440;
 
 export function createViz() {
   let timedPlot: Plot | null = null;

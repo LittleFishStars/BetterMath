@@ -64,9 +64,9 @@ export function clipLine(
   return [found[0], found[1]];
 }
 
-/** 经过仿射点 (x0,y0)、斜率为 m 的齐次直线 (-m, 1, y0-m*x0) */
+/** 经过仿射点 (x0,y0)、斜率为 m 的齐次直线 (-m, 1, m*x0-y0) */
 export function lineThrough(x0: number, y0: number, m: number): Line {
-  return { a: -m, b: 1, c: y0 - m * x0 };
+  return { a: -m, b: 1, c: m * x0 - y0 };
 }
 
 /** 关联量的显示文本 */
