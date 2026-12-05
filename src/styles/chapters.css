@@ -1298,7 +1298,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  /* 与一条进度条等高：没有进度条的节里，导航就落在同一个位置 */
   min-height: 4.25rem;
+  justify-content: center;
 }
 
 .viz__timeline.is-hidden {
@@ -1341,22 +1343,21 @@
   justify-content: center;
   align-items: center;
   gap: 0.6rem;
-  margin: 0 0 0.5rem;
+  margin: 0;
+  padding-block: 0.35rem;
 }
 
 .viz__nav.is-shown {
   display: flex;
 }
 
-/* 没有时间轴的页：舞台按内容高度收，剩下的高度由「舞台 + 导航」
-   这一整组平分到上下 —— 按钮紧跟在图下方，整组在页面里垂直居中，
-   不会出现「按钮贴图、底部空一大片」或者「按钮悬在半空」。 */
-.viz--flow {
-  justify-content: center;
-}
-
+/* 没有时间轴的页：剩余高度全部让舞台吃掉（内容在其中居中），
+   导航保持在页面底部的固定位置 —— 也就是有进度条时轨道所在的位置。
+   千万不要对 .viz 用 justify-content: center：那会把标题与返回按钮
+   一起拽到屏幕中间。 */
 .viz--flow .viz__stage {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
+  align-content: center;
 }
 
 .viz__nav-btn {
