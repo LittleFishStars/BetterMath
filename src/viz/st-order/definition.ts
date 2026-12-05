@@ -248,6 +248,7 @@ export function createViz() {
       mountPanel(host) {
         readD = readout(host, { label: 'D₁₀₀₀', value: '—' });
         readScale = readout(host, { label: '理论参考值 √(ln ln n ⁄ 2n)', value: '—' });
+        drawConverge(0);
         hint(host, '$D_n=\\sup_x|F_n(x)-F(x)|$，最大值一定落在某个样本点上。');
         card(host, {
           title: '收敛速度',

@@ -336,6 +336,7 @@ export function createViz() {
         readA2 = readout(host, { label: '样本二阶矩 A₂', value: '—' });
         readAlpha = readout(host, { label: 'α̂（反解零点）', value: '—' });
         readBeta = readout(host, { label: 'β̂', value: '—' });
+        drawGamma(0);
         sliderN2 = slider(host, {
           label: '样本容量 n',
           min: 100,

@@ -295,6 +295,7 @@ export function createViz() {
         readTheta = readout(host, { label: '解析解 θ̂', value: '—' });
         readScore = readout(host, { label: "ℓ'(θ̂)", value: '—' });
         readNum = readout(host, { label: '数值最大值位置', value: '—' });
+        drawDeriv(0);
 
         const bar = document.createElement('div');
         bar.className = 'kit-legend';

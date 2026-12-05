@@ -326,6 +326,7 @@ export function createViz() {
       mountPanel(host) {
         readHist = readout(host, { label: '|t| > 4 的经验频率', value: '—' });
         readOver = readout(host, { label: '落在窗口内的样本数', value: '—' });
+        drawOrigin(lastOriginT);
         slider(host, {
           label: '自由度 n',
           min: 1,

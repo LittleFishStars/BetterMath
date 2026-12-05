@@ -244,7 +244,7 @@ export function createViz() {
       },
       mountPanel(host) {
         readN = readout(host, { label: '样本容量 n', value: '5' });
-        readMean = readout(host, { label: '样本均值 x̄', value: '—' });
+        readMean = readout(host, { label: '样本均值', value: '—' });
         readMedian = readout(host, { label: '样本中位数', value: '—' });
         readSe = readout(host, { label: '标准误 σ/√n', value: '—' });
         sliderN = slider(host, {
@@ -274,7 +274,7 @@ export function createViz() {
         hint(host, '同一个统计量，每抽一次都不同 —— 它本身就是随机变量。');
         legend(host, [
           { color: 'var(--bm-chart-fill)', label: '样本点' },
-          { color: 'var(--bm-chart-dot)', label: '样本均值 x̄' },
+          { color: 'var(--bm-chart-dot)', label: '样本均值' },
           { color: 'var(--bm-chart-outline)', label: '累积均值' },
           { color: 'var(--bm-chart-gap)', label: '±σ/√n' },
         ]);
@@ -310,6 +310,8 @@ export function createViz() {
         readBias = readout(host, { label: 'E[σ̂²]（除以 n）', value: '—' });
         readUnbias = readout(host, { label: 'E[s²]（除以 n−1）', value: '—' });
         readGap = readout(host, { label: '偏低的比例 1/n', value: '—' });
+        // shell 只对当前 part 调 update：挂载时重绘一次，让读数立刻有值
+        drawVarianceScene(T_VARIANCE.ends[2]);
         sliderVar = slider(host, {
           label: '样本容量 n',
           min: 2,
