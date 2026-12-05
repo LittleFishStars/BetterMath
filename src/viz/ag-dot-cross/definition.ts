@@ -182,10 +182,8 @@ export function createViz() {
     const { index, local } = phaseOf(t, TIMER_B.ends);
 
     // 夹角在幕 0→1 逐步展开，给人「面积在张大」的时间感
-    const alpha = index === 0 ? lerp(0.25, sd, smoothstep(0.1, 0.95, local)) : sd;
-    const alpha2 =
-      index === 1 && sd < 1.4 && local < 0.99 ? lerp(sd, Math.min(1.4, sd + 0.5), smoothstep(0.1, 0.9, local)) : sd;
-    const used = index === 0 ? alpha : alpha2;
+    // 幕 0 里夹角从 0.25 展开到滑杆值 sd，之后稳定用 sd（幕边界不跳帧）
+    const used = index === 0 ? lerp(0.25, sd, smoothstep(0.1, 0.95, local)) : sd;
 
     const b3 = b3At(used);
     const normV = cross3(a3, b3);
