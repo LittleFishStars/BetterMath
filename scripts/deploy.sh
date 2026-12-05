@@ -59,7 +59,11 @@ for route in /chapters /chapters/mathematical-analysis /chapters/mathematical-an
   /chapters/real-analysis /chapters/real-analysis/measure \
   /chapters/calculus-on-manifolds /chapters/calculus-on-manifolds/manifold \
   /chapters/differential-geometry /chapters/differential-geometry/surface \
-  /chapters/differential-geometry/dl-manifold; do
+  /chapters/differential-geometry/dl-manifold \
+  /chapters/abstract-algebra /chapters/complex-analysis /chapters/ode \
+  /chapters/pde /chapters/statistics /chapters/analytic-geometry \
+  /chapters/projective-geometry /chapters/numerical-analysis \
+  /chapters/discrete-math /chapters/highschool-math /chapters/university-physics; do
   code=$(curl -sS --max-time 15 --resolve "$DOMAIN:443:$ORIGIN" -o /dev/null -w '%{http_code}' "https://$DOMAIN$route" || true)
   echo "  $route → HTTP $code"
   [ "$code" = "200" ] || { echo "SPA 路由回落失效（$route 返回 $code），检查 Caddy 的 try_files/handle"; exit 1; }
