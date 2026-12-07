@@ -29,8 +29,6 @@ const SURF: Parab = { a: 1.6, b: 0.5 };
 const P_U = -0.55;
 const P_V = 0.72;
 
-const DEG = 180 / Math.PI;
-
 function stageOf(
   host: HTMLElement,
   label: string,
@@ -222,7 +220,7 @@ export function createViz() {
       captions: [
         '每个方向量一条射线，长度就是该方向的 $k_n$。',
         '最长与最短的那两条，就是主方向，读数 $k_1$、$k_2$。',
-        '任取一个方向：$k_n=k_1\\cos^2\\theta+k_2\\sin^2\\theta$，永远夹在两者之间。',
+        '任取一个方向，读数 $k_n$ 都夹在两个主曲率之间。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -246,10 +244,7 @@ export function createViz() {
           K: readout(host, { label: 'K = k₁k₂', value: frame.K.toFixed(2) }),
           H: readout(host, { label: 'H = (k₁+k₂)/2', value: frame.H.toFixed(2) }),
         };
-        hint(
-          host,
-          `主方向相对 $r_u$ 转了 $${(frame.theta * DEG).toFixed(0)}^\\circ$ —— 参数线不是主方向，因为它们不垂直。`,
-        );
+        hint(host, '拖进度条到第二幕，看两条更粗的主方向箭头；读数 $k_1$、$k_2$ 就是它们的长度。');
       },
       update(t, phase) {
         void t;
@@ -313,7 +308,7 @@ export function createViz() {
             drawB();
           },
         });
-        hint(host, '$K$ 是玫瑰在原点处的「胖瘦」：它是两个方向弯曲的乘积，不是平均。');
+        hint(host, '三个滑杆各动一动，看玫瑰、读数与「这一点的类型」同步变。');
         drawB();
       },
       update() {

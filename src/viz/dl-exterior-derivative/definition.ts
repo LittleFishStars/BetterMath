@@ -91,17 +91,17 @@ const PLOT_PAD: readonly [number, number, number, number] = [22, 30, 46, 42];
  * 这里用挂在 SVG 内部的 <style>，选择器带上本页专用的类名，不动共享样式表。
  */
 const PLOT_STYLE = `
-.viz-dl-ed .kit-plot__text { font-size: 15px; }
+.viz-dl-ed .kit-plot__text { font-size: 14px; }
 .viz-dl-ed .kit-plot__label { font-size: 16px; }
-.viz-dl-ed .kit-plot__tick-label { font-size: 14px; }
-.viz-dl-ed .viz__tick-label { font-size: 14px; }
-.viz-dl-ed .viz__axis-label { font-size: 15px; }
+.viz-dl-ed .kit-plot__tick-label { font-size: 12px; }
+.viz-dl-ed .viz__tick-label { font-size: 12px; }
+.viz-dl-ed .viz__axis-label { font-size: 14px; }
 @media (max-width: 40rem) {
-  .viz-dl-ed .kit-plot__text { font-size: 25px; }
+  .viz-dl-ed .kit-plot__text { font-size: 24px; }
   .viz-dl-ed .kit-plot__label { font-size: 26px; }
   .viz-dl-ed .kit-plot__tick-label { font-size: 24px; }
   .viz-dl-ed .viz__tick-label { font-size: 24px; }
-  .viz-dl-ed .viz__axis-label { font-size: 25px; }
+  .viz-dl-ed .viz__axis-label { font-size: 24px; }
 }
 `;
 
@@ -216,7 +216,7 @@ export function createViz() {
       { color: 'var(--bm-accent)', width: 2.8 },
     );
     plot.text(px + gDir[0] * (gLenDraw + 0.14), py + gDir[1] * (gLenDraw + 0.14) + 0.1, '∇f', {
-      size: 15,
+      size: 14,
       color: 'var(--bm-accent)',
     });
 
@@ -233,11 +233,11 @@ export function createViz() {
       dash: '4 4',
     });
     plot.text(px + projLen * 0.55, py - 0.16, 'f_x', {
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-muted)',
     });
     plot.text(px - 0.2, py + projLen * 0.62, 'f_y', {
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-muted)',
     });
 
@@ -266,7 +266,7 @@ export function createViz() {
     partialRead?.set(`${fmt(fx)} , ${fmt(fy)}`);
     dfvRead?.set(fmt(fx * v[0] + fy * v[1]));
     // 独立的数值验证：沿 v 走一小步，f 的相对增量率
-    numDfRead?.set(dfvByIncrement(PROBE, v, TINY_H).toFixed(4));
+    numDfRead?.set(`≈ ${dfvByIncrement(PROBE, v, TINY_H).toFixed(2)}`);
   };
 
   /* ── 第二节：换一张坐标卡，d 不变 ───────────────────────── */
@@ -358,7 +358,7 @@ export function createViz() {
       dash: '4 4',
     });
     plot.text(px + v[0] * 1.16, py + v[1] * 1.16 + 0.08, 'v', {
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-muted)',
     });
 
@@ -519,7 +519,7 @@ export function createViz() {
     }
 
     zeroRead?.set(fmt(coef(px, py)));
-    numRead?.set(mixedDifference(F, px, py, NUM_H).toFixed(4));
+    numRead?.set(`≈ ${mixedDifference(F, px, py, NUM_H).toFixed(2)}`);
     // 开关状态与画面同源（AGENTS 8.3）
     formToggle?.set(m > 0.5);
   };
@@ -697,7 +697,7 @@ export function createViz() {
         });
         numRead = readout(host, {
           label: '数值差分算出的 f_xy',
-          hint: '四点差商，逼近解析值 0.5000',
+          hint: '四点差商，逼近解析值 0.50',
         });
         formToggle = toggle(host, {
           label: '用一般的 ω',
@@ -710,7 +710,7 @@ export function createViz() {
           },
         });
         hint(host, '点开关可以在「一般的 ω」与「ω = df」之间来回切换。');
-        hint(host, '数值差分与解析值一致 —— 两条路给出同一个数，才敢写「恒等于零」。');
+        hint(host, '切到 $\\omega=df$，看系数场归零。');
         drawS(0);
       },
       update(t) {

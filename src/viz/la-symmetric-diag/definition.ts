@@ -67,8 +67,8 @@ export function createViz() {
         opacity: showAxes,
       });
       if (showAxes > 0.5) {
-        p.text(v1.x * scale * 1.15, v1.y * scale * 1.15, 'v₁', { anchor: 'middle', size: 13, color: 'var(--bm-accent)' });
-        p.text(v2.x * s2 * 1.15, v2.y * s2 * 1.15, 'v₂', { anchor: 'middle', size: 13, color: 'var(--bm-fg-strong)' });
+        p.text(v1.x * scale * 1.15, v1.y * scale * 1.15, 'v₁', { anchor: 'middle', size: 12, color: 'var(--bm-accent)' });
+        p.text(v2.x * s2 * 1.15, v2.y * s2 * 1.15, 'v₂', { anchor: 'middle', size: 12, color: 'var(--bm-fg-strong)' });
       }
     }
 
@@ -137,7 +137,7 @@ export function createViz() {
         });
         readL1 = readout(host, { label: 'λ₁（短轴方向）' });
         readL2 = readout(host, { label: 'λ₂（长轴方向）' });
-        hint(host, '半轴长 $\\sqrt{c/\\lambda}$：λ 越小轴越长。');
+        hint(host, '盯 λ₁、λ₂：λ 越小，那条半轴越长。');
         draw(0);
       },
       update(t) {
@@ -176,7 +176,7 @@ export function createViz() {
             drawFree();
           },
         });
-        hint(host, '当 b=0 时主轴就是坐标轴，矩阵已经对角。');
+        hint(host, '把 b 拖到 0：椭圆摆正，主轴与坐标轴重合。');
         drawFree();
       },
     },

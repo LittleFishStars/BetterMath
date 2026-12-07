@@ -52,15 +52,14 @@ function modusSection() {
 
     // ── 假言推理：P, P→Q ⊢ Q ──
     const y1 = 96;
-    root.append(text(220, y1 - 14, '假言推理', { 'font-size': 15, fill: PALETTE.muted, 'font-weight': 600 }));
+    root.append(text(220, y1 - 14, '假言推理', { 'font-size': 14, fill: PALETTE.muted, 'font-weight': 600 }));
     root.append(text(220, y1 + 22, 'P', { 'font-size': 20, fill: PALETTE.strong, 'font-weight': 700 }));
     flag(root, 220, y1 + 50, P);
 
-    root.append(text(420, y1 - 14, 'P → Q', { 'font-size': 15, fill: PALETTE.muted, 'font-weight': 600 }));
-    root.append(text(420, y1 + 22, 'P→Q', { 'font-size': 20, fill: pImpliesQ ? PALETTE.strong : PALETTE.muted, 'font-weight': 700 }));
+    root.append(text(420, y1 - 14, 'P→Q', { 'font-size': 14, fill: PALETTE.muted, 'font-weight': 600 }));
     flag(root, 420, y1 + 50, pImpliesQ);
 
-    root.append(text(600, y1 - 14, '结论 Q', { 'font-size': 15, fill: PALETTE.muted, 'font-weight': 600 }));
+    root.append(text(600, y1 - 14, '结论 Q', { 'font-size': 14, fill: PALETTE.muted, 'font-weight': 600 }));
     root.append(text(600, y1 + 22, 'Q', { 'font-size': 20, fill: PALETTE.strong, 'font-weight': 700 }));
     flag(root, 600, y1 + 50, modusPonens(P, pImpliesQ));
 
@@ -76,15 +75,14 @@ function modusSection() {
 
     // ── 拒取式：¬Q, P→Q ⊢ ¬P ──
     const y2 = 240;
-    root.append(text(220, y2 - 14, '拒取式', { 'font-size': 15, fill: PALETTE.muted, 'font-weight': 600 }));
+    root.append(text(220, y2 - 14, '拒取式', { 'font-size': 14, fill: PALETTE.muted, 'font-weight': 600 }));
     root.append(text(220, y2 + 22, '¬Q', { 'font-size': 20, fill: PALETTE.strong, 'font-weight': 700 }));
     flag(root, 220, y2 + 50, notQ);
 
-    root.append(text(420, y2 - 14, 'P → Q', { 'font-size': 15, fill: PALETTE.muted, 'font-weight': 600 }));
-    root.append(text(420, y2 + 22, 'P→Q', { 'font-size': 20, fill: pImpliesQ ? PALETTE.strong : PALETTE.muted, 'font-weight': 700 }));
+    root.append(text(420, y2 - 14, 'P→Q', { 'font-size': 14, fill: PALETTE.muted, 'font-weight': 600 }));
     flag(root, 420, y2 + 50, pImpliesQ);
 
-    root.append(text(600, y2 - 14, '结论 ¬P', { 'font-size': 15, fill: PALETTE.muted, 'font-weight': 600 }));
+    root.append(text(600, y2 - 14, '结论 ¬P', { 'font-size': 14, fill: PALETTE.muted, 'font-weight': 600 }));
     root.append(text(600, y2 + 22, '¬P', { 'font-size': 20, fill: PALETTE.strong, 'font-weight': 700 }));
     flag(root, 600, y2 + 50, modusTollens(notQ, pImpliesQ));
 
@@ -179,7 +177,7 @@ function inductionSection() {
         opacity: active ? 1 : 0.35,
       }));
       fig.append(text(x + cardW / 2, y + 38, `P(${i + 1})`, {
-        'font-size': 17, fill: active ? PALETTE.strong : PALETTE.muted, 'font-weight': active ? 700 : 400,
+        'font-size': 14, fill: active ? PALETTE.strong : PALETTE.muted, 'font-weight': active ? 700 : 400,
       }));
       fig.append(text(x + cardW / 2, y + 68, active ? '成立' : '待推', {
         'font-size': 14, fill: active ? PALETTE.strong : PALETTE.muted,
@@ -193,11 +191,11 @@ function inductionSection() {
     }
 
     if (inductOn) {
-      fig.append(text(W / 2, 230, '递推关系：对任意 k，P(k) → P(k+1) 恒真', { 'font-size': 16, fill: PALETTE.muted }));
+      fig.append(text(W / 2, 230, '递推关系：对任意 k，P(k)→P(k+1) 恒真', { 'font-size': 14, fill: PALETTE.muted }));
     }
     if (local > 0.75) {
       fig.append(text(W / 2, 272, '结论：由 P(1) 与递推，P(k) 对每个 k 都成立', {
-        'font-size': 17, fill: PALETTE.strong, 'font-weight': 600,
+        'font-size': 14, fill: PALETTE.strong, 'font-weight': 600,
       }));
     }
   };

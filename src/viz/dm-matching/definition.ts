@@ -74,6 +74,7 @@ function drawGraph(
     highlightLeft?: ReadonlySet<string>;
     highlightRight?: ReadonlySet<string>;
     highlightOpacity?: number;
+    highlightColor?: string;
     fade?: number;
   } = {},
 ): void {
@@ -84,6 +85,7 @@ function drawGraph(
     highlightLeft = new Set<string>(),
     highlightRight = new Set<string>(),
     highlightOpacity = 1,
+    highlightColor = 'var(--bm-status-warning)',
     fade = 1,
   } = options;
 
@@ -124,7 +126,7 @@ function drawGraph(
         cy: ry,
         r: 26,
         fill: 'none',
-        stroke: 'var(--bm-status-warning)',
+        stroke: highlightColor,
         'stroke-width': 2.4,
         'stroke-dasharray': '5 4',
         opacity: highlightOpacity * fade,
@@ -165,7 +167,7 @@ function drawGraph(
         cy: y,
         r: 15,
         fill: on ? 'var(--bm-chart-fill)' : 'var(--bm-bg-surface)',
-        stroke: on ? 'var(--bm-status-warning)' : 'var(--bm-accent)',
+        stroke: on ? highlightColor : 'var(--bm-accent)',
         'stroke-width': 2,
         opacity: fade,
       }),
@@ -223,7 +225,7 @@ export function createViz(): VizDefinition {
         }),
       );
       addText(g, (lx + rx) / 2, (ly + ry) / 2 - 10, `${l}—${r}`, {
-        size: 13,
+        size: 12,
         anchor: 'middle',
         color: 'var(--bm-accent)',
         weight: 600,
@@ -245,7 +247,7 @@ export function createViz(): VizDefinition {
           opacity: show,
         }),
       );
-      addText(g, VIEW_W / 2, 396, '三条匹配边，$a,b,c$ 全部配对：完美匹配存在', {
+      addText(g, VIEW_W / 2, 396, '三条匹配边，a、b、c 全部配对：完美匹配存在', {
         size: 16,
         anchor: 'middle',
         color: 'var(--bm-fg-strong)',
@@ -281,6 +283,7 @@ export function createViz(): VizDefinition {
       highlightLeft: chosen,
       highlightRight: nSet,
       highlightOpacity: 1,
+      highlightColor: ok ? 'var(--bm-accent)' : 'var(--bm-status-warning)',
     });
 
     // 判定条
@@ -301,9 +304,9 @@ export function createViz(): VizDefinition {
       g,
       VIEW_W / 2,
       barY + 26,
-      ok ? `$|S|=${s}\\le|N(S)|=${n}$：Hall 条件满足` : `$|S|=${s}>|N(S)|=${n}$：Hall 条件不满足`,
+      ok ? `|S|=${s}≤|N(S)|=${n}：Hall 条件满足` : `|S|=${s}>|N(S)|=${n}：Hall 条件不满足`,
       {
-        size: 17,
+        size: 16,
         anchor: 'middle',
         color: ok ? 'var(--bm-fg-strong)' : 'var(--bm-status-warning)',
         weight: 600,
@@ -414,8 +417,8 @@ export function createViz(): VizDefinition {
             drawPartTwo();
           },
         });
-        sRead = readout(host, { label: '选中的 $|S|$', value: '0' });
-        nRead = readout(host, { label: '邻居 $|N(S)|$', value: '0' });
+        sRead = readout(host, { label: '选中的 |S|', value: '0' });
+        nRead = readout(host, { label: '邻居 |N(S)|', value: '0' });
         verdict = document.createElement('div');
         verdict.className = 'kit-readout';
         const lab = document.createElement('span');

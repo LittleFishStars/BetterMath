@@ -83,7 +83,7 @@ export function createViz() {
         { color: 'var(--bm-chart-line)', width: 3 },
       );
       view.dot(0, h, { r: 4, fill: 'var(--bm-chart-dot)' });
-      readsA?.length.set(fmt(detourLength(h), 4));
+      readsA?.length.set(`≈ ${fmt(detourLength(h), 2)}`);
       readsA?.gap.set(fmt(PUNCTURED_GAP, 2));
     } else {
       // 测地线 γ(t) = (1 − t, 0)：走到 t = 1 就落在被挖掉的点上
@@ -158,9 +158,9 @@ export function createViz() {
     view.curve(greatArc(P, q, 72, 1), { color: PALETTE.accent, width: 3.4 });
 
     view.point(P, { color: PALETTE.strong, radius: 4 });
-    view.label(P, 'p', { color: PALETTE.strong, size: 13 });
+    view.label(P, 'p', { color: PALETTE.strong, size: 12 });
     view.point(q, { color: PALETTE.strong, radius: 4 });
-    view.label(q, 'q', { color: PALETTE.strong, size: 13 });
+    view.label(q, 'q', { color: PALETTE.strong, size: 12 });
 
     if (Math.abs(theta - Math.PI) < 0.06) {
       view.label([0, 0, 1], '两条一样长', { color: PALETTE.strong, size: 12 });
@@ -187,7 +187,7 @@ export function createViz() {
       intro: '把原点挖掉，平面上会发生什么？',
       seconds: [3.4, 3.4],
       captions: [
-        '绕开挖掉的原点：路越贴近直线，长度越接近 2，却永远大于 2。',
+        '$\\mathbb{R}^2\\setminus\\{0\\}$：绕开被挖掉的原点，路越贴近直线，长度越接近 2，却永远大于 2。',
         '测地线走到 $t=1$ 冲出流形，点列 $1/n$ 也没有极限 —— 一起坏了。',
       ],
       pauseAtSegments: [0],
@@ -213,7 +213,7 @@ export function createViz() {
           length: readout(host, { label: '这条路的长度' }),
           gap: readout(host, { label: '距离下确界 / 极限' }),
         };
-        hint(host, '路长 $2\\sqrt{1+h^2}$：$h=0.04$ 时是 2.0008，已经贴到 2 了。');
+        hint(host, '把进度条拖回这一段：折线越贴向直线，长度读数越逼近 2。');
         drawPunctured(0);
       },
       update(t) {
@@ -290,7 +290,7 @@ export function createViz() {
             drawSphere(lastB);
           },
         });
-        hint(host, '球面半径是 1，所以弧长就是角度：两条路长相加恒为 $2\\pi$。');
+        hint(host, '拖 $\\theta$，看两条弧长的读数此消彼长，最短的那条始终是实线。');
         drawSphere(0);
       },
       update(t) {

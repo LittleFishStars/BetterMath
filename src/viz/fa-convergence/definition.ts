@@ -99,7 +99,7 @@ export function createConvergenceViz() {
       size: 12,
       color: 'var(--bm-fg-default)',
     });
-    p.text(0.5, 1.12, `‖e_n‖ ≡ 1：整体一步都没变小`, {
+    p.text(0.5, 1.12, '‖e_n‖ ≡ 1：整体一步都没变小', {
       anchor: 'start',
       size: 12,
       color: 'var(--bm-status-warning)',
@@ -143,7 +143,7 @@ export function createConvergenceViz() {
       size: 12,
       color: 'var(--bm-fg-default)',
     });
-    p.text(0.5, 1.12, '虚线是 y_k = 1/k；读数正好是第 n 个分量', {
+    p.text(0.5, 1.12, '虚线是 y_k = 1/k，读数是第 n 个分量', {
       anchor: 'start',
       size: 12,
       color: 'var(--bm-fg-muted)',
@@ -220,7 +220,7 @@ export function createConvergenceViz() {
       size: 12,
       color: 'var(--bm-fg-default)',
     });
-    p.text(0.98, 1.14, 'sup|f_n − f| = 1', {
+    p.text(0.98, 1.14, 'sup|f_n − f| ≈ 1.00', {
       anchor: 'end',
       size: 12,
       color: 'var(--bm-status-warning)',
@@ -291,7 +291,7 @@ export function createConvergenceViz() {
       labelAt: 'bottom',
     });
 
-    p.text(0.45, 1.16, `y_k = 1/k^p，p = ${fmt(pFree, 2)}（细虚线是 p = 0.7 与 2.4）`, {
+    p.text(0.45, 1.16, `y_k = 1/k^p，p = ${fmt(pFree, 2)}`, {
       anchor: 'start',
       size: 12,
       color: 'var(--bm-fg-muted)',
@@ -343,7 +343,7 @@ export function createConvergenceViz() {
           strong: readout(live, { label: '‖x_n − x‖（归零）', value: '0.018' }),
           uniform: readout(live, { label: 'sup|f_n − f|（不降）', value: '1.00' }),
         };
-        hint(live, '四个读数用同一个 $n$ 同时算出：两个趋于 0，两个原地不动。');
+        hint(live, '拖 n 看四个读数怎么走。');
         drawTimed({ index: 0, local: 0 });
       },
       update(_t, phase) {
@@ -401,7 +401,7 @@ export function createConvergenceViz() {
           norm: readout(live, { label: '‖e_n‖', value: '1.000' }),
           ynorm: readout(live, { label: '‖y‖（测试泛函）', value: '1.283' }),
         };
-        hint(live, '$y_k=1/k^p$ 在 $p>1/2$ 时属于 $\\ell^2$；$n$ 再大，$\\|e_n\\|$ 也不会变小。');
+        hint(live, '拖 n 与 p，看读数与曲线。');
         drawFree();
       },
     },

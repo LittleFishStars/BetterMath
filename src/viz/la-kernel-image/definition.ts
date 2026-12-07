@@ -253,7 +253,7 @@ export function createViz() {
 
     const ratio = Math.abs(v.x * u.x + v.y * u.y) / Math.hypot(v.x, v.y);
     projReads?.angle.set(`${((theta * 180) / Math.PI).toFixed(0)}°`);
-    projReads?.ratio.set(ratio.toFixed(3));
+    projReads?.ratio.set(ratio.toFixed(2));
     projReads?.rank.set('1 + 1 = 2');
   };
 
@@ -287,7 +287,7 @@ export function createViz() {
       },
     );
 
-    // 基向量 w 与它的像 Aw
+    // 基向量 w 与它的像 Bw
     plot.arrow([0, 0], [w.x, w.y], {
       color: 'var(--bm-chart-outline)',
       width: 2,
@@ -296,7 +296,7 @@ export function createViz() {
     plot.arrow([0, 0], [aw.x, aw.y], {
       color: 'var(--bm-accent)',
       width: 2.8,
-      label: 'Aw',
+      label: 'Bw',
     });
 
     plot.text(2.5 * w.x, 2.5 * w.y, 'W', {
@@ -308,7 +308,7 @@ export function createViz() {
     invReads?.angle.set(`${((angle * 180) / Math.PI).toFixed(1)}°`);
     invReads?.lambda.set(`${Math.hypot(aw.x, aw.y).toFixed(2)}`);
     if (invBadge) {
-      invBadge.textContent = invariant ? 'W 不变：A(W) ⊆ W' : 'W 不是不变子空间';
+      invBadge.textContent = invariant ? 'W 不变：B(W) ⊆ W' : 'W 不是不变子空间';
     }
   };
 
@@ -318,9 +318,9 @@ export function createViz() {
       intro: '这个矩阵秩为 1：它把整个平面倒向同一条直线。',
       seconds: [2.8, 4.2, 3.4],
       captions: [
-        '先看单位正方形：A 把每个点都送到直线 y = x 的方向上。',
-        '网格线全部倒向 y = x，正方形被压成一条线段，面积变成 0。',
-        '被压成 0 的方向是核；剩下的那条直线是像。1 + 1 = 2。',
+        '单位正方形在 A 下被压扁：所有点都落到直线 y = x 上。',
+        '整个平面被压成一条线段：面积归 0，核方向被压没。',
+        '秩 1 投影的两条线：ker A 与 im A，维数 1 + 1 = 2。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -345,7 +345,7 @@ export function createViz() {
           nullity: readout(host, { label: 'dim ker A', value: '1' }),
           det: readout(host, { label: 'det A', value: '0' }),
         };
-        hint(host, '核是 $x+y=0$，像是 $y=x$；秩－零化度：$1+1=2$。');
+        hint(host, '播到最后，图上会标出 ker A 与 im A 两条直线。');
         drawCollapse(0);
       },
       update(t) {
@@ -355,7 +355,7 @@ export function createViz() {
     {
       title: '核与像互相垂直',
       intro: '正交投影把 v 压到 u 方向：垂足就是 Pv，落下的那段距离属于核。',
-      captions: ['Pv 的长度是 |v·u|；核方向上的分量被彻底压成 0。'],
+      captions: ['正交投影 P 把 v 压到 u 上：像里留下 |v·u|，其余进核。'],
       columns: 1,
       mountFigure(host) {
         projectionPlot = new Plot(host, {
@@ -385,7 +385,7 @@ export function createViz() {
             drawProjection();
           },
         });
-        hint(host, '$P_\\theta=uu^{T}$，$u=(\\cos\\theta,\\sin\\theta)$；$P_\\theta^2=P_\\theta$。');
+        hint(host, '拖动投影方向 θ，观察垂足落点与 |Pv| 读数的变化。');
         drawProjection();
       },
       update() {
@@ -394,8 +394,8 @@ export function createViz() {
     },
     {
       title: '不变子空间',
-      intro: '把一条过原点的直线 W 整个映过去：只有两个方向能让 A(W) 回到 W。',
-      captions: ['W 与 A(W) 重合时，W 就是不变子空间；特征方向是最小的一类。'],
+      intro: '把一条过原点的直线 W 整个映过去：只有两个方向能让 B(W) 回到 W。',
+      captions: ['直线 W 被 B 映回自身时，它就是不变子空间。'],
       columns: 1,
       mountFigure(host) {
         invariantPlot = new Plot(host, {
@@ -409,7 +409,7 @@ export function createViz() {
       },
       mountPanel(host) {
         invReads = {
-          angle: readout(host, { label: 'W 与 A(W) 的夹角' }),
+          angle: readout(host, { label: 'W 与 B(W) 的夹角' }),
           lambda: readout(host, { label: '|Aw|（w 为单位向量）' }),
         };
         invBadge = badge(host, 'accent');
@@ -425,7 +425,7 @@ export function createViz() {
             drawInvariant();
           },
         });
-        hint(host, '$A=\\begin{pmatrix}2 & 1\\\\ 0 & 3\\end{pmatrix}$ 的两个特征方向是 $0^\\circ$ 与 $45^\\circ$。');
+        hint(host, '拖动 W 的方向 θ，找夹角读数变成 0° 的两个位置。');
         drawInvariant();
       },
       update() {

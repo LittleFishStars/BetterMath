@@ -126,7 +126,7 @@ export function createViz() {
     if (index >= 2) {
       plotK.text(TAU * 0.5, 1.6, '两个极大 + 两个极小 = 四个顶点', {
         anchor: 'middle',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
     }
@@ -180,7 +180,7 @@ export function createViz() {
           turn: readout(host, { label: '累计转角' }),
           index: readout(host, { label: '旋转指标' }),
         };
-        hint(host, '椭圆的切向量绕一圈，转角恰好 $2\pi$，指标 = 1。');
+        hint(host, '拖进度条让点走完一圈，看右图端点绕满整个单位圆。');
         drawA(lastPhaseA);
       },
       update(_t, phase) {
@@ -211,7 +211,7 @@ export function createViz() {
           body: '简单闭凸曲线的曲率至少有两个极大、两个极小。',
           formula: '\\kappa(\\theta)=\\frac{ab}{(a^{2}\\sin^{2}\\theta+b^{2}\\cos^{2}\\theta)^{3/2}}',
         });
-        hint(host, '椭圆恰有四个顶点：$\\kappa_{\\max}=a/b^2=2$，$\\kappa_{\\min}=b/a^2=0.25$。');
+        hint(host, '看标记点依次亮起：高点是极大、低点是极小，共四个。');
         drawB(lastPhaseB);
       },
       update(_t, phase) {

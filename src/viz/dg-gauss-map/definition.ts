@@ -84,8 +84,6 @@ export function createViz() {
   let sceneA: Scene3D | null = null;
   let lastPhaseA: Phase = { index: 0, local: 0 };
   let readsA: {
-    area: ReturnType<typeof readout>;
-    image: ReturnType<typeof readout>;
     ratio: ReturnType<typeof readout>;
   } | null = null;
 
@@ -164,9 +162,7 @@ export function createViz() {
 
     const area = spherePatchArea(R, THETA[0], THETA[1], PHI[0], PHI[1]);
     const image = unitSphereImageArea(THETA[0], THETA[1], PHI[0], PHI[1]);
-    readsA?.area.set(area.toFixed(3));
-    readsA?.image.set(image.toFixed(3));
-    readsA?.ratio.set(`${(image / area).toFixed(3)}=1/${(R * R).toFixed(2)}`);
+    readsA?.ratio.set(`K ≈ ${(image / area).toFixed(2)}`);
   };
 
   // ── 第二节：顶点处的 Weingarten ───────────────────────
@@ -283,15 +279,12 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: 'Gauss 映射',
-          body: '它是把「法向量」当成点送回球心；缩放率就是 Gauss 曲率。',
-          formula: '\\mathrm{d}A_{\\text{像}}=|K|\,\mathrm{d}A',
+          body: '把单位法向量当点送回球心；面积缩放率就是 Gauss 曲率 $K$。',
         });
         readsA = {
-          area: readout(host, { label: '曲面片面积', value: '0.501' }),
-          image: readout(host, { label: '单位球上的像', value: '0.195' }),
-          ratio: readout(host, { label: '比值 = K', value: '0.391' }),
+          ratio: readout(host, { label: 'K = 像面积 / 原面积', value: '0.39' }),
         };
-        hint(host, '$R=1.6$ 时 $K=1/R^{2}=0.391$；拖动第三节的球半径，三条读数一起变。');
+        hint(host, '拖动时间轴到第三节，看球半径 $R$ 缩小、$K$ 同步变大。');
       },
       update(t, phase) {
         void t;
@@ -301,7 +294,7 @@ export function createViz() {
     {
       title: '法向的微分：Weingarten',
       intro: '方向一动，法向量就跟着倒；这个微分就是 Weingarten 变换，它等于负的形状算子。',
-      captions: ['$\\mathrm{d}N(w)=-S(w)$：两个箭头正好反向、等长。'],
+      captions: ['在顶点处，$\\mathrm{d}N(w)=-S(w)$：法向的微分与形状算子反向等长，两个箭头正好反向。'],
       columns: 1,
       mountFigure(host) {
         const built = stageOf(host, '顶点处的切向量、形状算子与法向的倾斜', 0.58);
@@ -350,7 +343,7 @@ export function createViz() {
             drawB();
           },
         });
-        hint(host, '$S$ 是自伴的，两个特征值就是主曲率：取 $w$ 顺着某个主方向，$S(w)$ 就与 $w$ 平行。');
+        hint(host, '拖动 θ、a、b，看 $S(w)$ 与 $\\mathrm{d}N(w)$ 始终反向等长。');
         drawB();
       },
       update() {

@@ -483,11 +483,10 @@ export function createViz() {
         card(host, {
           title: '不完备',
           body: '柯西列欠的极限，ℚ 里没有；把极限补进去，就得到完备化的 ℝ。',
-          formula: '\\mathbb{Q}\\ \\subset\\ \\mathbb{R}',
         });
         termRead = readout(host, { label: '最新一项' });
         gapRead = readout(host, { label: '它到 √2 的距离' });
-        hint(host, '十进截断 $x_n=\\lfloor\\sqrt2\\cdot10^n\\rfloor/10^n$ 永远是有理数。');
+        hint(host, '看 $x_1\\to x_6$：点挤向洞，却没有一个落进洞里。');
       },
       update(t) {
         drawSectionOne(t);
@@ -519,10 +518,7 @@ export function createViz() {
         xRead = readout(host, { label: 'xₙ（十进截断）' });
         yRead = readout(host, { label: 'yₙ（牛顿迭代）' });
         diffRead = readout(host, { label: '|xₙ − yₙ|' });
-        hint(
-          host,
-          '牛顿迭代 $y_{n+1}=\\tfrac12\\left(y_n+\\tfrac{2}{y_n}\\right)$ 从上方逼近，截断从下方逼近。',
-        );
+        hint(host, '拖 n：两列从两侧夹住 $\\sqrt2$，下方的差 $|x_n-y_n|$ 一路变小。');
         drawSectionTwo();
       },
     },

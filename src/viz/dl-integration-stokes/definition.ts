@@ -284,7 +284,7 @@ export function createViz() {
       const piece = pieces[done - 1];
       const mid = [piece.mid[0], piece.mid[1]];
       view.dot(mid[0], mid[1], { r: 5.2, fill: 'var(--bm-accent)' });
-      view.text(mid[0], mid[1] + 0.28, `+${piece.value.toFixed(3)}`, {
+      view.text(mid[0], mid[1] + 0.28, `≈ ${piece.value.toFixed(2)}`, {
         size: 12,
         color: 'var(--bm-accent)',
       });
@@ -293,7 +293,7 @@ export function createViz() {
     // 左上角（区域上方）：累加值 → 精确值
     view.textAt(56, 26, `累加 ${fixed(sum)}`, {
       anchor: 'start',
-      size: 13,
+      size: 14,
       weight: 600,
       color: 'var(--bm-fg-strong)',
     });
@@ -327,7 +327,7 @@ export function createViz() {
     if (done > 0 && done < cells.length) {
       const cell = cells[done - 1];
       view.dot(cell.cx, cell.cy, { r: 3.4, fill: 'var(--bm-accent)' });
-      view.text(cell.cx, cell.cy + 0.16, `+${(cell.density * cell.area).toFixed(3)}`, {
+      view.text(cell.cx, cell.cy + 0.16, `≈ ${(cell.density * cell.area).toFixed(2)}`, {
         size: 12,
         color: 'var(--bm-accent)',
       });
@@ -335,7 +335,7 @@ export function createViz() {
 
     view.textAt(56, 26, `累加 ${fixed(sum)}`, {
       anchor: 'start',
-      size: 13,
+      size: 14,
       weight: 600,
       color: 'var(--bm-fg-strong)',
     });
@@ -372,29 +372,29 @@ export function createViz() {
     const leftNum = view.sx(-1.8);
     const rightNum = view.sx(1.8);
 
-    view.textAt(mid, numY, '=', { anchor: 'middle', size: 30, color: 'var(--bm-fg-strong)' });
+    view.textAt(mid, numY, '=', { anchor: 'middle', size: 20, color: 'var(--bm-fg-strong)' });
 
     view.textAt(leftNum, numY, fixed(exactBoundaryIntegral(W, H)), {
       anchor: 'middle',
-      size: 24,
+      size: 16,
       weight: 600,
       color: 'var(--bm-fg-strong)',
     });
     view.textAt(rightNum, numY, fixed(exactAreaIntegral(W, H)), {
       anchor: 'middle',
-      size: 24,
+      size: 16,
       weight: 600,
       color: 'var(--bm-fg-strong)',
     });
 
     view.textAt(leftNum, labelY, '沿边界链 ∂c 累加', {
       anchor: 'middle',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-muted)',
     });
     view.textAt(rightNum, labelY, '在区域 c 上累加', {
       anchor: 'middle',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-muted)',
     });
 
@@ -543,12 +543,9 @@ export function createViz() {
       const edges = edgeIntegrals(W, H);
       hint(
         chainBox,
-        `逐边拆开：底边 ${edges[0].toFixed(4)}，右边 ${edges[1].toFixed(
-          4,
-        )}，顶边 ${edges[2].toFixed(4)}，左边 ${edges[3].toFixed(4)}；合计 ${exactBoundaryIntegral(
-          W,
-          H,
-        ).toFixed(6)}。`,
+        `逐边拆开：底边 ≈ ${edges[0].toFixed(2)}，右边 ≈ ${edges[1].toFixed(2)}，顶边 ≈ ${edges[2].toFixed(
+          2,
+        )}，左边 ≈ ${edges[3].toFixed(2)}；合计 ≈ ${exactBoundaryIntegral(W, H).toFixed(2)}。`,
       );
 
       legend(chainBox, [

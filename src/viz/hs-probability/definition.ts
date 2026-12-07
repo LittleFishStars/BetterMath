@@ -38,7 +38,7 @@ export function createViz() {
       readP = readout(host, { label:'A(n,2)', value:'—' });
       readC = readout(host, { label:'C(n,2)', value:'—' });
       slider(host, { label:'总数 n', min:1, max:8, step:1, value:n, format:(v)=>String(Math.round(v)), onInput:(v)=>{n=Math.round(v);draw();} });
-      hint(host, '杨辉三角每一行的和是 $2^n$，左右对称：$C(n,k)=C(n,n-k)$。');
+      hint(host, '拖 $n$，看柱子怎么长高、左右对称。');
       draw();
     },
     update() { /* 交互驱动 */ },

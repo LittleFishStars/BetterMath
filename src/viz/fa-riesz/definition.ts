@@ -39,11 +39,9 @@ export function createViz() {
   let a: Vec2 = { ...A0 };
   let reads: {
     norm: ReturnType<typeof readout>;
-    max: ReturnType<typeof readout>;
   } | null = null;
   let freeReads: {
     norm: ReturnType<typeof readout>;
-    max: ReturnType<typeof readout>;
   } | null = null;
 
   const circleRadius = (p: Plot): number => Math.abs(p.sx(1) - p.sx(0));
@@ -109,15 +107,14 @@ export function createViz() {
       const m = maximizer(A0);
       seg(p, [0, 0], m, { color: 'var(--bm-chart-line)', width: 2.2, opacity: 0.8 });
       p.dot(m.x, m.y, { r: 6, fill: 'var(--bm-chart-dot)', label: 'a/‖a‖', labelAt: 'top' });
-      p.text(-2.7, -2.55, `‖f‖ = ‖a‖ = ${na.toFixed(3)}`, {
+      p.text(-2.7, -2.55, `‖f‖ = ‖a‖ ≈ ${na.toFixed(2)}`, {
         anchor: 'start',
         size: 14,
         color: 'var(--bm-fg-strong)',
       });
     }
 
-    reads?.norm.set(functionalNorm(A0).toFixed(3));
-    reads?.max.set(functionalNorm(A0).toFixed(3));
+    reads?.norm.set(`≈ ${functionalNorm(A0).toFixed(2)}`);
   };
 
   const drawFree = (): void => {
@@ -140,7 +137,7 @@ export function createViz() {
         dash: '6 5',
         opacity: 0.85,
       });
-      p.text(line.anchor.x, line.anchor.y, `f=${c.toFixed(2)}`, {
+      p.text(line.anchor.x, line.anchor.y, `f=${c === 0 ? '0' : `≈${c.toFixed(2)}`}`, {
         anchor: 'end',
         size: 12,
         color: 'var(--bm-fg-muted)',
@@ -150,7 +147,7 @@ export function createViz() {
     arrow(p, [0, 0], a, { color: 'var(--bm-chart-line)', width: 2.8, label: 'a' });
     if (na > 1e-9) {
       const m = maximizer(a);
-      p.dot(m.x, m.y, { r: 5.5, fill: 'var(--bm-chart-dot)', label: 'argmax', labelAt: 'top' });
+      p.dot(m.x, m.y, { r: 5.5, fill: 'var(--bm-chart-dot)', label: 'a/‖a‖', labelAt: 'top' });
     }
     p.text(-2.7, -2.55, na > 1e-9 ? '单位圆上 f 的最大值恰是 ‖a‖' : '零泛函：单位圆上处处取 0', {
       anchor: 'start',
@@ -158,19 +155,18 @@ export function createViz() {
       color: 'var(--bm-fg-default)',
     });
 
-    freeReads?.norm.set(na.toFixed(3));
-    freeReads?.max.set(na.toFixed(3));
+    freeReads?.norm.set(`≈ ${na.toFixed(2)}`);
   };
 
   return lesson(
     {
       title: '泛函的等高线',
-      intro: 'f(x)=⟨x,a⟩ 把每个点映成一个数。同一个数落在一条直线上。',
+      intro: '$f(x)=\\langle x,a\\rangle$ 把每个点映成一个数，同一个数落在一条直线上。',
       seconds: SECONDS,
       captions: [
-        '等高线是一族平行直线：f 沿着法向增大。',
+        '等高线是一族平行直线，$f$ 沿法向增大。',
         '于是所有等高线共用同一个法向 —— 那就是代表向量 a。',
-        '‖f‖ 是 f 在单位球上的最大值，取在 x = a/‖a‖，正好等于 ‖a‖。',
+        '$\\|f\\|$ 是 $f$ 在单位球上的最大值，取在 $x=a/\\|a\\|$，正好等于 $\\|a\\|$。',
       ],
       pauseAtSegments: [0, 1],
       columns: 1,
@@ -188,17 +184,13 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: 'Riesz 表示',
-          body: '代表向量 a 就是泛函本身，范数相等。',
+          body: `无限维也一样：$L^2[0,1]$ 上 $f(g)=\\int_0^1 t\\,g(t)\\,dt$ 的代表向量是 $h(t)=t$，范数 $\\|h\\|=1/\\sqrt{3}\\approx ${L2_NORM.toFixed(2)}$。`,
           formula: 'f(x)=\\langle x,a\\rangle,\\qquad \\|f\\|=\\|a\\|',
         });
         reads = {
-          norm: readout(host, { label: '‖a‖', value: functionalNorm(A0).toFixed(3) }),
-          max: readout(host, { label: '单位圆上 max f', value: functionalNorm(A0).toFixed(3) }),
+          norm: readout(host, { label: '‖a‖ = max f', value: `≈ ${functionalNorm(A0).toFixed(2)}` }),
         };
-        hint(
-          host,
-          `无限维例子：$L^2[0,1]$ 上 $f(g)=\\int_0^1 t\\,g(t)\\,dt$ 的代表向量是 $h(t)=t$，范数 $1/\\sqrt{3}\\approx ${L2_NORM.toFixed(3)}$。`,
-        );
+        hint(host, '盯住向量 a：无论播到哪一幕，它都垂直于那一族平行线。');
       },
       update(t) {
         drawTimed(t);
@@ -206,8 +198,7 @@ export function createViz() {
     },
     {
       title: '换一个泛函',
-      captions: ['拖 a 的两个分量：等高线跟着转，max f 与 ‖a‖ 始终相等。'],
-      columns: 1,
+      captions: ['拖 $a_1,a_2$：等高线跟着转，max f 与 $\\|a\\|$ 始终相等。'],
       mountFigure(host) {
         freePlot = new Plot(host, {
           width: W,
@@ -243,8 +234,7 @@ export function createViz() {
           },
         });
         freeReads = {
-          norm: readout(host, { label: '‖a‖', value: functionalNorm(a).toFixed(3) }),
-          max: readout(host, { label: '单位圆上 max f', value: functionalNorm(a).toFixed(3) }),
+          norm: readout(host, { label: '‖a‖ = max f', value: `≈ ${functionalNorm(a).toFixed(2)}` }),
         };
         hint(host, '把 a 拖到原点附近，泛函就趋近于零泛函。');
       },

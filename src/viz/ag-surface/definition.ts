@@ -59,7 +59,7 @@ export function createViz() {
         { color: PALETTE.line, width: 2.6 },
       );
       scene.curve([[0, 0, -1.55], [0, 0, 1.55]], { color: PALETTE.muted, width: 1.4 });
-      scene.label([0, 0, 1.55], 'z', { color: PALETTE.muted, size: 13 });
+      scene.label([0, 0, 1.55], 'z', { color: PALETTE.muted, size: 12 });
     } else if (index === 1) {
       scene.surface((az, pol) => spherePoint(az, pol), {
         u: [0, TAU], v: [0, Math.PI], res: [46, 24], fill: PALETTE.accent, alpha: 0.26,
@@ -69,7 +69,7 @@ export function createViz() {
         { fill: PALETTE.accent, alpha: 0, outline: PALETTE.muted, outlineDash: '5 4', outlineAlpha: 0.6 },
       );
       scene.curve(circleAt(c, sphereTraceRadius(c)), { color: PALETTE.line, width: 2.8 });
-      scene.label([0, 0, c + 0.08], `z=${fmt(c, 2)}`, { color: PALETTE.line, size: 13 });
+      scene.label([0, 0, c + 0.08], `z=${fmt(c, 1)}`, { color: PALETTE.line, size: 12 });
     } else if (index === 2) {
       // 直母线沿准线平移：同样只画扫过的部分
       scene.surface((az, z) => [CYLINDER_R * Math.cos(az), CYLINDER_R * Math.sin(az), z], {
@@ -96,11 +96,11 @@ export function createViz() {
         color: PALETTE.muted, width: 1.8, dash: '5 4', opacity: 0.85,
       });
       scene.curve(circleAt(c, CYLINDER_R), { color: PALETTE.line, width: 2.8 });
-      scene.label([0, 0, c + 0.08], `z=${fmt(c, 2)}`, { color: PALETTE.line, size: 13 });
+      scene.label([0, 0, c + 0.08], `z=${fmt(c, 1)}`, { color: PALETTE.line, size: 12 });
     }
 
-    sphereRead?.set(fmt(sphereTraceRadius(c), 3));
-    cylinderRead?.set(fmt(CYLINDER_R, 2));
+    sphereRead?.set(fmt(sphereTraceRadius(c), 2));
+    cylinderRead?.set(fmt(CYLINDER_R, 1));
     scene.end();
   };
 
@@ -124,17 +124,17 @@ export function createViz() {
         label: '截面高度 c',
         min: -1.2,
         max: 1.2,
-        step: 0.05,
+        step: 0.1,
         value: c,
-        format: (v) => fmt(v, 2),
+        format: (v) => fmt(v, 1),
         onInput(value) {
           c = value;
           draw(phase);
         },
       });
-      sphereRead = readout(host, { label: '球面截线半径' });
+      sphereRead = readout(host, { label: '球面截线半径 ≈' });
       cylinderRead = readout(host, { label: '柱面截线半径' });
-      hint(host, '球面方程 $(x-a)^2+(y-b)^2+(z-c)^2=R^2$；柱面方程只含两个变量。');
+      hint(host, '拖截面高度 $c$：看球面截线变小，柱面截线不变。');
     },
     update(_t, currentPhase) {
       draw(currentPhase);

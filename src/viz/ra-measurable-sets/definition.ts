@@ -39,7 +39,7 @@ const APPEAR_ORDER = [0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15];
 const SEGMENT_SECONDS = [3.0, 3.8, 4.8];
 const T_ENDS = timing(SEGMENT_SECONDS).ends;
 
-const f3 = (v: number): string => (Math.abs(v) < 5e-4 ? '0.000' : v.toFixed(3));
+const f3 = (v: number): string => (Math.abs(v) < 5e-3 ? '0.00' : v.toFixed(2));
 
 /** 一刀：一段长 0.35 的区间 */
 const BLADE = fragment(E_MEASURE, 1);
@@ -152,27 +152,6 @@ function drawSplit(g: SVGGElement, a: IntervalUnion, e: IntervalUnion): void {
   text(g, L - 10, Y_BAR_CUT + 14, '两块之和', { anchor: 'end', size: 12 });
   text(g, L - 10, Y_BAR_A + 14, 'A 自己', { anchor: 'end', size: 12 });
 
-  if (cut.insideMeasure > 0.055) {
-    text(g, L + widthOf(cut.insideMeasure) / 2, Y_BAR_CUT + 14, f3(cut.insideMeasure), {
-      anchor: 'middle',
-      size: 12,
-      color: 'var(--bm-fg-strong)',
-      weight: 600,
-    });
-  }
-  if (cut.outsideMeasure > 0.055) {
-    text(g, L + widthOf(cut.insideMeasure) + widthOf(cut.outsideMeasure) / 2, Y_BAR_CUT + 14, f3(cut.outsideMeasure), {
-      anchor: 'middle',
-      size: 12,
-      color: 'var(--bm-fg-strong)',
-      weight: 600,
-    });
-  }
-  text(g, L + widthOf(cut.total) + 8, Y_BAR_A + 14, f3(cut.total), {
-    size: 12,
-    color: 'var(--bm-fg-strong)',
-    weight: 600,
-  });
 
   const ok = Math.abs(cut.gap) < 1e-9;
   text(g, R, Y_BAR_CUT - 14, ok ? '两块加起来正好是 |A|' : `差 ${f3(cut.gap)}`, {
@@ -181,7 +160,6 @@ function drawSplit(g: SVGGElement, a: IntervalUnion, e: IntervalUnion): void {
     color: ok ? 'var(--bm-accent)' : 'var(--bm-status-warning)',
     weight: 600,
   });
-  text(g, R, Y_BAR_A - 14, '|A| 只有这么长', { anchor: 'end', size: 11 });
 }
 
 /* ══ 画面：容量（不可测的切法为什么做不到） ═══════════════ */
@@ -194,7 +172,7 @@ function drawCapacity(g: SVGGElement, n: number, local: number): void {
   const fits = Math.min(n, Math.round(1 / A_LEN));
   const over = total > 1 + 1e-9;
 
-  text(g, L, 34, '假设 V 可测，测度 a = 0.05：每个平移副本都同长、且互不相交', {
+  text(g, L, 34, '假设 V 可测，a = 0.05', {
     size: 12,
     color: 'var(--bm-fg-default)',
   });
@@ -239,9 +217,9 @@ function drawCapacity(g: SVGGElement, n: number, local: number): void {
   }
   text(g, L, boxTop + boxH + 20, '[0, 1)', { size: 11 });
 
-  text(g, L, 186, `N = ${n}`, { size: 28, color: 'var(--bm-fg-strong)', weight: 600 });
+  text(g, L, 186, `N = ${n}`, { size: 14, color: 'var(--bm-fg-strong)', weight: 600 });
   text(g, L + 118, 186, `N · a = ${total.toFixed(2)}`, {
-    size: 20,
+    size: 14,
     color: over ? 'var(--bm-status-warning)' : 'var(--bm-accent)',
     weight: 600,
   });
@@ -251,7 +229,6 @@ function drawCapacity(g: SVGGElement, n: number, local: number): void {
     size: 12,
     color: over ? 'var(--bm-status-warning)' : 'var(--bm-fg-default)',
   });
-  text(g, L, 274, '于是 a = 0；而可数可加又要求 1 = Σa = 0。', { size: 12, color: 'var(--bm-fg-default)' });
   text(g, L, 302, 'V 不可测 —— 卡拉西奥多里的等式不可能对所有 A 成立。', {
     size: 12,
     color: 'var(--bm-accent)',
@@ -353,9 +330,9 @@ export function createViz() {
           body: '对**每一个** $A$ 都成立，才叫可测。',
           formula: 'm^{*}(A)=m^{*}(A\\cap E)+m^{*}(A\\setminus E)',
         });
-        readInside = readout(host, { label: '|A ∩ E|', value: '0.000' });
-        readOutside = readout(host, { label: '|A ∖ E|', value: '0.000' });
-        hint(host, '这把刀 $E$ 的总长固定 $0.35$；$A$ 是三段，总长 $0.64$。');
+        readInside = readout(host, { label: '|A ∩ E|', value: '0.00' });
+        readOutside = readout(host, { label: '|A ∖ E|', value: '0.00' });
+        hint(host, '刀 $E$ 长 $0.35$ 是固定的；看两块之和条对齐 $|A|$ 条。');
       },
       update(t) {
         render(t);
@@ -421,7 +398,7 @@ export function createViz() {
             paintTune();
           },
         });
-        hint(host, '读数「差」永远是 $0$ —— 这正是「可测」的意思；换成 Vitali 集就没法算这一格了。');
+        hint(host, '拖三个滑杆，看「差」始终是 $0$。');
       },
       update() {
         paintTune();

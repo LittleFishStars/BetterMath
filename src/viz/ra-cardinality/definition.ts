@@ -47,7 +47,7 @@ function txt(
     'text-anchor': options.anchor ?? 'middle',
     style: [
       'font-family: var(--bm-font-sans)',
-      `font-size: ${options.size ?? 16}px`,
+      `font-size: ${options.size ?? 14}px`,
       `fill: ${options.fill ?? 'var(--bm-fg-strong)'}`,
       `font-weight: ${options.weight ?? 500}`,
       'font-variant-numeric: tabular-nums',
@@ -83,8 +83,8 @@ const LEFT_X = 98;
 const RIGHT_X = 382;
 
 function scenePairing(g: SVGGElement, local: number): number {
-  g.append(txt(LEFT_X, 40, 'ℕ', { size: 20, fill: 'var(--bm-accent)', italic: true }));
-  g.append(txt(RIGHT_X, 40, 'ℤ', { size: 20, fill: 'var(--bm-accent)', italic: true }));
+  g.append(txt(LEFT_X, 40, 'ℕ', { size: 14, fill: 'var(--bm-accent)', italic: true }));
+  g.append(txt(RIGHT_X, 40, 'ℤ', { size: 14, fill: 'var(--bm-accent)', italic: true }));
   g.append(
     txt(W / 2, 40, 'f(0)=0, f(1)=1, f(2)=−1 …', {
       size: 14,
@@ -115,20 +115,14 @@ function scenePairing(g: SVGGElement, local: number): number {
     }
 
     g.append(box(LEFT_X - 27, yFrom - 14, 54, 28, 'var(--bm-brand-a08)'));
-    g.append(txt(LEFT_X, yFrom + 7, String(n), { size: 16 }));
+    g.append(txt(LEFT_X, yFrom + 7, String(n), { size: 14 }));
 
     g.append(box(RIGHT_X - 30, yTo - 14, 60, 28, 'var(--bm-brand-a08)'));
-    g.append(txt(RIGHT_X, yTo + 7, String(value), { size: 16 }));
+    g.append(txt(RIGHT_X, yTo + 7, String(value), { size: 14 }));
   }
 
   g.append(
     txt(W / 2, H - 40, '连线交叉、顺序打乱都不要紧', {
-      size: 14,
-      fill: 'var(--bm-fg-muted)',
-    }),
-  );
-  g.append(
-    txt(W / 2, H - 16, '不重不漏，就是「一样多」', {
       size: 14,
       fill: 'var(--bm-fg-muted)',
     }),
@@ -155,7 +149,7 @@ function sceneHotel(g: SVGGElement, local: number): number {
 
   g.append(
     txt(W / 2, 56, '每位房客搬到「原房号的 2 倍」', {
-      size: 16,
+      size: 14,
       fill: 'var(--bm-fg-default)',
       opacity: 0.35 + 0.65 * rate(0.02, 0.2, local),
     }),
@@ -236,14 +230,6 @@ function sceneHotel(g: SVGGElement, local: number): number {
       opacity: 0.4 + 0.6 * rate(0.45, 0.8, local),
     }),
   );
-  g.append(
-    txt(W / 2, ROOM_Y + ROOM_H + 68, '新来的无限个客人正好住满', {
-      size: 14,
-      fill: 'var(--bm-fg-muted)',
-      opacity: 0.4 + 0.6 * rate(0.7, 0.95, local),
-    }),
-  );
-
   return ROOMS;
 }
 
@@ -283,7 +269,7 @@ function sceneRationals(g: SVGGElement, local: number): number {
       g.append(cell);
       g.append(
         txt(x + CW / 2, y + CH / 2 + 8, `${p}/${q}`, {
-          size: 20,
+          size: 14,
           fill: 'var(--bm-fg-default)',
         }),
       );
@@ -299,12 +285,6 @@ function sceneRationals(g: SVGGElement, local: number): number {
 
   g.append(
     txt(W / 2, GRID_Y + COLS * CH + 34, '每条斜线只有有限个格子', {
-      size: 14,
-      fill: 'var(--bm-fg-muted)',
-    }),
-  );
-  g.append(
-    txt(W / 2, GRID_Y + COLS * CH + 58, '数完第 k 条，再数第 k+1 条', {
       size: 14,
       fill: 'var(--bm-fg-muted)',
     }),
@@ -338,7 +318,7 @@ function drawDiagonal(g: SVGGElement, n: number, seed: number): number {
       );
       g.append(
         txt(x + DIAG_CELL / 2, y + DIAG_CELL / 2 + 7, table[j][i] ? '1' : '0', {
-          size: 16,
+          size: 14,
           fill: diagonal ? 'var(--bm-fg-strong)' : 'var(--bm-fg-default)',
           weight: diagonal ? 600 : 400,
         }),
@@ -379,7 +359,7 @@ function drawDiagonal(g: SVGGElement, n: number, seed: number): number {
     g.append(box(x + 1.5, starY + 1.5, DIAG_CELL - 3, DIAG_CELL - 3, 'var(--bm-brand-a12)'));
     g.append(
       txt(x + DIAG_CELL / 2, starY + DIAG_CELL / 2 + 7, target[i] ? '1' : '0', {
-        size: 16,
+        size: 14,
         fill: 'var(--bm-accent)',
         weight: 600,
       }),
@@ -396,13 +376,6 @@ function drawDiagonal(g: SVGGElement, n: number, seed: number): number {
       fill: 'var(--bm-fg-muted)',
     }),
   );
-  g.append(
-    txt(W / 2, starY + DIAG_CELL + 52, `共 ${n} 处不同，一行都跑不掉`, {
-      size: 12,
-      fill: 'var(--bm-fg-muted)',
-    }),
-  );
-
   return ok ? n : 0;
 }
 
@@ -450,6 +423,7 @@ export function createViz() {
       const counted = sceneRationals(g, local);
       readCount?.set(`${counted} / 25 格`);
       readCurrent?.set(counted > 0 ? `第 ${counted} 对：按格子右上角编号` : '—');
+      readCurrent?.set(counted > 0 ? `第 ${counted} 格` : '—');
     }
   };
 
@@ -485,7 +459,7 @@ export function createViz() {
         });
         readCount = readout(host, { label: '已数到' });
         readCurrent = readout(host, { label: '当前对象' });
-        hint(host, '有限集看不出区别；一旦无限，「真子集」也可以和全集一样多。');
+        hint(host, '顺着三幕看配对：每幕都把一个集合逐个配完。');
       },
       update(t) {
         draw(t);
@@ -533,7 +507,7 @@ export function createViz() {
         readDiff = readout(host, { label: 'r* 与表中的不同' });
         hint(
           host,
-          '把 $[0,1]$ 的数写成二进制排成表：对角线翻转得到的新数不在表中，所以 $[0,1]$ 不可数。',
+          '拖行数、换一批位串，看 r* 与每一行都不同。',
         );
         redrawDiagonal();
       },

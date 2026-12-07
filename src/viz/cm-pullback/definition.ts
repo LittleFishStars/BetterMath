@@ -83,7 +83,6 @@ export function createPullbackViz(): VizDefinition {
   let ctxRef: VizContext | null = null;
   let reads: {
     value?: ReturnType<typeof readout>;
-    coeff?: ReturnType<typeof readout>;
     jac?: ReturnType<typeof readout>;
     commute?: ReturnType<typeof readout>;
   } = {};
@@ -171,13 +170,13 @@ export function createPullbackViz(): VizDefinition {
       });
       left.text(PU + W_VEC[0] * 0.5 + 0.08, PV + W_VEC[1] * 0.5 - 0.22, 'W', {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
       left.dot(PU, PV, { r: 4, fill: 'var(--bm-chart-dot)', opacity: vectorIn });
       left.text(PU - 0.1, PV + 0.18, 'p', {
         anchor: 'end',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
     }
@@ -271,7 +270,7 @@ export function createPullbackViz(): VizDefinition {
       right.dot(qx, qy, { r: 4, fill: 'var(--bm-chart-dot)', opacity: pushIn });
       right.text(qx - 0.12, qy - 0.16, 'f(p)', {
         anchor: 'end',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
     }
@@ -305,7 +304,6 @@ export function createPullbackViz(): VizDefinition {
     // ── 读数 ────────────────────────────────────────────
     // 两个读数必须相等（这是拉回的定义），并排写出来一眼能对上
     reads.value?.set(`${fmt(direct, 3)} = ${fmt(byFormula, 3)}`);
-    reads.coeff?.set(`α = ${fmt(coeffs.alpha, 3)}，β = ${fmt(coeffs.beta, 3)}`);
     reads.jac?.set(
       index >= 3
         ? `${fmt(det, 3)}（面积放大 ${fmt(det, 2)} 倍）`
@@ -326,7 +324,7 @@ export function createPullbackViz(): VizDefinition {
       '$\\omega=x\\,dy$ 在右边是一族水平的核曲线：沿它们读 0，垂直方向读数最大。',
       '把 $W$ 推到 $f(p)$，在那边用 $\\omega$ 量 —— 这个迂回正是拉回的定义。',
       '代进公式得 $f^*\\omega=u^2v\\,du+u^3\\,dv$；左边那族 $uv=\\text{常数}$ 正是右边核曲线的拉回。',
-      '$d(f^*\\omega)$ 与 $f^*(d\\omega)$ 两条路算下来逐位相同；面积元则按 $\\det df=2u^2$ 放大。',
+      '外微分与拉回可交换：两条路线逐位相同；面积放大倍数就是 $\\det df$。',
     ],
     pauseAtSegments: [1, 2],
     columns: 1,
@@ -429,19 +427,19 @@ export function createPullbackViz(): VizDefinition {
     mountPanel(host, ctx) {
       ctxRef = ctx;
       // 读数块保持在 4 个：面板太高会把进度条顶出屏幕
+      // 读数只留三个：定义等式、面积放大倍数、交换性的差
       reads = {
         value: readout(host, { label: 'ω(df W) 与 (f*ω)(W)' }),
-        coeff: readout(host, { label: 'f*ω 的系数（du, dv）' }),
         jac: readout(host, { label: 'det df（面积放大倍数）' }),
         commute: readout(host, { label: 'd 与 f* 两条路线的差' }),
       };
       hint(
         host,
-        '同一个向量 $W=0.8\\,du+0.5\\,dv$：推到 $f(p)$ 再量得 $\\omega(df\\,W)$，在源空间代公式得 $(f^*\\omega)(W)$ —— 两者恒等，这就是拉回。',
+        '盯住中间那条 $df$ 走廊：$W$ 推到右边再量，读数与左边代公式算出的完全相同。',
       );
       card(host, {
         title: '拉回的定义',
-        body: '形式只能量「当地」的向量。搬到源空间就先把向量推过去、再在那边量。因为 $f^*(dx)=2u\\,du$、$f^*(dy)=v\\,du+u\\,dv$，所以 $f^*\\omega=u^2v\\,du+u^3\\,dv$；外微分与拉回可交换。',
+        body: '形式只能量「当地」的向量。搬到源空间，就先把向量推过去、再在那边量。',
         formula: '(f^*\\omega)_p(W)=\\omega_{f(p)}(df_p\\,W),\\qquad d(f^*\\omega)=f^*(d\\omega)',
       });
     },

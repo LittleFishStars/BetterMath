@@ -133,10 +133,10 @@ export function createViz() {
       plot.dot(scale(a, k)[0], scale(a, k)[1], { r: 4, fill: 'var(--bm-chart-dot)' });
       plot.text(scale(a, k)[0] * 1.06, scale(a, k)[1] * 1.06 + 0.12, `${fmt(k)}a`, {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-accent)',
       });
-      readK?.set(fmt(k, 2));
+      readK?.set(fmt(k));
     } else {
       readK?.set('—');
     }
@@ -159,16 +159,11 @@ export function createViz() {
       plot.arrow([0, 0], sum, { color: 'var(--bm-fg-strong)', width: 3.2, opacity: sumAlpha });
       plot.text(sum[0] * 0.62, sum[1] * 0.62 + 0.16, 'a + b', {
         anchor: 'middle',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
       if (index >= 2) {
         plot.dot(sum[0], sum[1], { r: 5, fill: 'var(--bm-fg-strong)' });
-        plot.text(sum[0] + 0.18, sum[1] - 0.28, '两条走法同一落点', {
-          anchor: 'start',
-          size: 12,
-          color: 'var(--bm-fg-muted)',
-        });
       }
       readSum?.set(tuple(sum));
     } else {
@@ -224,8 +219,8 @@ export function createViz() {
     view.arrow([0, 0, 0], a3, { color: PALETTE.accent, width: 2.6 });
     view.arrow([0, 0, 0], b3, { color: PALETTE.line, width: 2.4 });
     view.arrow([0, 0, 0], w, { color: PALETTE.strong, width: 3 });
-    view.label([a3[0] * 0.95, a3[1] * 0.95, a3[2]], 'a', { size: 13, color: PALETTE.accent });
-    view.label([b3[0] * 0.9, b3[1] * 0.9, b3[2] + 0.15], 'b', { size: 13, color: PALETTE.line });
+    view.label([a3[0] * 0.95, a3[1] * 0.95, a3[2]], 'a', { size: 12, color: PALETTE.accent });
+    view.label([b3[0] * 0.9, b3[1] * 0.9, b3[2] + 0.15], 'b', { size: 12, color: PALETTE.line });
 
     // 第二幕：s、t 在 [-1.5, 1.5] 里扫，端点铺满那张过原点的平面
     if (index >= 1) {
@@ -264,7 +259,7 @@ export function createViz() {
     }
 
     view.end();
-    readCombo?.set(`(${fmt(w[0], 2)}, ${fmt(w[1], 2)}, ${fmt(w[2], 2)})`);
+    readCombo?.set(`(${fmt(w[0])}, ${fmt(w[1])}, ${fmt(w[2])})`);
   };
 
   return lesson(
@@ -273,10 +268,10 @@ export function createViz() {
       intro: '向量没有固定起点。把 $\\vec b$ 挪到 $\\vec a$ 的终点上，加法就出现了。',
       seconds: [3.2, 4.6, 4.4, 3.8],
       captions: [
-        '先只有一个向量 $\\vec a$：加法还缺第二个向量。',
+        '画面里只有一个向量 $\\vec a$：加法还缺第二个向量。',
         '把 $\\vec b$ 平移到 $\\vec a$ 的终点，第四边自动闭合。',
-        '先走 $\\vec b$ 再走 $\\vec a$，落点一模一样：加法可交换。',
-        '数乘 $k\\vec a$ 只在一条直线上滑动，长度伸缩 $|k|$ 倍。',
+        '换个顺序先 $\\vec b$ 再 $\\vec a$，仍落到同一个点 $\\vec a+\\vec b$。',
+        '数乘 $k\\vec a$ 只在同一条直线上伸缩，倍数是 $|k|$。',
       ],
       pauseAtSegments: [1, 2],
       columns: 1,
@@ -321,7 +316,7 @@ export function createViz() {
           { color: 'var(--bm-chart-line)', label: 'b' },
           { color: 'var(--bm-fg-strong)', label: 'a + b' },
         ]);
-        hint(host, '在图上按住拖动：第一、四幕改 $\\vec a$，第二、三幕改 $\\vec b$。');
+        hint(host, '拖端点改向量：看黑色和向量跟着变。');
       },
       update(t) {
         drawA(t);
@@ -332,8 +327,8 @@ export function createViz() {
       intro: '让系数 $s,t$ 取遍实数，$s\\vec a+t\\vec b$ 会跑出什么？',
       seconds: [3.6, 4.4],
       captions: [
-        '一根向量：$s\\vec a+t\\vec b$ 就是两条斜边接起来的那条。',
-        '系数取遍实数，端点铺满过原点的整张平面。',
+        '一根组合向量 $s\\vec a+t\\vec b$：先走 $s\\vec a$，再走 $t\\vec b$。',
+        '让 $s,t$ 取遍实数，端点铺满过原点的整张平面。',
       ],
       columns: 1,
       mountFigure(host) {
@@ -359,9 +354,9 @@ export function createViz() {
           label: '系数 s',
           min: -1.5,
           max: 1.5,
-          step: 0.05,
+          step: 0.1,
           value: s,
-          format: (v) => v.toFixed(2),
+          format: (v) => v.toFixed(1),
           onInput(value) {
             s = value;
             drawB(lastB);
@@ -371,16 +366,16 @@ export function createViz() {
           label: '系数 t',
           min: -1.5,
           max: 1.5,
-          step: 0.05,
+          step: 0.1,
           value: tt,
-          format: (v) => v.toFixed(2),
+          format: (v) => v.toFixed(1),
           onInput(value) {
             tt = value;
             drawB(lastB);
           },
         });
         readCombo = readout(host, { label: 's·a + t·b' });
-        hint(host, '只要 $\\vec a,\\vec b$ 不共线，这两个系数就能唯一定出平面上任意一点。');
+        hint(host, '拖 $s$、$t$：看端点在那张平面里移动。');
       },
       update(t) {
         drawB(t);

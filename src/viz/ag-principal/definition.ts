@@ -86,8 +86,8 @@ export function createViz() {
     }
 
     const cross = crossTerm(A_FIX, B_FIX, C_FIX, theta);
-    crossRead?.set(`2b′ = ${fmt(2 * cross, 3)}`);
-    eigRead?.set(`λ₁=${fmt(fix.l1, 3)}　λ₂=${fmt(fix.l2, 3)}`);
+    crossRead?.set(`2b′ = ${fmt(2 * cross, 2)}`);
+    eigRead?.set(`λ₁=${fmt(fix.l1, 2)}　λ₂=${fmt(fix.l2, 2)}`);
     angleRead?.set(`${fmt(deg(theta), 1)}°`);
   };
 
@@ -131,10 +131,10 @@ export function createViz() {
       }
     });
 
-    eigReadB?.set(`λ₁=${fmt(l1, 3)}　λ₂=${fmt(l2, 3)}`);
+    eigReadB?.set(`λ₁=${fmt(l1, 2)}　λ₂=${fmt(l2, 2)}`);
     angleReadB?.set(`${fmt(deg(theta), 1)}°`);
     kindRead?.set(KIND_TEXT[curveKind(A_FIX, bVal, C_FIX)]);
-    formRead?.set(`${fmt(l1, 3)}u² + (${fmt(l2, 3)})v² = 1`);
+    formRead?.set(`${fmt(l1, 2)}u² + (${fmt(l2, 2)})v² = 1`);
   };
 
   return lesson(
@@ -155,12 +155,12 @@ export function createViz() {
         drawA(phaseA);
       },
       mountPanel(host) {
-        crossRead = readout(host, { label: '新系交叉项', value: '2b′ = 1.800' });
-        eigRead = readout(host, { label: '特征值' });
+        crossRead = readout(host, { label: '新系交叉项 ≈', value: '2b′ = 1.80' });
+        eigRead = readout(host, { label: '特征值 ≈' });
         angleRead = readout(host, { label: '主轴角' });
         card(host, {
           title: '主轴定理',
-          body: '对称矩阵可正交对角化：$x^{\\mathsf T}Ax=\\lambda_1 u^2+\\lambda_2 v^2$，特征向量即主轴方向。',
+          body: '对称矩阵可正交对角化，特征向量即主轴方向。',
           formula: '\\tan 2\\theta=\\frac{2b}{a-c}',
         });
       },
@@ -182,8 +182,8 @@ export function createViz() {
       mountPanel(host) {
         slider(host, {
           label: '交叉项 b',
-          min: -1.6,
-          max: 1.6,
+          min: -1.9,
+          max: 1.9,
           step: 0.02,
           value: bVal,
           format: (v) => fmt(v, 2),
@@ -192,11 +192,11 @@ export function createViz() {
             drawB();
           },
         });
-        eigReadB = readout(host, { label: '特征值', value: 'λ₁=—　λ₂=—' });
+        eigReadB = readout(host, { label: '特征值 ≈', value: 'λ₁=—　λ₂=—' });
         angleReadB = readout(host, { label: '主轴角' });
         kindRead = readout(host, { label: '曲线类型', value: KIND_TEXT.ellipse });
-        formRead = readout(host, { label: '标准形', value: '—' });
-        hint(host, 'λ₁ 与 λ₂ 同号得椭圆，异号得双曲线；b = ±√(ac) 时退化。');
+        formRead = readout(host, { label: '标准形 ≈', value: '—' });
+        hint(host, '拖 $b$ 越过 $\\pm\\sqrt{3}$：λ₁ 与 λ₂ 变号，曲线由椭圆变双曲线。');
       },
       update() {
         drawB();

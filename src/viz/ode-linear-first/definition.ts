@@ -11,7 +11,7 @@ import { phaseOf, timing } from '../kit/anim';
 import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
 import { card, hint, readout, slider } from '../kit/panel';
-import { constantFrom, derivativeOfMuY, leftAfterMu, mu, muIdentity, solution, through } from './math';
+import { constantFrom, mu, solution, through } from './math';
 
 const TIMER = timing([3.0, 4.8, 4.6]);
 const T_ENDS = TIMER.ends;
@@ -50,9 +50,6 @@ export function createViz() {
   let lastT = 0;
   let init: [number, number] = [...INIT] as [number, number];
   let readC: ReturnType<typeof readout> | null = null;
-  let readMu: ReturnType<typeof readout> | null = null;
-  let readCheck: ReturnType<typeof readout> | null = null;
-  let readIdentity: ReturnType<typeof readout> | null = null;
 
   const draw = (t: number): void => {
     if (!plot) return;
@@ -154,17 +151,6 @@ export function createViz() {
     p.dot(init[0], init[1], { r: 6, fill: 'var(--bm-chart-dot)' });
 
     readC?.set(constantFrom(init[0], init[1]).toFixed(2));
-    readCheck?.set(solution(constantFrom(init[0], init[1]), init[0]).toFixed(2));
-    // 积分因子在初值处的数值：μ(x₀) = e^{x₀²}
-    readMu?.set(mu(init[0]).toFixed(2));
-    // 两个恒等式一起核对：
-    //   ① μ′ = μp（积分因子的定义）
-    //   ② (μy)′ = μ(y′ + py)（左边合成一个导数，这就是能直接积的原因）
-    const id = muIdentity(init[0]);
-    const c = constantFrom(init[0], init[1]);
-    const ok =
-      Math.abs(id.left - id.right) < 1e-6 && Math.abs(derivativeOfMuY(c, init[0]) - leftAfterMu(c, init[0])) < 1e-6;
-    readIdentity?.set(ok ? '(μy)′ = μ(y′+py) ✓' : '核对失败');
   };
 
   return lesson({
@@ -242,10 +228,7 @@ export function createViz() {
         formula: '\\mu = e^{\\int 2x\\,dx} = e^{x^2},\\quad (\\mu y)\' = \\mu q',
       });
 
-      readMu = readout(host, { label: 'μ(x₀)', value: '—' });
       readC = readout(host, { label: '通解常数 C', value: '—' });
-      readCheck = readout(host, { label: '初值处 y', value: '—' });
-      readIdentity = readout(host, { label: '在 x₀ 处 μ′ 与 μp', value: '—' });
 
       slider(host, {
         label: '初值 x₀',
@@ -261,7 +244,7 @@ export function createViz() {
         },
       });
 
-      hint(host, '$\\mu\' = \\mu p$ 是整套方法的关键：右边乘 $\\mu$ 之后，两项刚好合成一项。');
+      hint(host, '拖初值点，看积分因子 $\mu$ 与常数 $C$ 怎样一起定下那条解。');
     },
     update(t) {
       lastT = t;

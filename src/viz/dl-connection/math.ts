@@ -306,14 +306,6 @@ export function transportTrack(
  *
  * 数值结果：平面 0、柱面 0、球面 = 球冠面积。
  */
-/**
- * 和乐角：沿闭合回路把向量搬回原点，它转过的角。
- *
- * V(0) 与 V(L) 都是起点处切平面内的向量，所以这个角就是切平面内
- * 从 V(0) 转到 V(L) 的有符号夹角（用 (T, N×T) 标架度量，正方向为曲面外侧）。
- *
- * 数值结果：平面 0、柱面 0、球面 = 球冠面积。
- */
 export function holonomyFromTrack(path: SurfacePath, v0: V3, vEnd: V3): number {
   const { t, b } = frameBasis(path, 0);
   const a0 = dot3(v0, t);

@@ -315,11 +315,11 @@ export function createViz() {
         });
         readsA = {
           kn: readout(host, { label: 'k_n（当前方向）', value: '1.30' }),
-          k1: readout(host, { label: '该点的主曲率', value: '1.51 / 0.52' }),
+          k1: readout(host, { label: '主曲率 k₁ / k₂', value: '1.51 / 0.52' }),
         };
         const cur = curvaturesAt(SURF, P_U, P_V);
         readsA.k1.set(`${cur.k1.toFixed(2)} / ${cur.k2.toFixed(2)}`);
-        hint(host, '密切圆（虚线）的圆心在 $P+\\mathbf{n}/k_n$：$k_n$ 越大，贴得越紧。');
+        hint(host, '拖进度条让法平面转起来，看虚线密切圆变，$k_n$ 与读数同步。');
       },
       update(t, phase) {
         void t;
@@ -342,7 +342,7 @@ export function createViz() {
       mountPanel(host) {
         readsB = {
           kn: readout(host, { label: 'k_n', value: '0.40' }),
-          ii: readout(host, { label: '顶点处的 II' }),
+          ii: readout(host, { label: '顶点处 II（L,M,N）' }),
           shape: readout(host, { label: '这一点的类型' }),
         };
         slider(host, {
@@ -379,7 +379,7 @@ export function createViz() {
             drawB();
           },
         });
-        hint(host, '顶点处 $E=G=1$、$F=0$，所以 $k_n$ 就等于 $II$：曲线的弯曲被原样报出来。');
+        hint(host, '拖 $\\varphi$ 转方向、拖 $a$、$b$ 改形状，看 $k_n$、II 与类型同步变。');
         drawB();
       },
       update() {

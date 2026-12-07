@@ -34,7 +34,7 @@ const Y_MAX = 2.6;
 /**
  * 导数曲线是按原值画的，但 f' 与 f'' 的量级（±6…±20）远大于主曲线的取值范围，
  * 直接画会整条飞出画面。这里统一除以 DERIV_DIV 压回同一纵向尺度，
- * 并在图上标出「×(1/12)」。
+ * 并在图上标出「÷4」。
  */
 const DERIV_DIV = 4;
 
@@ -141,7 +141,7 @@ export function createViz() {
 
       dfRead?.set(`${df(x).toFixed(2)}（${signLabel(df(x))}）`);
       ddfRead?.set(`${ddf(x).toFixed(2)}（${signLabel(ddf(x))}）`);
-      curvRead?.set(curvature(x).toFixed(4));
+      curvRead?.set(curvature(x).toFixed(3));
     }
   };
 
@@ -159,7 +159,7 @@ export function createViz() {
     intro: '这条曲线有两个峰谷，中间还拐了个弯。它们由导数决定。',
     seconds: [2.6, 3.4, 3.4, 3.6],
     captions: [
-      '曲线 $x^3-3x$ 有两个峰谷，但「为什么在这里」还没解释。',
+      '曲线 $f(x)=x^3-3x$ 有两个峰谷，但「为什么在这里」还没解释。',
       '一阶导 $f\'=3x^2-3$ 在 $x=\\pm1$ 变号：变号处就是极值点。',
       '二阶导 $f\'\'=6x$ 在 $x=0$ 变号：凹凸翻转，这就是拐点。',
       '拖动探测点：切线的斜率是 $f\'$，弯曲方向由 $f\'\'$ 决定。',
@@ -196,7 +196,7 @@ export function createViz() {
         },
       });
 
-      hint(host, '曲率 $\\kappa=\\dfrac{f\'\'}{(1+f\'^2)^{3/2}}$；拐点处 $\\kappa=0$。');
+      hint(host, '拖探测点：右栏一阶导、二阶导与曲率一起更新。');
     },
     update(t) {
       lastT = t;

@@ -122,7 +122,7 @@ export function createViz() {
     }
     if (badgeA) {
       const sd = Math.sqrt(betaVariance(index < 2 ? PRIOR : post));
-      badgeA.textContent = `后验标准差 ${num(sd, 3)}`;
+      badgeA.textContent = index < 2 ? '后验标准差 —' : `后验标准差 ${num(sd, 3)}`;
       badgeA.className = 'kit-badge kit-badge--accent';
     }
   };
@@ -186,7 +186,7 @@ export function createViz() {
     if (badgeB) {
       const pull = Math.abs(m - betaMean(PRIOR));
       badgeB.textContent = pull < 0.05 ? '数据还没把先验拉走' : '后验被数据拉向频率';
-      badgeB.className = `kit-badge kit-badge--${pull < 0.05 ? 'warm' : 'accent'}`;
+      badgeB.className = 'kit-badge kit-badge--accent';
     }
   };
 
@@ -216,7 +216,7 @@ export function createViz() {
         readPost = readout(host, { label: '后验' });
         readMean = readout(host, { label: '后验均值' });
         badgeA = badge(host, 'accent');
-        hint(host, '后验 $\\propto$ 先验 $\\times$ 似然；分母只负责归一化。');
+        hint(host, '看三条曲线叠合：后验被似然峰拉向 0.75。');
         drawA(ENDS[1]);
       },
       update(t) {

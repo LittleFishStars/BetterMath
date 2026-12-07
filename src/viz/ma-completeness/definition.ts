@@ -57,7 +57,6 @@ export function createViz() {
       const x = (i / 15) * SQRT2;
       plot?.dot(x, 0.5, { r: 2.5, fill: 'var(--bm-chart-fill)' });
     }
-    plot?.text(1.0, 1.2, '有上界的非空集合必有上确界', { size: 14, color: 'var(--bm-fg-strong)' });
   };
 
   // ② 区间套：闭区间逐步收缩夹住 √2
@@ -75,7 +74,6 @@ export function createViz() {
       });
     }
     plot?.dot(SQRT2, 0.9, { r: 5, fill: 'var(--bm-chart-dot)', label: '√2', labelAt: 'bottom' });
-    plot?.text(1.0, 1.4, '闭区间套缩到唯一公共点', { size: 14, color: 'var(--bm-fg-strong)' });
   };
 
   // ③ 聚点：有界点列必有收敛子列
@@ -91,7 +89,6 @@ export function createViz() {
     const cluster = 0.2 + 0.5 * 1.6;
     plot?.circle(cluster, 0.2, 14, { stroke: 'var(--bm-accent)', width: 1.6, dash: '4 4', opacity: 0.7 });
     plot?.dot(cluster, 0.2, { r: 5, fill: 'var(--bm-chart-dot)', label: '聚点', labelAt: 'top' });
-    plot?.text(1.0, 1.4, '有界无穷点列必有收敛子列', { size: 14, color: 'var(--bm-fg-strong)' });
   };
 
   // ④ 有限覆盖：闭区间被开覆盖必有有限子覆盖
@@ -112,7 +109,6 @@ export function createViz() {
       });
     }
     plot?.segment([0.3, 0], [1.7, 0], { color: 'var(--bm-chart-dot)', width: 3 });
-    plot?.text(1.0, 1.4, '闭区间的开覆盖必有有限子覆盖', { size: 14, color: 'var(--bm-fg-strong)' });
   };
 
   // ⑤ 柯西：柯西列必收敛
@@ -127,7 +123,6 @@ export function createViz() {
       }
     });
     plot?.dot(SQRT2, 0.1, { r: 5, fill: 'var(--bm-chart-dot)', label: '极限 √2', labelAt: 'bottom' });
-    plot?.text(1.0, 1.4, '柯西列必有极限', { size: 14, color: 'var(--bm-fg-strong)' });
   };
 
   return lesson({
@@ -156,21 +151,6 @@ export function createViz() {
       card(host, {
         title: '五个等价命题',
         body: '任取其一作公理，都能推出另外四个。它们共同刻画了「实数的连续性」。',
-      });
-      card(host, {
-        title: '确界原理',
-        body: '非空有上界的集合必有上确界。',
-        formula: '\\sup\\{x : x^2<2\\}=\\sqrt2',
-      });
-      card(host, {
-        title: '区间套定理',
-        body: '闭区间套 [aₙ,bₙ] 长度趋于 0，交集是单点。',
-        formula: '\\bigcap_{n}[a_n,b_n]=\\{c\\}',
-      });
-      card(host, {
-        title: '柯西收敛准则',
-        body: '数列收敛 ⟺ 是柯西列。',
-        formula: '\\forall\\varepsilon>0,\\ \\exists N,\\ |x_m-x_n|<\\varepsilon',
       });
     },
     update(t) {

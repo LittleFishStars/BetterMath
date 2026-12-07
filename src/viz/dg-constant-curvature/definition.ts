@@ -39,7 +39,7 @@ function drawSphere(scene: Scene3D, R: number, K: number): void {
     alpha: 0.34,
     seam: true,
   });
-  scene.label([0, 0, R + 0.4], `K = ${K.toFixed(2)}`, { color: PALETTE.strong, size: 15 });
+  scene.label([0, 0, R + 0.4], `K = ${K.toFixed(2)}`, { color: PALETTE.strong, size: 14 });
 }
 
 /** 平面 + 标注 K = 0 */
@@ -52,7 +52,7 @@ function drawPlane(scene: Scene3D): void {
     alpha: 0.24,
     seam: true,
   });
-  scene.label([0, 0, 0.4], 'K = 0', { color: PALETTE.strong, size: 15 });
+  scene.label([0, 0, 0.4], 'K = 0', { color: PALETTE.strong, size: 14 });
 }
 
 /** 伪球面（缩放 c）+ 标注 K */
@@ -65,7 +65,7 @@ function drawPseudo(scene: Scene3D, c: number, K: number): void {
     alpha: 0.34,
     seam: true,
   });
-  scene.label([0, 0, c * 2.6], `K = ${K.toFixed(2)}`, { color: PALETTE.strong, size: 15 });
+  scene.label([0, 0, c * 2.6], `K = ${K.toFixed(2)}`, { color: PALETTE.strong, size: 14 });
 }
 
 export function createViz() {
@@ -123,7 +123,7 @@ export function createViz() {
   return lesson(
     {
       title: '三种曲率的模型',
-      intro: 'Gauss 曲率的符号，决定曲面是鼓起来、摊平、还是凹成鞍形。',
+      intro: '球面向外鼓、平面向外摊、伪球面向内凹 —— 三者只差 Gauss 曲率的符号。',
       seconds: [3.0, 2.6, 3.2],
       captions: [
         '球面：$K=1/R^2>0$，处处向外凸。',
@@ -178,7 +178,7 @@ export function createViz() {
             drawB();
           },
         });
-        hint(host, '$K\\to0^+$ 球面半径 $1/\\sqrt K$ 趋于无穷，越来越平；$K<0$ 变成伪球面。');
+        hint(host, '把 $K$ 拖过 0：曲面先摊成平面，再翻成伪球面。');
         drawB();
       },
       update() {

@@ -131,7 +131,7 @@ export function createViz(): VizDefinition {
         drawIntro(0, 0);
       },
       mountPanel(host) {
-        hint(host, '焦距 f=2；平行光过焦点，过光心的光不偏折。');
+        hint(host, '播放看三束平行光如何折向焦点，再看两条特殊光线交于哪。');
         card(host, { title: '薄透镜公式', formula: '\\frac{1}{f}=\\frac{1}{u}+\\frac{1}{v}' });
       },
       update(t, phase) {
@@ -143,7 +143,7 @@ export function createViz(): VizDefinition {
       intro: '把物体移近透镜，像会退得更远、变得更大：两个量由同一条公式绑在一起。',
       seconds: [3.0, 3.2, 2.8],
       captions: [
-        '$u>f$ 时成倒立实像：$v=\\frac{fu}{u-f}$。',
+        '成倒立实像：$u>f$ 时 $v=\\frac{fu}{u-f}$。',
         '物体靠近焦点，像退得更远、放大率变大。',
         '$u=2f$ 时 $v=2f$，像与物等大倒立。',
       ],
@@ -167,9 +167,9 @@ export function createViz(): VizDefinition {
             ctx.setProgress(ctx.progress);
           },
         });
-        outV = readout(host, { label: '像距 v', hint: '由 1/f=1/u+1/v 算出' });
+        outV = readout(host, { label: '像距 v' });
         outM = readout(host, { label: '放大率 m', hint: '负号表示倒立' });
-        hint(host, 'u=6 时 v=3、m=−0.5；u=4 时 v=4、m=−1。');
+        hint(host, '拖物距 u，看像的位置与大小怎么变；u=2f 时像与物等大。');
       },
       update(t) {
         lastT = t;

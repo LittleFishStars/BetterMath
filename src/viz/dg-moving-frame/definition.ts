@@ -28,7 +28,7 @@ import {
 
 const DEG = 180 / Math.PI;
 /** 研究的那条纬线的余纬 */
-const THETA = 0.62;
+const THETA = Math.PI / 3;
 const TAU = Math.PI * 2;
 /** 竖直方向的单位向量，只用来把标签抬高一点 */
 const UP: V3 = [0, 0, 0.5];
@@ -228,7 +228,7 @@ export function createViz() {
     plot.dot(theta, angle, { r: 5, fill: 'var(--bm-chart-dot)' });
     plot.text(theta + 0.03, angle + 0.34, '两条曲线重合', {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-muted)',
     });
 
@@ -240,12 +240,12 @@ export function createViz() {
   return lesson(
     {
       title: '沿曲面走，标架跟着转',
-      intro: '曲面上每点都有一个正交标架。沿曲线走时它一直在转，而转法可以拆成三份。',
+intro: '曲面上每点都有一个正交标架。沿曲线走时它一直在转。',
       seconds: [3.8, 4.6, 5.4],
       captions: [
         '每点一个正交标架：$e_1,e_2$ 切于曲面，$n$ 是法向量。',
         '平行移动：不让标架跟着曲线转，只把它贴着曲面推过去。',
-        '绕一圈回来，$e_1$ 偏了 $2\\pi(1-\\cos\\theta)$ —— 正好是围出的面积。',
+'绕一整圈回来，$e_1$ 偏了 $\\pi$（$180^\\circ$）—— 正好是围出的面积。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -259,14 +259,14 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '结构方程',
-          body: '绕法向转的累积量，由 Gauss 曲率给：球面上 $K=1$，转角就是面积。',
+          body: '绕法向转的累积量由 Gauss 曲率给出；这里 $K=1$。',
           formula: '\\mathrm{d}\\omega_{12}=-K\\,\\omega_1\\wedge\\omega_2',
         });
         readsA = {
           angle: readout(host, { label: 'e₁ 转过的角度', value: '0.000 rad' }),
-          area: readout(host, { label: '球冠面积', value: '1.169 rad²' }),
+          area: readout(host, { label: '球冠面积', value: '0.000 rad²' }),
         };
-        hint(host, '余纬 $\\theta=0.62$：球冠面积 $2\\pi(1-\\cos\\theta)=1.169$，换成角度是 $66.9^\\circ$。');
+        hint(host, '拖进度条让点绕完这一圈，看起点处 $e_1$ 从虚线转到实线。');
       },
       update(t, phase) {
         void t;
@@ -306,7 +306,7 @@ export function createViz() {
             drawB();
           },
         });
-        hint(host, '$\\theta$ 越小，围出的球冠越小，转角也越小 —— 两者始终相等。');
+hint(host, '拖 $\\theta$：竖线与读数跟着动，两条曲线始终重合。');
         drawB();
       },
       update() {

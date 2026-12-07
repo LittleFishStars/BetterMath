@@ -131,20 +131,20 @@ export function createViz() {
 
     p.text(0.2, 0.66, `χ²(${dfChi})`, {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-chart-line)',
     });
-    p.text(-7.8, 0.5, `t(${dfT})`, { anchor: 'start', size: 13, color: 'var(--bm-chart-dot)' });
+    p.text(-7.8, 0.5, `t(${dfT})`, { anchor: 'start', size: 12, color: 'var(--bm-chart-dot)' });
     if (showF) {
       p.text(8.4, 0.5, `F(${dfF1},${dfF2})`, {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
     }
 
     readChi?.set(`χ²(${dfChi}) 95% 分位 ${chiSquareQuantile(0.95, dfChi).toFixed(2)}`);
-    readT?.set(`t(${dfT}) 97.5% 分位 ${tQuantile(0.975, dfT).toFixed(3)}`);
+    readT?.set(`t(${dfT}) 97.5% 分位 ${tQuantile(0.975, dfT).toFixed(2)}`);
     readF?.set(showF ? `F(${dfF1},${dfF2}) 95% 分位 ${fQuantile(0.95, dfF1, dfF2).toFixed(2)}` : '未显示');
     sliderChi?.set(dfChi);
     sliderT?.set(dfT);
@@ -219,7 +219,7 @@ export function createViz() {
 
     p.text(-5.8, maxDensity * 1.1, `t(${nDraw})`, {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-chart-line)',
     });
     p.text(-5.8, maxDensity * 1.0, 'N(0,1)', {
@@ -291,7 +291,7 @@ export function createViz() {
             drawCurves(lastCurveT);
           },
         });
-        hint(host, '三个分布共用一条 x 轴；虚线是 95%（t 为 97.5%）分位。');
+        hint(host, '拖两个自由度 $n$，看三条曲线变形与分位虚线移动。');
         legend(host, [
           { color: 'var(--bm-chart-line)', label: 'χ²(n)' },
           { color: 'var(--bm-chart-dot)', label: 't(n)' },
@@ -339,7 +339,7 @@ export function createViz() {
             drawOrigin(lastOriginT);
           },
         });
-        hint(host, '每个 t 都是一个独立正态除以 $\\sqrt{\\chi^2(n)/n}$ —— 和教材的定义完全一致。');
+        hint(host, '拖 $n$，看经验直方图贴合理论密度 $t(n)$、向 $N(0,1)$ 靠拢。');
         card(host, {
           title: '构造',
           formula: 't=\\frac{Z}{\\sqrt{\\chi^2(n)/n}},\\quad F=\\frac{\\chi^2(n_1)/n_1}{\\chi^2(n_2)/n_2}',

@@ -28,10 +28,13 @@ const GRID_X = [-1.5, -0.75, 0, 0.75, 1.5];
 const GRID_Y = [-1.2, 0, 1.2];
 const PATCH = 0.52;
 
+/** 去掉读数里多余的尾零：0.50 → 0.5 */
+const fmtNum = (v: number): string => String(Number(v.toFixed(2))).replace('-', '−');
+
 export function createViz() {
   let scene: Scene3D | null = null;
   let lastT = 0;
-  let userK = 0.6;
+  let userK = 0.5;
   let reads: {
     bracket: ReturnType<typeof readout>;
     gap: ReturnType<typeof readout>;
@@ -130,16 +133,16 @@ export function createViz() {
       // 那道合不拢的缝：暖色 = 这里不对
       if (k > 0.02) {
         view.arrow([0, 0, 0], [0, 0, k], { color: PALETTE.warm, width: 2.6 });
-        view.label([0, 0, k], `Δz = ${k.toFixed(2)}`, { size: 12, color: PALETTE.warm });
+        view.label([0, 0, k], `Δz = ${fmtNum(k)}`, { size: 12, color: PALETTE.warm });
       }
     }
 
     view.end();
 
     const g = graphCheck(k);
-    reads?.bracket.set(`(0, 0, ${bracketZ(k).toFixed(2)})`);
-    reads?.gap.set(k.toFixed(2));
-    reads?.cross.set(`${g.uxy1.toFixed(2)} 与 ${g.uxy2.toFixed(2)}`);
+    reads?.bracket.set(`(0, 0, ${fmtNum(bracketZ(k))})`);
+    reads?.gap.set(fmtNum(k));
+    reads?.cross.set(`${fmtNum(g.uxy1)} 与 ${fmtNum(g.uxy2)}`);
   };
 
   return lesson({
@@ -147,7 +150,7 @@ export function createViz() {
     intro: '子流形就是一片片「局部被拉平的曲面」。反过来问：先给每点一个切平面，能拼回去吗？',
     seconds: SECONDS,
     captions: [
-      'k = 0：每点的切平面都水平，它们严丝合缝地拼成 z = 常数的平面 —— 每个平面都是一片叶。',
+      '先看最简单的平面场：每点的切平面都是水平面，严丝合缝地拼成 $z=$ 常数的一族平面。',
       '把场拧一下：$\\partial_x$ 与 $\\partial_y+kx\\,\\partial_z$ 张成的平面随 $x$ 倾斜。还能拼回曲面吗？',
       '沿场绕单位方形走回原点，$z$ 却多了 $k$ —— 真实的曲面做不到这件事。',
     ],
@@ -166,14 +169,15 @@ export function createViz() {
       });
       reads = {
         bracket: readout(host, { label: '[X, Y]' }),
-        gap: readout(host, { label: '绕一圈的高度差 Δz', hint: '恰好等于 k·回路面积' }),
+        gap: readout(host, { label: '绕一圈的高度差 Δz', hint: '看那道暖色竖线' }),
         cross: readout(host, {
           label: 'u_xy 的两种算法',
-          hint: '由 u_x=0 得 0，由 u_y=−kx 得 −k；不相等就没有这样的曲面',
+          hint: '同一个量算出两个值',
         }),
       };
       slider(host, {
         label: '拧的程度 k',
+        format: fmtNum,
         min: 0,
         max: 1,
         step: 0.01,
@@ -184,10 +188,7 @@ export function createViz() {
           draw(lastT);
         },
       });
-      hint(
-        host,
-        'k = 0 时 $[X,Y]=0$，可积；$k\\neq0$ 时想写成图像 $z=u(x,y)$ 会要求 $u_x=0$ 而 $u_y=-kx$，交叉偏导打架。',
-      );
+      hint(host, '拖 $k$：读右侧三个数，看那道暖色缝隙随之变宽。');
       draw(0);
     },
     update(t) {

@@ -71,8 +71,8 @@ export function createViz() {
     const p3 = index === 2 ? smoothstep(0.06, 0.7, local) : index <= 1 ? 0 : 1;
     const p4 = index === 3 ? smoothstep(0.1, 0.8, local) : index <= 2 ? 0 : 1;
 
-    txt(root, 36, 42, `理想 I = ${M}ℤ：所有 ${M} 的倍数`, 22, 'var(--bm-fg-default)', 'start', p1);
-    txt(root, 36, 80, `取环中任意元素 r = ${R}`, 18, 'var(--bm-fg-muted)', 'start', p1);
+    txt(root, 36, 42, `理想 I = ${M}ℤ：所有 ${M} 的倍数`, 20, 'var(--bm-fg-default)', 'start', p1);
+    txt(root, 36, 80, `取环中任意元素 r = ${R}`, 14, 'var(--bm-fg-muted)', 'start', p1);
 
     if (index >= 1) {
       // 数轴：理想里的点
@@ -92,7 +92,7 @@ export function createViz() {
         if (x < 60 || x > 660) continue;
         root.append(el('circle', { cx: x, cy: 246, r: 7, fill: 'var(--bm-accent)', opacity: p2 }));
       }
-      txt(root, 64, 232, `I = ${M}ℤ`, 16, 'var(--bm-accent)', 'start', p2);
+      txt(root, 64, 232, `I = ${M}ℤ`, 14, 'var(--bm-accent)', 'start', p2);
 
       // r·(m·k) 的落点：仍在 I 里
       IMAGES.forEach((value, i) => {
@@ -137,7 +137,7 @@ export function createViz() {
       root.append(
         el('rect', { x: 40, y: 26, width: 300, height: 46, rx: 16, fill: 'var(--bm-brand-a05)', opacity: p4 }),
       );
-      txt(root, 190, 56, OK ? '吸收性成立：rI ⊆ I' : '吸收性不成立', 19, 'var(--bm-accent)', 'middle', p4);
+      txt(root, 190, 56, OK ? '吸收性成立：rI ⊆ I' : '吸收性不成立', 16, 'var(--bm-accent)', 'middle', p4);
     }
   };
 
@@ -157,8 +157,8 @@ export function createViz() {
     const ox = 232;
     const oy = 110;
 
-    txt(root, 36, 46, `商环 R/I = Z/${quotientN}Z`, 22, 'var(--bm-fg-default)', 'start');
-    txt(root, 36, 82, `把相差 ${quotientN} 倍的数看成同一个`, 16, 'var(--bm-fg-muted)', 'start');
+    txt(root, 36, 46, `商环 R/I = Z/${quotientN}Z`, 20, 'var(--bm-fg-default)', 'start');
+    txt(root, 36, 82, `把相差 ${quotientN} 倍的数看成同一个`, 14, 'var(--bm-fg-muted)', 'start');
 
     for (let j = 0; j < quotientN; j += 1) {
       txt(root, ox + j * size + size / 2, oy - 12, String(j), 14, 'var(--bm-fg-muted)');
@@ -178,7 +178,7 @@ export function createViz() {
             fill: zero ? 'var(--bm-brand-a24)' : v === 0 ? 'var(--bm-brand-a05)' : 'var(--bm-brand-a08)',
           }),
         );
-        txt(root, ox + j * size + size / 2, oy + i * size + size / 2 + 5, String(v), 15);
+        txt(root, ox + j * size + size / 2, oy + i * size + size / 2 + 5, String(v), 14);
       }
     }
     const isField = isFieldZn(quotientN);
@@ -188,12 +188,12 @@ export function createViz() {
     verdictRead?.set(
       `(${quotientN})：${isMaximalIdealZ(quotientN) ? '最大理想' : '非最大'}，${isPrimeIdealZ(quotientN) ? '素理想' : '非素理想'}`,
     );
-    txt(root, 36, 176, '商环是域？', 16, 'var(--bm-fg-muted)', 'start');
-    txt(root, 36, 210, isField ? '是' : '否', 22, 'var(--bm-accent)', 'start');
-    txt(root, 36, 256, '商环是整环？', 16, 'var(--bm-fg-muted)', 'start');
-    txt(root, 36, 290, isDomain ? '是' : '否', 22, 'var(--bm-accent)', 'start');
-    txt(root, 36, 348, '最大 ⇔ 商环是域', 17, 'var(--bm-fg-default)', 'start');
-    txt(root, 36, 380, '素 ⇔ 商环是整环', 17, 'var(--bm-fg-default)', 'start');
+    txt(root, 36, 176, '商环是域？', 14, 'var(--bm-fg-muted)', 'start');
+    txt(root, 36, 210, isField ? '是' : '否', 20, 'var(--bm-accent)', 'start');
+    txt(root, 36, 256, '商环是整环？', 14, 'var(--bm-fg-muted)', 'start');
+    txt(root, 36, 290, isDomain ? '是' : '否', 20, 'var(--bm-accent)', 'start');
+    txt(root, 36, 348, '最大 ⇔ 商环是域', 14, 'var(--bm-fg-default)', 'start');
+    txt(root, 36, 380, '素 ⇔ 商环是整环', 14, 'var(--bm-fg-default)', 'start');
   };
 
   return lesson(
@@ -225,7 +225,7 @@ export function createViz() {
           body: '$I$ 是加法子群，且对任意 $r\\in R$ 有 $rI\\subseteq I$。整数环的每个理想都是主理想。',
           formula: 'r\\cdot(mk)=(rm)k\\in m\\mathbb{Z}',
         });
-        hint(host, '正是因为能被任意元素吸收，商环的乘法才定义得起来。');
+        hint(host, '看虚线落点：乘完仍留在 $I$ 的点上。');
       },
       update(t) {
         drawAbsorb(t);
@@ -233,7 +233,7 @@ export function createViz() {
     },
     {
       title: '商环与两个判定',
-      captions: ['切换模数：商环是域时理想最大，是整环时理想为素。'],
+      captions: ['切到模 4：零因子出现，商环不再是整环。'],
       columns: 1,
       mountFigure(host) {
         svg2 = el('svg', {
@@ -262,7 +262,7 @@ export function createViz() {
         fieldRead = readout(host, { label: '商环' });
         domainRead = readout(host, { label: '零因子' });
         verdictRead = readout(host, { label: '理想类型' });
-        hint(host, '模 $4$ 时 $2\\times2=0$，商环不是整环，$(4)$ 也不是素理想。');
+        hint(host, '切到模 4，点 $2\times2$ 看乘积；切回模 5 对比。');
         drawQuotient();
       },
     },

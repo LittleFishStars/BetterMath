@@ -316,7 +316,7 @@ export function createViz() {
     // 起点 p
     const p0 = onMeridian ? MERIDIAN.point(0) : LATITUDE.point(0);
     view.point(p0, { color: PALETTE.strong, radius: 4 });
-    view.label(p0, 'p', { color: PALETTE.strong, size: 13 });
+    view.label(p0, 'p', { color: PALETTE.strong, size: 12 });
 
     view.end();
 
@@ -516,7 +516,7 @@ export function createViz() {
       // ── 组名 ──
       view.label([dx, 0, -1.8], GROUP_LABEL[kind], {
         color: PALETTE.strong,
-        size: 13,
+        size: 12,
       });
     }
 
@@ -561,9 +561,9 @@ export function createViz() {
         '在曲面上搬一个向量：联络规定「怎么搬」，曲率就是「绕一圈后被拧了多少」。',
       seconds: ARC_SECONDS,
       captions: [
-        '沿大圆（测地线）走满一圈：向量与路径的夹角一路不变，走完精确回到原方向。',
-        '换一条纬线：夹角一路漂移。「保持夹角」不是平行，平行由方程给出。',
-        '沿纬线走满一圈回到原点：向量没指回原来的方向，差了一个角 —— 和乐角。',
+        '大圆是测地线：沿它搬向量，夹角一路不变，走完精确回到原方向。',
+        '纬线不是测地线：沿它搬向量，夹角一路漂移，「保持夹角」不再等于平行。',
+        '沿纬线绕满一圈回到原点，向量没指回原来的方向 —— 这个角就是和乐角 $\\theta$。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -596,7 +596,7 @@ export function createViz() {
         };
         hint(
           host,
-          '大圆上有闭式解 $V(s)=\\cos\\alpha\\,T(s)+\\sin\\alpha\\,B(s)$，$B$ 是常向量；沿纬线时 $B$ 不再是常数，夹角就漂了。',
+          '播到第二幕，比较实线（真正的平行移动）与虚线（保持夹角）的方向差。',
         );
         drawArc(0);
       },
@@ -609,9 +609,9 @@ export function createViz() {
       intro: '同样大小的回路绕一圈，三个曲面给出的转角完全不同。',
       seconds: LOOP_SECONDS,
       captions: [
-        '三个曲面上各画一个同样大小的圆：回路长度都是 $2\\pi r$。',
-        '围出的区域却不同：平面的圆盘、球面的球冠；柱面展开后是一条直线，围不出区域。',
-        '绕一圈回来：平面的转角是 $0$，柱面的转角也是 $0$，球面却拧了一个角 —— 那正是它围出的面积。',
+        '平面、圆柱面、球面上各画一个同样大小的圆：三条回路长度都是 $2\\pi r$。',
+        '围出的区域不同：平面是圆盘，球面是球冠，柱面展开后是一条直线。',
+        '绕一圈回来：球面拧了一个角 $\\theta$，平面与柱面的 $\\theta$ 都是 $0$。',
       ],
       pauseAtSegments: [0, 1],
       columns: 1,
@@ -656,7 +656,7 @@ export function createViz() {
         });
         hint(
           host,
-          '球面上的小圆转角恰是球冠面积 $2\\pi(1-\\cos\\theta_0)$；柱面的水平圈展开后是一条直线，围不出区域，所以转角为 $0$。',
+          '拖回路半径 $r$，看球面一组的 $\\theta$ / 面积始终为 $1$。',
         );
         drawLoop(0);
       },

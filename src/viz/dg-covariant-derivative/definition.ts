@@ -267,7 +267,7 @@ export function createViz() {
             drawA(stateA.index, stateA.local);
           },
         });
-        hint(host, 'θ = 90° 时纬线是赤道（大圆），$\\cot\\theta=0$：切向量一点都不「拐」，这就是测地线。');
+        hint(host, '把 $\\theta$ 拖到 $90\\circ$：切向分量缩到零 —— 箭头不再「拐」，那就是测地线。');
         drawA(stateA.index, stateA.local);
       },
       update(t) {
@@ -321,7 +321,7 @@ export function createViz() {
             drawB(stateB.index, stateB.local);
           },
         });
-        hint(host, '球面半径取 1，于是「转角」与「面积」是同一个数：$2\\pi(1-\\cos\\theta)$。');
+        hint(host, '拖 $\\theta$：球冠越张越大，转角读数也跟着涨。');
         drawB(stateB.index, stateB.local);
       },
       update(t) {

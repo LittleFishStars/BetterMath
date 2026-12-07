@@ -22,7 +22,6 @@ import {
   chromaticNumber,
   edgeCount,
   greedyColoring,
-  isBipartite,
   planarEdgeBound,
   type Graph,
 } from './math';
@@ -207,8 +206,8 @@ export function createViz(): VizDefinition {
             opacity: index === 1 ? smoothstep(0.1, 0.6, local) : 1,
           }),
         );
-        addText(g, x, y - 36, `染 $${order[active]}$`, {
-          size: 13,
+        addText(g, x, y - 36, `染 ${order[active]}`, {
+          size: 12,
           anchor: 'middle',
           color: 'var(--bm-accent)',
           weight: 600,
@@ -234,7 +233,7 @@ export function createViz(): VizDefinition {
         g,
         VIEW_W / 2,
         386,
-        '奇圈染完要 3 色：第 5 个点与两个已染邻居都不同，$\\chi(C_5)=3$',
+        '奇圈染完要 3 色：第 5 个点与两个已染邻居都不同，χ(C₅)=3',
         {
           size: 16,
           anchor: 'middle',
@@ -250,19 +249,16 @@ export function createViz(): VizDefinition {
 
   /* ── 第二节：切换图，看色数与平面边数上界 ────────── */
   let rootB: SVGGElement | null = null;
-  let nRead: ReturnType<typeof readout> | null = null;
-  let mRead: ReturnType<typeof readout> | null = null;
   let chiRead: ReturnType<typeof readout> | null = null;
-  let boundRead: ReturnType<typeof readout> | null = null;
   let verdict: HTMLElement | null = null;
   let current: Graph = GRAPH_C5;
   let toggles: Array<ReturnType<typeof toggle>> = [];
 
   const OPTIONS: Array<{ graph: Graph; label: string }> = [
-    { graph: GRAPH_C5, label: '奇圈 $C_5$' },
-    { graph: GRAPH_C4, label: '偶圈 $C_4$' },
-    { graph: GRAPH_K5, label: '完全图 $K_5$' },
-    { graph: GRAPH_K33, label: '二部完全图 $K_{3,3}$' },
+    { graph: GRAPH_C5, label: '奇圈 C₅' },
+    { graph: GRAPH_C4, label: '偶圈 C₄' },
+    { graph: GRAPH_K5, label: '完全图 K₅' },
+    { graph: GRAPH_K33, label: '二部完全图 K₃,₃' },
   ];
 
   const drawPartTwo = (): void => {
@@ -273,12 +269,8 @@ export function createViz(): VizDefinition {
     const positions = circularPositions(current.vertices.length, CX, CY, RAD);
     const chi = chromaticNumber(current);
     const m = edgeCount(current);
-    const n = current.vertices.length;
     const bound = planarEdgeBound(current).bound;
     const exceeds = planarEdgeBound(current).exceeds;
-    void isBipartite;
-    void n;
-
     drawColorLegend(g);
     drawGraph(g, current, positions, greedyColoring(current, [...current.vertices]), {
       edgeAlpha: 0.9,
@@ -300,7 +292,7 @@ export function createViz(): VizDefinition {
       g,
       VIEW_W / 2,
       barY + 26,
-      exceeds ? `$m=${m}>${bound}$：超出平面图边数上界，不是平面图` : `$m=${m}\\le${bound}$：边数没超上界，可能平面`,
+      exceeds ? `m=${m}>${bound}：超出平面图边数上界，不是平面图` : `m=${m}≤${bound}：边数没超上界，可能平面`,
       {
         size: 16,
         anchor: 'middle',
@@ -313,8 +305,8 @@ export function createViz(): VizDefinition {
       VIEW_W / 2,
       barY + 46,
       exceeds
-        ? '$K_5$、$K_{3,3}$ 都因此非平面；平面图至多需要四种颜色'
-        : '平面图的四色定理说：$\\chi\\le4$，五色定理更早就证了',
+        ? 'K₅、K₃,₃ 都因此非平面；平面图至多需要四种颜色'
+        : '平面图的四色定理说：χ≤4，五色定理更早就证了',
       {
         size: 12,
         anchor: 'middle',
@@ -322,10 +314,7 @@ export function createViz(): VizDefinition {
       },
     );
 
-    if (nRead) nRead.set(String(n));
-    if (mRead) mRead.set(String(m));
     if (chiRead) chiRead.set(String(chi));
-    if (boundRead) boundRead.set(String(bound));
     if (verdict) {
       const value = verdict.querySelector<HTMLElement>('.kit-readout__value');
       if (value) {
@@ -406,10 +395,7 @@ export function createViz(): VizDefinition {
             }),
           );
         }
-        nRead = readout(host, { label: '顶点数 $n$', value: '0' });
-        mRead = readout(host, { label: '边数 $m$', value: '0' });
-        chiRead = readout(host, { label: '色数 $\\chi(G)$', value: '0' });
-        boundRead = readout(host, { label: '平面边数上界', value: '0' });
+        chiRead = readout(host, { label: '色数 χ(G)', value: '0' });
         verdict = document.createElement('div');
         verdict.className = 'kit-readout';
         const lab = document.createElement('span');
@@ -421,7 +407,7 @@ export function createViz(): VizDefinition {
         host.append(verdict);
         hint(
           host,
-          '平面图边数上界：一般图 $3n-6$，二部图 $2n-4$。$K_5$ 的 $m=10>9$，$K_{3,3}$ 的 $m=9>8$。',
+          '切换图形，看边数是否越过上界。一般图上界 $3n-6$，二部图上界 $2n-4$。',
         );
         drawPartTwo();
       },

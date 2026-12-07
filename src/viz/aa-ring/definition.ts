@@ -68,8 +68,8 @@ export function createViz() {
     const { index, local } = phaseOf(t, ENDS);
     root.replaceChildren();
 
-    txt(root, 36, 42, '乘法对加法有分配律', 22, 'var(--bm-fg-default)', 'start');
-    txt(root, 36, 80, `${A} × (${B} + ${C}) = ${A} × ${B} + ${A} × ${C}`, 25, 'var(--bm-fg-strong)', 'start');
+    txt(root, 36, 42, '乘法对加法有分配律', 20, 'var(--bm-fg-default)', 'start');
+    txt(root, 36, 80, `${A} × (${B} + ${C}) = ${A} × ${B} + ${A} × ${C}`, 20, 'var(--bm-fg-strong)', 'start');
 
     const unit = 34;
     const gap = 6;
@@ -92,8 +92,8 @@ export function createViz() {
         cell(root, rightX + j * (unit + gap), gy + i * (unit + gap), unit, 'var(--bm-brand-a50)', p2);
       }
     }
-    txt(root, gx + (B * (unit + gap)) / 2, gy + A * (unit + gap) + 34, `${A}×${B}=${A * B}`, 17, 'var(--bm-fg-muted)', 'middle', p1);
-    txt(root, rightX + (C * (unit + gap)) / 2, gy + A * (unit + gap) + 34, `${A}×${C}=${A * C}`, 17, 'var(--bm-fg-muted)', 'middle', p2);
+    txt(root, gx + (B * (unit + gap)) / 2, gy + A * (unit + gap) + 34, `${A}×${B}=${A * B}`, 14, 'var(--bm-fg-muted)', 'middle', p1);
+    txt(root, rightX + (C * (unit + gap)) / 2, gy + A * (unit + gap) + 34, `${A}×${C}=${A * C}`, 14, 'var(--bm-fg-muted)', 'middle', p2);
 
     if (p3 > 0.01) {
       root.append(
@@ -107,7 +107,7 @@ export function createViz() {
           opacity: p3,
         }),
       );
-      txt(root, 360, 369, `${A}×${B} + ${A}×${C} = ${A * B} + ${A * C} = ${CHECK.rhs}`, 23, 'var(--bm-accent)', 'middle', p3);
+      txt(root, 360, 369, `${A}×${B} + ${A}×${C} = ${A * B} + ${A * C} = ${CHECK.rhs}`, 20, 'var(--bm-accent)', 'middle', p3);
     }
   };
 
@@ -128,8 +128,8 @@ export function createViz() {
     const ox = 208;
     const oy = 118;
 
-    txt(root, 36, 46, `在 Z/${modN}Z 的乘法表里找零因子`, 21, 'var(--bm-fg-default)', 'start');
-    txt(root, 36, 84, '非零 × 非零 = 0，就踩到了零因子', 16, 'var(--bm-fg-muted)', 'start');
+    txt(root, 36, 46, `在 Z/${modN}Z 的乘法表里找零因子`, 20, 'var(--bm-fg-default)', 'start');
+    txt(root, 36, 84, '非零 × 非零 = 0，就踩到了零因子', 14, 'var(--bm-fg-muted)', 'start');
 
     // 表头
     for (let j = 0; j < modN; j += 1) {
@@ -162,17 +162,17 @@ export function createViz() {
           drawTable();
         });
         root.append(rect);
-        txt(root, ox + j * size + size / 2, oy + i * size + size / 2 + 5, String(value), 15);
+        txt(root, ox + j * size + size / 2, oy + i * size + size / 2 + 5, String(value), 14);
       }
     }
     const ex = 36;
     const ey = 168;
-    txt(root, ex, ey, `Z/${modN}Z 乘法表`, 17, 'var(--bm-fg-muted)', 'start');
+    txt(root, ex, ey, `Z/${modN}Z 乘法表`, 14, 'var(--bm-fg-muted)', 'start');
     txt(root, ex, ey + 34, '点格子看乘积', 14, 'var(--bm-fg-muted)', 'start');
     if (picked) {
       const prod = mod(picked[0] * picked[1], modN);
-      txt(root, ex, ey + 80, `${picked[0]} × ${picked[1]} = ${prod}`, 22, 'var(--bm-accent)', 'start');
-      txt(root, ex, ey + 112, prod === 0 && picked[0] > 0 && picked[1] > 0 ? '零因子！' : '不是零因子', 16, 'var(--bm-fg-muted)', 'start');
+      txt(root, ex, ey + 80, `${picked[0]} × ${picked[1]} = ${prod}`, 20, 'var(--bm-accent)', 'start');
+      txt(root, ex, ey + 112, prod === 0 && picked[0] > 0 && picked[1] > 0 ? '零因子！' : '不是零因子', 14, 'var(--bm-fg-muted)', 'start');
     }
     domainRead?.set(hasZeroDivisor(modN) ? '有零因子' : '无零因子');
     zeroRead?.set(String(zd.length));
@@ -205,7 +205,7 @@ export function createViz() {
           body: '加法是阿贝尔群，乘法结合，且乘法对加法左右分配；乘法不必交换、不必有单位元。',
           formula: 'a(b+c)=ab+ac,\\quad (a+b)c=ac+bc',
         });
-        hint(host, '整数全体 $\\mathbb{Z}$ 是环，偶数全体 $2\\mathbb{Z}$ 是它的子环。');
+        hint(host, '看方块：先按整体数，再分成两块数，总数一样。');
       },
       update(t) {
         drawDistribute(t);
@@ -213,7 +213,7 @@ export function createViz() {
     },
     {
       title: '整环这道坎',
-      captions: ['切换到素数模，零因子就消失了。'],
+      captions: ['切到素数模 5，非零相乘再也不会得 0。'],
       columns: 1,
       mountFigure(host) {
         svg2 = el('svg', {
@@ -242,7 +242,7 @@ export function createViz() {
         });
         domainRead = readout(host, { label: 'Z/nZ' });
         zeroRead = readout(host, { label: '零因子对数' });
-        hint(host, '模 $6$ 时 $2\\times3=0$；模 $5$ 是素数，没有非零元素相乘得 $0$。');
+        hint(host, '点表里非零×非零=0 的格子；切到模 5 再看。');
         drawTable();
       },
     },

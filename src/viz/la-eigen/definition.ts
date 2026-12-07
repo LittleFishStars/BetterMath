@@ -103,12 +103,12 @@ export function createViz() {
       if (index === 3 && turn > 0.55) {
         plot.text(Math.sqrt(Math.abs(l1)) + 0.28, 0.18, `λ₁ ≈ ${l1.toFixed(2)}`, {
           anchor: 'start',
-          size: 14,
+          size: 16,
           color: 'var(--bm-fg-strong)',
         });
         plot.text(-Math.sqrt(Math.abs(l2)) - 0.28, -0.24, `λ₂ ≈ ${l2.toFixed(2)}`, {
           anchor: 'end',
-          size: 14,
+          size: 16,
           color: 'var(--bm-fg-strong)',
         });
       }
@@ -209,7 +209,7 @@ export function createViz() {
         const e = eigen(A);
         l1.set(`≈ ${e.l1.toFixed(2)}`);
         l2.set(`≈ ${e.l2.toFixed(2)}`);
-        hint(host, '椭圆的长短轴方向就是 $v_1$、$v_2$；轴长是 $\\sqrt{|\\lambda|}$。');
+        hint(host, '盯住椭圆的两条轴：它们的方向就是 $v_1$、$v_2$。');
       },
       update(t) {
         draw(t);
@@ -217,7 +217,7 @@ export function createViz() {
     },
     {
       title: '自己调一个对称矩阵',
-      captions: ['拖动滑杆：椭圆、特征方向与特征值会同步变化。'],
+      captions: ['一个对称矩阵把单位圆拉成椭圆：拖滑杆，看特征方向跟着转。'],
       columns: 1,
       mountFigure(host) {
         interactivePlot = new Plot(host, {
@@ -253,7 +253,7 @@ export function createViz() {
           label: 'd（右下）', min: 0.3, max: 2.4, step: 0.01, value: params.d,
           onInput: bind('d'),
         });
-        hint(host, '当 $b=0$ 时矩阵已经是对角阵，特征方向就是坐标轴。');
+        hint(host, '把 $b$ 拖到 $0$：对角阵的特征方向落到坐标轴上。');
         drawInteractive();
       },
     },

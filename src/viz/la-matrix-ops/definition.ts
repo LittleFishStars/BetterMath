@@ -116,7 +116,7 @@ function drawGrid(root: SVGGElement, spec: GridSpec): void {
   const { x, y, cell, values } = spec;
   const n = values.length;
   const size = n * cell;
-  const font = spec.font ?? 18;
+  const font = spec.font ?? 16;
   const g = el('g', {});
   root.append(g);
 
@@ -265,7 +265,7 @@ export function createViz() {
       target.arrow([0, 0], [sv.x, sv.y], { color: 'var(--bm-chart-dot)', width: 2.6 });
       target.text(sv.x + 0.16, sv.y - 0.22, '(A+B)v', {
         anchor: 'start',
-        size: 13,
+        size: 14,
         color: 'var(--bm-fg-strong)',
       });
     }
@@ -313,7 +313,7 @@ export function createViz() {
     target.dot(p.x, p.y, { r: 5.5, fill: 'var(--bm-chart-dot)' });
     target.text(p.x + 0.14, p.y - 0.24, 'AB 的第一列', {
       anchor: 'start',
-      size: 13,
+      size: 14,
       color: 'var(--bm-fg-strong)',
     });
 
@@ -390,7 +390,7 @@ export function createViz() {
       cell,
       values: terms[0],
       title: `A${SUB[i]}${SUB[0]}·B${SUB[0]}${SUB[j]}`,
-      font: 17,
+      font: 16,
     });
     drawGrid(root, {
       x: 168,
@@ -398,7 +398,7 @@ export function createViz() {
       cell,
       values: terms[1],
       title: `A${SUB[i]}${SUB[1]}·B${SUB[1]}${SUB[j]}`,
-      font: 17,
+      font: 16,
     });
 
     const plus = el('text', {
@@ -417,7 +417,7 @@ export function createViz() {
       cell,
       values: sum,
       title: BLOCK_LABELS[selected],
-      font: 17,
+      font: 16,
     });
 
     const eq = el('text', {
@@ -460,7 +460,7 @@ export function createViz() {
             '\\begin{aligned}A&=\\begin{pmatrix}1&0.5\\\\0.2&0.9\\end{pmatrix}\\\\[2pt]B&=\\begin{pmatrix}0.6&-0.4\\\\0.5&0.8\\end{pmatrix}\\end{aligned}',
         });
         readout(host, { label: '加法满足的恒等式', value: '(A+B)v = Av + Bv' });
-        hint(host, '复合是乘法 $AB$：先 B 再 A，下一节接着看。');
+        hint(host, '下一节看乘法 $AB$：先 B 再 A。');
       },
       update(t) {
         drawSum(t);
@@ -481,7 +481,7 @@ export function createViz() {
         drawColumn();
       },
       mountPanel(host) {
-        hint(host, 'B 的第一列是 $(u,v)$，于是 $AB$ 的第一列等于 $u a_1+v a_2$。');
+        hint(host, '拖 u、v：看 $a_1$、$a_2$ 怎么合成 $AB$ 的第一列。');
         reads = {
           x: readout(host, { label: '第一列 · 第一行' }),
           y: readout(host, { label: '第一列 · 第二行' }),
@@ -545,7 +545,7 @@ export function createViz() {
             drawBlocks();
           },
         });
-        hint(host, '每一块都只用到 $A$ 的一行块、$B$ 的一列块 —— 其余数据完全不参与。');
+        hint(host, '拖滑杆换 $C$ 的块：只看高亮的行块与列块相乘相加。');
       },
     },
   );

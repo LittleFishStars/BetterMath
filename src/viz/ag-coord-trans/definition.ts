@@ -126,7 +126,7 @@ export function createViz() {
       p.dot(pt[0], pt[1], { r: 4.6, fill: 'var(--bm-chart-dot)' });
       p.text(pt[0] + 0.09, pt[1] + 0.18, names[i], {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
     });
@@ -136,7 +136,7 @@ export function createViz() {
       `|AB|=${fmt(sides[0], 2)}　|BC|=${fmt(sides[1], 2)}　|CA|=${fmt(sides[2], 2)}`,
     );
     angRead?.set(`∠B = ${fmt(deg(angleAt(TRI[0], TRI[1], TRI[2])), 1)}°`);
-    areaRead?.set(`S = ${fmt(areaOf(TRI[0], TRI[1], TRI[2]), 3)}`);
+    areaRead?.set(`S = ${fmt(areaOf(TRI[0], TRI[1], TRI[2]), 2)}`);
   };
 
   /* ── 第二节：自己动手改变换 ── */
@@ -198,7 +198,7 @@ export function createViz() {
       captions: [
         '换一套坐标，同一个点读出另一组坐标。',
         '坐标轴转动时，三个顶点的坐标读数一直在变。',
-        '边长、夹角、面积却纹丝不动：正交变换保持内积。',
+        '边长、夹角、面积都不变：换的只是读数的尺子。',
       ],
       pauseAtSegments: [0, 1],
       columns: 1,
@@ -208,13 +208,13 @@ export function createViz() {
         drawA(phaseA);
       },
       mountPanel(host) {
-        coordRead = readout(host, { label: '顶点 A 的两组坐标', value: 'A (0, 0) → (0, 0)' });
-        lenRead = readout(host, { label: '三条边长' });
+        coordRead = readout(host, { label: '顶点 A 两组坐标 ≈', value: 'A (0, 0) → (0, 0)' });
+        lenRead = readout(host, { label: '三条边长 ≈' });
         angRead = readout(host, { label: '夹角' });
-        areaRead = readout(host, { label: '面积' });
+        areaRead = readout(host, { label: '面积 ≈' });
         card(host, {
           title: '为什么不变',
-          body: '新坐标读作 $x\'=R(\\theta)x+t$，其中 $R(\\theta)$ 满足 $R^{\\mathsf T}R=I$。',
+          body: '换到新坐标：$x\'=R(\\theta)^{\\mathsf T}(x-t)$，其中 $R^{\\mathsf T}R=I$。',
           formula: '|Rv|=|v|,\\quad (Ru)\\cdot(Rw)=u\\cdot w',
         });
       },
@@ -290,7 +290,7 @@ export function createViz() {
           tone: 'warm',
         });
         warnCard.style.display = 'none';
-        hint(host, '实线是变换后的三角形，虚线是原来的位置。');
+        hint(host, '拖 $s$：看三角形变暖、长度偏差离开 0%。');
       },
       update() {
         drawB();

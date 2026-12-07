@@ -60,7 +60,7 @@ function txt(
     'text-anchor': options.anchor ?? 'middle',
     style: [
       'font-family: var(--bm-font-sans)',
-      `font-size: ${options.size ?? 16}px`,
+      `font-size: ${options.size ?? 14}px`,
       `fill: ${options.fill ?? 'var(--bm-fg-strong)'}`,
       `font-weight: ${options.weight ?? 500}`,
       'font-variant-numeric: tabular-nums',
@@ -119,9 +119,7 @@ function paint(g: SVGGElement, scene: Scene): void {
       'stroke-linejoin': 'round',
     }),
   );
-  g.append(txt(px(-1.12), py(1.18), 'S', { size: 16, fill: 'var(--bm-fg-muted)', anchor: 'end' }));
-
-  const d = radiusOf(point, metric);
+  g.append(txt(px(-1.12), py(1.18), 'S', { size: 14, fill: 'var(--bm-fg-muted)', anchor: 'end' }));
 
   if (scene.showBall && r > 0.004) {
     const ball = unitBallOutline(point, r, metric);
@@ -147,7 +145,7 @@ function paint(g: SVGGElement, scene: Scene): void {
   g.append(el('circle', { cx: px(point.x), cy: py(point.y), r: 6, fill: 'var(--bm-chart-dot)' }));
   g.append(
     txt(px(point.x) + 12, py(point.y) - 12, 'P', {
-      size: 16,
+      size: 14,
       fill: 'var(--bm-fg-strong)',
       anchor: 'start',
       weight: 600,
@@ -165,13 +163,6 @@ function paint(g: SVGGElement, scene: Scene): void {
       'stroke-width': 1,
       'stroke-dasharray': '2 4',
       opacity: 0.6,
-    }),
-  );
-  g.append(
-    txt(px(point.x * 0.62) - 6, py(point.y * 0.62) - 12, `d = ${d.toFixed(2)}`, {
-      size: 12,
-      fill: 'var(--bm-fg-muted)',
-      anchor: 'end',
     }),
   );
 
@@ -305,7 +296,7 @@ export function createViz() {
         readD = readout(host, { label: 'd(P, O)' });
         readKind = readout(host, { label: 'P 是哪一种点' });
         readFit = readout(host, { label: '这个球 ⊂ S 吗' });
-        hint(host, '$S=\\{d(q,O)<1\\}$ 不含球面，所以它是开集；补上球面就变成闭集。');
+        hint(host, '看球长大：跨出 $S$ 的那一刻，$P$ 就不再是内点。');
       },
       update(t) {
         draw(t);
@@ -416,7 +407,7 @@ export function createViz() {
         readLiveD = readout(host, { label: 'd(P, O)' });
         readLiveKind = readout(host, { label: 'P 是哪一种点' });
         readLiveFit = readout(host, { label: '这个球 ⊂ S 吗' });
-        hint(host, '内点只看「是否存在」某个小球；球画多大，只是让你看得见。');
+        hint(host, '拖 $P$ 和半径 $r$，看判定跟着变。');
         redrawLive();
       },
       update() {

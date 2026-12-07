@@ -89,7 +89,7 @@ export function createViz() {
           x: cx,
           y: axisY + 44,
           'text-anchor': 'middle',
-          'font-size': 13,
+          'font-size': 14,
           'font-weight': 600,
           fill: 'var(--bm-accent)',
           opacity: appear,
@@ -101,7 +101,7 @@ export function createViz() {
 
     // 候选总数与命中数，画在屏幕坐标上
     target.textAt(20, 20, `候选 ${CANDIDATES.length} 个，画面上 ${IN_VIEW.length} 个`, {
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-muted)',
       weight: 500,
     });
@@ -146,13 +146,13 @@ export function createViz() {
       root.append(node);
     };
 
-    addText(40, 56, `f(x) = ${polyText(poly)}`, { size: 23 });
+    addText(40, 56, `f(x) = ${polyText(poly)}`, { size: 20 });
     addText(40, 86, '首项系数是 1：任何素数都整除不了它，这条前提自动满足', {
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-muted)',
     });
     addText(40, 124, status.holds ? `p = ${p}：Eisenstein 成立 —— f 在有理数域上不可约` : `p = ${p}：不成立 —— ${status.reason}`, {
-      size: 18,
+      size: 16,
       color: status.holds ? 'var(--bm-accent)' : 'var(--bm-status-warning)',
       weight: 600,
     });
@@ -222,7 +222,7 @@ export function createViz() {
       const topY = BASE_Y - height - 12;
       addText(cx, topY, Number.isFinite(v) ? String(v) : '∞', {
         anchor: 'middle',
-        size: 17,
+        size: 16,
         weight: 600,
         color,
       });
@@ -234,13 +234,13 @@ export function createViz() {
       });
       addText(cx, BASE_Y + 72, ok ? '✓' : '✗', {
         anchor: 'middle',
-        size: 17,
+        size: 16,
         color,
         weight: 600,
       });
     });
 
-    addText(40, 26, `p 在这些系数里能整除几次`, { size: 13, color: 'var(--bm-fg-muted)' });
+    addText(40, 26, `p 在这些系数里能整除几次`, { size: 12, color: 'var(--bm-fg-muted)' });
 
     verdictRead?.set(
       status.holds ? `p = ${p} 成立：不可约` : `p = ${p} 不成立`,
@@ -276,7 +276,7 @@ export function createViz() {
         });
         readout(host, { label: '候选个数', value: String(CANDIDATES.length) });
         readout(host, { label: '命中的根', value: '2、3/2、−2' });
-        hint(host, '候选有限，所以「逐个试根」是个能走完的算法 —— 只是一次只能降一次。');
+        hint(host, '播放后续幕：候选逐个试过，没命中的变暗，命中的成大圆点。');
         drawCurve(0);
       },
       update(t) {
@@ -358,7 +358,7 @@ export function createViz() {
         verdictRead = readout(host, { label: '结论' });
         hint(
           host,
-          '现在 $p=2$ 差一步：常数项 $4$ 被 $4$ 整除。把它调成 $2$ 或 $6$，条件就齐了。',
+          '拖常数项 e 到 2 或 6：四根柱子立刻都达标。',
         );
         drawEisenstein();
       },

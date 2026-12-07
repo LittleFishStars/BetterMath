@@ -87,7 +87,7 @@ function addText(
     x,
     y,
     'text-anchor': opts.anchor ?? 'start',
-    'font-size': opts.size ?? 24,
+    'font-size': opts.size ?? 20,
     fill: opts.color ?? 'var(--bm-fg-strong)',
     ...(opts.weight === undefined ? {} : { 'font-weight': opts.weight }),
     ...(opts.opacity === undefined ? {} : { opacity: opts.opacity }),
@@ -119,7 +119,7 @@ function addChip(parent: SVGElement, cx: number, cy: number, label: string, on: 
     x: cx,
     y: cy + 5,
     'text-anchor': 'middle',
-    'font-size': 15,
+    'font-size': 12,
     'font-weight': 600,
     fill: '#ffffff',
     opacity: on,
@@ -193,7 +193,7 @@ export function createViz() {
       addText(root, 40, Y.gcd, `gcd(A, B) = ${polyText(GCD)}`, {
         color: 'var(--bm-accent)',
         weight: 600,
-        size: 26,
+        size: 20,
         opacity: gcdP,
       });
     }
@@ -212,7 +212,7 @@ export function createViz() {
         }),
       );
       addText(root, 58, Y.box + 46, BEZOUT, {
-        size: 25,
+        size: 20,
         color: 'var(--bm-fg-strong)',
         weight: 600,
         opacity: bez,
@@ -275,8 +275,8 @@ export function createViz() {
       intro: '两个多项式有多大一块公共的因式？直接看系数是看不出来的。',
       seconds: SECONDS,
       captions: [
-        '$A$ 三次、$B$ 二次：公因式藏在系数里，看不出来。',
-        '相除一次：$A=(x-1)B+(x+1)$，余式只剩 1 次。',
+        '多项式 $A$、$B$：公因式藏在系数里，看不出来。',
+        '相除一次：余式从 2 次降到 1 次。',
         '再用 $x+1$ 除 $B$：余式是 $0$，上一个余式就是 $\\gcd$。',
         '把最后一步倒过来：$x+1$ 本身就是 $A$、$B$ 的组合。',
       ],
@@ -298,7 +298,7 @@ export function createViz() {
           body: '余式的次数一路下降，最后不为零的那个就是最大公因式。',
           formula: 'A=q_0B+r_1,\\;B=q_1r_1+0',
         });
-        hint(host, '相除次数有限：每次余式的次数至少降 1，一定会到 0。');
+        hint(host, '看余式每步变矮，注意它最后怎么收尾。');
         drawChain(0);
       },
       update(t) {
@@ -350,7 +350,7 @@ export function createViz() {
         });
         atRead = readout(host, { label: 'uA+vB 在 x = −1 处的值' });
         degRead = readout(host, { label: '次数' });
-        hint(host, '那条虚线就是 $x+1$：它一定整除 $uA+vB$，所以所有曲线都过 $(-1,0)$。');
+        hint(host, '拖动 u、v，看曲线始终穿过 (−1,0)。');
         drawFamily();
       },
       update() {

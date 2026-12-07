@@ -2,7 +2,7 @@
 import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
 import { card, hint, readout } from '../kit/panel';
-import { isInjective, isSurjective, pigeonhole } from './math';
+import { isInjective, isSurjective } from './math';
 
 export function createViz() {
   let plot: Plot | null = null;
@@ -29,10 +29,9 @@ export function createViz() {
       draw();
     },
     mountPanel(host) {
-      card(host, { title:'鸽巢原理', body:'把 $n+1$ 只鸽子放进 $n$ 个笼子，至少一个笼子里有 $\\ge 2$ 只。', formula:'n+1 \\to n \\Rightarrow \\exists\\, \\ge 2' });
+      card(host, { title:'鸽巢原理', body:'把 $n+1$ 只鸽子放进 $n$ 个笼子，至少一个笼子里有 $\\ge 2$ 只。' });
       read = readout(host, { label:'本例判定', value:'—' });
-      const ph = pigeonhole(4);
-      hint(host, `${ph.pigeons} 只鸽子进 ${ph.holes} 个笼，至少 ${ph.guaranteed} 只同笼。`);
+      hint(host, '看四个点的横纵坐标：一个输入只对应一个输出。');
       draw();
     },
     update() { /* 静态说明 */ },

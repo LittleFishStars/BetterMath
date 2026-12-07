@@ -90,7 +90,7 @@ export function createViz() {
     });
     p.text(scale(U, 3.05).x + 0.1, scale(U, 3.05).y + 0.1, 'M', {
       anchor: 'start',
-      size: 14,
+      size: 12,
       color: 'var(--bm-fg-muted)',
     });
 
@@ -131,8 +131,8 @@ export function createViz() {
 
     p.dot(X.x, X.y, { r: 5.5, label: 'x', labelAt: 'right' });
 
-    lineReads?.p.set(norm(DEC.p).toFixed(3));
-    lineReads?.d.set(norm(DEC.d).toFixed(3));
+    lineReads?.p.set(`≈ ${norm(DEC.p).toFixed(2)}`);
+    lineReads?.d.set(`≈ ${norm(DEC.d).toFixed(2)}`);
   };
 
   const drawDisk = (): void => {
@@ -159,7 +159,7 @@ export function createViz() {
     }
     p.dot(target.x, target.y, { r: 5.5, label: 'x', labelAt: 'right' });
 
-    diskReads?.dist.set(res.distance.toFixed(3));
+    diskReads?.dist.set(`≈ ${res.distance.toFixed(2)}`);
     diskReads?.where.set(res.inside ? '盘内（p = x）' : '盘外（p 在边界）');
   };
 
@@ -219,8 +219,8 @@ export function createViz() {
       seconds: LINE_SECONDS,
       captions: [
         '把 M 上的点逐个试一遍：距离在某个位置取到最小。',
-        '最近点 p 来自正交：x − p 垂直于 M，这条垂线只有一条。',
-        '于是 x = p + d，且 ‖x‖² = ‖p‖² + ‖d‖² —— 勾股定理。',
+        '最近点 p 来自正交：$x-p$ 垂直于 $M$，这条垂线只有一条。',
+        '于是 $x=p+d$：两项互相垂直，平方和给出勾股定理。',
       ],
       pauseAtSegments: [0, 1],
       columns: 1,
@@ -231,14 +231,14 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '正交分解',
-          body: 'p 是 x 在 M 上的投影，d ⟂ M。',
-          formula: 'x = p + d,\\quad \\|x\\|^2 = \\|p\\|^2 + \\|d\\|^2',
+          body: 'p 是 x 在 M 上的垂足，d 是剩下的垂直分量。',
+          formula: 'x = p + d,\\quad d \\perp M',
         });
         lineReads = {
-          p: readout(host, { label: '‖p‖', value: norm(DEC.p).toFixed(3) }),
-          d: readout(host, { label: '‖d‖', value: norm(DEC.d).toFixed(3) }),
+          p: readout(host, { label: '‖p‖', value: `≈ ${norm(DEC.p).toFixed(2)}` }),
+          d: readout(host, { label: '‖d‖', value: `≈ ${norm(DEC.d).toFixed(2)}` }),
         };
-        hint(host, '垂足满足 $\\langle x - p,\\, u\\rangle = 0$，所以 $d \\perp M$。');
+        hint(host, '拖进度条，看点 q 沿 M 滑动，停在离 x 最近的位置。');
       },
       update(t) {
         drawLine(t);
@@ -263,7 +263,7 @@ export function createViz() {
           dist: readout(host, { label: '到圆盘的距离', value: '—' }),
           where: readout(host, { label: '最近点位置', value: '—' }),
         };
-        hint(host, '点在盘内时 $p = x$；点到盘的距离 $\\|x - p\\| = \\|x-c\\| - r$。');
+        hint(host, '拖 x：看盘外的点被压到边界，盘内的点原地不动。');
         drawDisk();
       },
     },

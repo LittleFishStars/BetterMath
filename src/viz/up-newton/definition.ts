@@ -90,7 +90,7 @@ export function createViz(): VizDefinition {
     // 摩擦 f：沿斜面向上，大小 fs
     const fLen = a.fs * S;
     p.arrow(at(0, 0), at(u[0] * fLen, u[1] * fLen), {
-      color: 'var(--bm-status-warning)',
+      color: 'var(--bm-chart-fill)',
       width: 2.4,
       label: `f=${fmt(a.fs, 1)}N`,
     });
@@ -101,13 +101,13 @@ export function createViz(): VizDefinition {
       const gnLen = mass * 9.8 * Math.cos(rad) * S;
       // 平行分量（沿斜面向下） = -u，垂直分量（压向斜面） = -n
       p.arrow(at(0, 0), at(-u[0] * gsLen, -u[1] * gsLen), {
-        color: 'var(--bm-chart-gap)',
+        color: 'var(--bm-chart-outline)',
         width: 1.8,
         dash: '5 4',
         label: `G∥=${fmt(a.gs, 1)}N`,
       });
       p.arrow(at(0, 0), at(-n[0] * gnLen, -n[1] * gnLen), {
-        color: 'var(--bm-chart-gap)',
+        color: 'var(--bm-chart-outline)',
         width: 1.8,
         dash: '5 4',
         label: `G⊥=${fmt(mass * 9.8 * Math.cos(rad), 1)}N`,
@@ -196,13 +196,13 @@ export function createViz(): VizDefinition {
       outF = readout(host, { label: '摩擦 f' });
       outNet = readout(host, { label: '沿斜面合力' });
       outAcc = readout(host, { label: '加速度 a' });
-      hint(host, 'G∥=mg·sinθ 拉它下滑，G⊥=mg·cosθ 由 N 平衡；合力=ma。');
+      hint(host, '拖斜面角 θ、摩擦系数 μ 与质量 m，看哪根箭头变长、物块是否滑动。');
       card(host, { title: '牛顿第二定律', formula: 'F_{net}=ma \\qquad f=\\mu N' });
       draw();
     },
     update() {
       // 无时间轴：滑杆驱动
     },
-    captions: ['沿斜面合力 $F_{net}=ma$，静止时摩擦抵消下滑分量。'],
+    captions: ['沿斜面看：重力分量减去摩擦就是合力，静止时两者恰好抵消。'],
   });
 }

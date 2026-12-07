@@ -195,16 +195,13 @@ export function createViz() {
         draw(0);
       },
       mountPanel(host) {
-        const { A, B } = residues(R);
-        readout(host, { label: 'A（守 x = 1）', value: A.toFixed(3) });
-        readout(host, { label: 'B（守 x = -2）', value: B.toFixed(3) });
         card(host, {
           title: '拆解',
           body: '分母的两个零点，各配一个系数。',
           formula:
             '\\frac{3x+1}{(x-1)(x+2)}=\\frac{4/3}{x-1}+\\frac{5/3}{x+2}',
         });
-        hint(host, '每一项积分只多一个对数：$\\int\\frac{A}{x-x_i}dx=A\\ln|x-x_i|+C$。');
+        hint(host, '播放看两项各守一根极点、相加复原原式，再逐项积分。');
         draw(0);
       },
       update(t) {
@@ -273,7 +270,7 @@ export function createViz() {
           body: '每个极点一项，积分后各得一个对数。',
           formula: '\\int\\frac{ax+b}{(x-p)(x-q)}\\,dx=A\\ln|x-p|+B\\ln|x-q|+C',
         });
-        hint(host, '把 p 拖到 0.4、q 拖到 -0.4：两个极点靠近，两项都变得又高又陡。');
+        hint(host, '拖 p、q 与分子 a，看两项始终与原式严丝合缝。');
         drawLive();
       },
     },

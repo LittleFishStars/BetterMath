@@ -198,7 +198,7 @@ export function createViz() {
     }
     plot.text(1.86, hi + 0.1, 'V', {
       anchor: 'end',
-      size: 15,
+      size: 12,
       color: 'var(--bm-fg-strong)',
       italic: true,
     });
@@ -223,8 +223,7 @@ export function createViz() {
         pieceBar(plot, piece, -1.62, 'var(--bm-chart-fill)');
         plot.text(piece.b + 0.08, -1.5, formatPiece(piece), {
           anchor: 'start',
-          size: 13,
-          color: 'var(--bm-fg-strong)',
+          size: 12,
         });
       }
 
@@ -285,12 +284,11 @@ export function createViz() {
       const contText = contPieces.map((piece) => formatPiece(piece)).join(' ∪ ') || '∅';
       plot.text(0.12, -1.42, jumpText, {
         anchor: 'start',
-        size: 13,
-        color: 'var(--bm-fg-strong)',
+        size: 12,
       });
       plot.text(0.12, -1.78, contText, {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
       readPre.node?.set(`${jumpText}  vs  ${contText}`);
@@ -333,11 +331,10 @@ export function createViz() {
           },
         });
         readMargin.node = readout(host, { label: '余量 δ = ε − |p−q|' });
-        hint(host, '$\\delta>0$ 就是「球里每一点都是内点」的意思。');
+        hint(host, '拖「半径 ε」，看余量 δ 怎么变。');
         card(host, {
           title: '开集',
           body: '集合 $U$ 叫开集：$U$ 里每个点都有一个够小的球整个落在 $U$ 里。',
-          formula: 'B(p,\\varepsilon)\\subset U',
         });
       },
       update(t) {

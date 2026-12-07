@@ -22,6 +22,10 @@ import {
   trappedResidueSum,
 } from './math';
 
+/** 把 1/3、2/3 这类留数显示为分数，避免 0.67 这种不干净的近似 */
+const fmtResidue = (v: number): string =>
+  Math.abs(v - 2 / 3) < 1e-9 ? '2/3' : Math.abs(v - 1 / 3) < 1e-9 ? '1/3' : v.toFixed(2);
+
 const R_MIN = 0.5;
 const R_MAX = 2.6;
 /** 各幕对应的围道半径 */
@@ -111,7 +115,7 @@ function drawScene2(ctx: Scene2Ctx, radius: number): void {
       fill: 'none',
       stroke: inside ? 'var(--bm-chart-dot)' : 'var(--bm-fg-a22)',
     });
-    plot.text(p.pos[0], 0.3, inside ? `Res=${(p.residue[0] * 1).toFixed(2)}` : p.label, {
+    plot.text(p.pos[0], 0.3, inside ? `Res=${fmtResidue(p.residue[0])}` : p.label, {
       anchor: 'middle',
       size: 12,
       color: inside ? 'var(--bm-fg-strong)' : 'var(--bm-fg-muted)',

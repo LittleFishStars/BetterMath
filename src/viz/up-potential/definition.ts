@@ -114,7 +114,7 @@ export function createViz() {
         { color: 'var(--bm-chart-outline)', width: 2.2, opacity: probeAlpha },
       );
       plot.dot(px, py, { r: 5, fill: 'var(--bm-chart-dot)', opacity: probeAlpha, label: 'P', labelAt: 'top' });
-      readV.node?.set(potential(px, py).toFixed(3));
+      readV.node?.set(potential(px, py).toFixed(2));
       readE.node?.set(m.toFixed(2));
     } else {
       readV.node?.set('—');
@@ -181,9 +181,9 @@ export function createViz() {
 
     const dv = potential(B[0], B[1]) - potential(A[0], A[1]);
     readEnd.node?.set(`(${bx.toFixed(2)}, 1.60)`);
-    readDV.node?.set(dv.toFixed(3));
-    readStraight.node?.set((-lineIntegral(straight)).toFixed(3));
-    readDetour.node?.set(dAlpha > 0.02 ? (-lineIntegral(detour)).toFixed(3) : '—');
+    readDV.node?.set(dv.toFixed(2));
+    readStraight.node?.set((-lineIntegral(straight)).toFixed(2));
+    readDetour.node?.set(dAlpha > 0.02 ? (-lineIntegral(detour)).toFixed(2) : '—');
   };
 
   return lesson(
@@ -216,7 +216,7 @@ export function createViz() {
         });
         readV.node = readout(host, { label: '探针处电势 $V$' });
         readE.node = readout(host, { label: '探针处场强 $|E|$' });
-        hint(host, '探针始终待在同一条等势线上，所以 $V$ 读数不会随滑动改变。');
+        hint(host, '拖探针横坐标 x，看场强 $|E|$ 变、电势 $V$ 不变。');
         card(host, {
           title: '正交',
           body: '电场是电势的负梯度，自然垂直于等势面。',
@@ -256,7 +256,7 @@ export function createViz() {
         readDV.node = readout(host, { label: '$V_B-V_A$' });
         readStraight.node = readout(host, { label: '$-\\int E\\cdot dl$ 直线' });
         readDetour.node = readout(host, { label: '$-\\int E\\cdot dl$ 绕行' });
-        hint(host, '静电场是保守场：沿闭合回路一周，$\\oint E\\cdot dl=0$。');
+        hint(host, '拖终点 B，比较三种走法的读数：它们始终相等。');
         card(host, {
           title: '电位差',
           body: '只由起终点决定，与路径无关。',

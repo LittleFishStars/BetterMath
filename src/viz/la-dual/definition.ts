@@ -130,7 +130,7 @@ export function createViz(): VizDefinition {
         const px = line[0].x + (line[1].x - line[0].x) * t;
         const py = line[0].y + (line[1].y - line[0].y) * t;
         plot.text(px, py + 0.24, 'f = 0（核）', {
-          size: 11,
+          size: 12,
           color: 'var(--bm-fg-muted)',
           anchor: 'middle',
         });
@@ -193,14 +193,14 @@ export function createViz(): VizDefinition {
       });
       plot.dot(probe.x, probe.y, { r: 4.5, fill: 'var(--bm-chart-dot)', opacity: alpha });
       plot.text(probe.x + 0.16, probe.y + 0.3, `f 增加 ${delta.toFixed(2)}`, {
-        size: 11,
+        size: 12,
         color: 'var(--bm-fg-muted)',
         anchor: 'start',
       });
     }
 
-    readsA?.f.set(dotValue(f, vA).toFixed(3));
-    readsA?.grad.set(Math.sqrt(norm2(f)).toFixed(3));
+    readsA?.f.set(dotValue(f, vA).toFixed(2));
+    readsA?.grad.set(Math.sqrt(norm2(f)).toFixed(2));
   };
 
   // ── 第二节：对偶基 ────────────────────────────────
@@ -234,7 +234,7 @@ export function createViz(): VizDefinition {
         opacity: 0.8,
       });
       plot.text(zero1[1].x, zero1[1].y, 'f¹ = 0', {
-        size: 11,
+        size: 12,
         color: 'var(--bm-fg-muted)',
         anchor: 'end',
       });
@@ -247,7 +247,7 @@ export function createViz(): VizDefinition {
         opacity: 0.8,
       });
       plot.text(zero2[1].x, zero2[1].y - 0.3, 'f² = 0', {
-        size: 11,
+        size: 12,
         color: 'var(--bm-fg-muted)',
         anchor: 'end',
       });
@@ -311,17 +311,17 @@ export function createViz(): VizDefinition {
       label: 'v',
     });
     plot.text(p1.x + 0.12, p1.y + 0.32, `x₁=${x1.toFixed(2)}`, {
-      size: 11,
+      size: 12,
       color: 'var(--bm-fg-muted)',
     });
     plot.text(p2.x - 0.12, p2.y + 0.32, `x₂=${x2.toFixed(2)}`, {
-      size: 11,
+      size: 12,
       color: 'var(--bm-fg-muted)',
       anchor: 'end',
     });
 
-    readsB?.x1.set(x1.toFixed(3));
-    readsB?.x2.set(x2.toFixed(3));
+    readsB?.x1.set(x1.toFixed(2));
+    readsB?.x2.set(x2.toFixed(2));
   };
 
   // ── 第三节：配对 ────────────────────────────────
@@ -412,7 +412,7 @@ export function createViz(): VizDefinition {
       mountPanel(host) {
         card(host, {
           title: '这条线怎么来的',
-          body: '$f(x,y)=ax+by$ 的梯度是 $(a,b)$，等高线就是它的垂线。',
+          body: '取值相同的点连成一条等高线；$f=0$ 那条过原点，称为核。',
           formula: '\\nabla f=(a,b)\\qquad f(v)=\\langle \\nabla f,v\\rangle',
         });
         readsA = {
@@ -488,7 +488,7 @@ export function createViz(): VizDefinition {
       mountPanel(host) {
         card(host, {
           title: '两个函数，一组基',
-          body: '$f^1$、$f^2$ 是 $V^*$ 的基：$f^i(e_j)=\\delta_{ij}$。',
+          body: '两个线性函数组成 $V^*$ 的一组基。',
           formula: 'f^1(e_1)=1,\\; f^1(e_2)=0,\\; f^2(e_1)=0,\\; f^2(e_2)=1',
         });
         readsB = {
@@ -509,7 +509,7 @@ export function createViz(): VizDefinition {
             drawB();
           },
         });
-        hint(host, '拖 $e_2$ 的端点换基，拖 $v$ 换被测量的向量；阴影是 $v$ 在基下的分解。');
+        hint(host, '拖 $e_2$ 换基、拖 $v$ 换向量：阴影是 $v$ 的分解。');
         drawB();
       },
       update() {
@@ -520,7 +520,7 @@ export function createViz(): VizDefinition {
       title: '三、V 与 V* 的配对',
       intro: '对偶空间不是凭空造的：它和 V 隔着一个「把向量变成数」的配对。',
       seconds: [4.6],
-      captions: ['$V$ 与 $V^*$ 靠配对 $\\langle f,v\\rangle=f(v)$ 相连，维数相同。'],
+      captions: ['三块牌子：$V$ 的向量、$V^*$ 的线性函数，以及配对 $\\langle f,v\\rangle=f(v)$，两边维数相同。'],
       columns: 0,
       mountFigure(host) {
         plotC = new Plot(host, {

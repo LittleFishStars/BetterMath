@@ -24,7 +24,7 @@ const T_ENDS = timing(SEGMENT_SECONDS).ends;
 const EPS = 0.1;
 const N_MAX = 60;
 
-const f3 = (v: number): string => v.toFixed(3);
+const f3 = (v: number): string => v.toFixed(2);
 const f2 = (v: number): string => v.toFixed(2);
 
 function newPlot(host: HTMLElement, label: string): Plot {
@@ -79,12 +79,7 @@ function draw(plot: Plot, eps: number, N: number): void {
     color: 'var(--bm-status-warning)',
   });
 
-  plot.textAt(70, 22, `坏点集 |E_N| = ${f3(badMeasure(eps, N))}`, {
-    size: 12,
-    color: 'var(--bm-status-warning)',
-    weight: 600,
-  });
-  plot.textAt(70, 40, `挖掉后的一致误差 = ${f3(uniformSup(N, aN))} = ε`, {
+  plot.textAt(70, 40, '挖掉后 sup = ε', {
     size: 11,
     color: 'var(--bm-fg-muted)',
   });
@@ -146,9 +141,9 @@ export function createViz() {
           body: '有限测度集上几乎处处收敛，就能丢掉任意小的集合后一致收敛。',
           formula: 'm(E_N)=1-\\varepsilon^{1/N}\\to 0',
         });
-        readBad = readout(host, { label: '坏点集 |E_N|', value: '0.000' });
-        readEps = readout(host, { label: '容差 ε', value: '0.100' });
-        hint(host, '这里固定 $\\varepsilon=0.1$；$N$ 越大，坏点集越窄。');
+        readBad = readout(host, { label: '坏点集 |E_N|', value: '0.00' });
+        readEps = readout(host, { label: '容差 ε', value: '0.10' });
+        hint(host, '看 N 增大：暖色条变窄，分界右移。');
       },
       update(t) {
         render(t);
@@ -191,7 +186,7 @@ export function createViz() {
             paint();
           },
         });
-        hint(host, '把 $N$ 往上推，$a_N=\\varepsilon^{1/N}\\to1$，坏点集就缩到 $0$。');
+        hint(host, '拖 ε 与 N，看坏点集条变窄。');
       },
       update() {
         paint();

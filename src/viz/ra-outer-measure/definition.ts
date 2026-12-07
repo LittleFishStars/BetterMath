@@ -17,7 +17,6 @@ import {
   LOOSE_COVER,
   TIGHT_COVER,
   blendSpan,
-  geometricSum,
   lengthOf,
   rationalCover,
   rationals,
@@ -56,7 +55,7 @@ function txt(
     'text-anchor': options.anchor ?? 'middle',
     style: [
       'font-family: var(--bm-font-sans)',
-      `font-size: ${options.size ?? 16}px`,
+      `font-size: ${options.size ?? 14}px`,
       `fill: ${options.fill ?? 'var(--bm-fg-strong)'}`,
       `font-weight: ${options.weight ?? 500}`,
       'font-variant-numeric: tabular-nums',
@@ -172,7 +171,7 @@ export function createViz() {
       axis(g);
       g.append(
         txt(AX0, 46, '把 [0,1] 里的有理数点一个个摆出来', {
-          size: 16,
+          size: 14,
           fill: 'var(--bm-fg-default)',
           anchor: 'start',
         }),
@@ -188,16 +187,6 @@ export function createViz() {
         dot.setAttribute('opacity', String(appear));
         g.append(dot);
       });
-      g.append(
-        txt(AX0, 238, '任意一个小区间里都还有有理数', {
-          size: 14,
-          fill: 'var(--bm-fg-muted)',
-          anchor: 'start',
-        }),
-      );
-      g.append(
-        txt(AX0, 264, '直觉上它该占满整段', { size: 14, fill: 'var(--bm-fg-muted)', anchor: 'start' }),
-      );
       readCount?.set('可数无限');
       readTotal?.set('直觉：1');
       return;
@@ -213,7 +202,7 @@ export function createViz() {
       axis(g);
       g.append(
         txt(AX0, 46, '第 k 个点只配一个长 ε/2ᵏ 的开区间（ε=0.4）', {
-          size: 16,
+          size: 14,
           fill: 'var(--bm-fg-default)',
           anchor: 'start',
         }),
@@ -231,21 +220,11 @@ export function createViz() {
       });
 
       lengthBar(g, total, 224, {
-        caption: `总长 ${total.toFixed(3)} < ε = ${epsilon}`,
+        caption: `总长 ${total.toFixed(2)} < ε = ${epsilon}`,
       });
-      g.append(
-        txt(AX0, 274, '长的盖住大块，短的几乎看不见', {
-          size: 14,
-          fill: 'var(--bm-fg-muted)',
-          anchor: 'start',
-        }),
-      );
-      g.append(
-        txt(AX0, 296, '可它们加起来仍不到 ε', { size: 14, fill: 'var(--bm-fg-muted)', anchor: 'start' }),
-      );
 
       readCount?.set(String(count));
-      readTotal?.set(total.toFixed(3));
+      readTotal?.set(total.toFixed(2));
       return;
     }
 
@@ -256,7 +235,7 @@ export function createViz() {
 
     g.append(
       txt(AX0, 46, '[0,1] 的三个覆盖区间：重叠让总长虚高', {
-        size: 16,
+        size: 14,
         fill: 'var(--bm-fg-default)',
         anchor: 'start',
       }),
@@ -280,20 +259,6 @@ export function createViz() {
       colors: rowColors,
       caption: `三段首尾相接：Σ = ${total.toFixed(2)}`,
     });
-    g.append(
-      txt(AX0, 234, '消掉重叠，Σ 降到 1.00 —— 再往下不可能', {
-        size: 14,
-        fill: 'var(--bm-fg-muted)',
-        anchor: 'start',
-      }),
-    );
-    g.append(
-      txt(AX0, 256, '盖住长度 1 的一段，至少要 1', {
-        size: 14,
-        fill: 'var(--bm-fg-muted)',
-        anchor: 'start',
-      }),
-    );
 
     readCount?.set(String(spans.length));
     readTotal?.set(total.toFixed(2));
@@ -304,7 +269,6 @@ export function createViz() {
   let liveEpsilon = 0.4;
   let liveCount = 24;
   let readLiveTotal: ReturnType<typeof readout> | null = null;
-  let readLiveBound: ReturnType<typeof readout> | null = null;
 
   const drawLive = (): void => {
     if (!liveRoot) return;
@@ -318,7 +282,7 @@ export function createViz() {
     axis(g);
     g.append(
       txt(AX0, 46, `${liveCount} 个有理点，每个配一个开区间`, {
-        size: 16,
+        size: 14,
         fill: 'var(--bm-fg-default)',
         anchor: 'start',
       }),
@@ -333,25 +297,10 @@ export function createViz() {
     });
 
     lengthBar(g, total, 224, {
-      caption: `总长 ${total.toFixed(3)} ≤ ε = ${liveEpsilon.toFixed(2)}`,
+      caption: `总长 ${total.toFixed(2)} ≤ ε = ${liveEpsilon.toFixed(2)}`,
     });
-    g.append(
-      txt(AX0, 274, 'ε 想多小就多小：再小的 ε 也有覆盖', {
-        size: 14,
-        fill: 'var(--bm-fg-muted)',
-        anchor: 'start',
-      }),
-    );
-    g.append(
-      txt(AX0, 296, '所以 [0,1] 里有理数的外测度是 0', {
-        size: 14,
-        fill: 'var(--bm-fg-muted)',
-        anchor: 'start',
-      }),
-    );
 
-    readLiveTotal?.set(total.toFixed(3));
-    readLiveBound?.set(geometricSum(liveEpsilon, liveCount).toFixed(3));
+    readLiveTotal?.set(total.toFixed(2));
   };
 
   return lesson(
@@ -386,7 +335,7 @@ export function createViz() {
         });
         readCount = readout(host, { label: '区间个数' });
         readTotal = readout(host, { label: '总长 Σ|Iₖ|' });
-        hint(host, '可数集的外测度可以是 0，哪怕它稠密；区间 [0,1] 的外测度只能是 1。');
+        hint(host, '顺着三幕看：稠密的点、可盖住的点、盖不住的区间。');
       },
       update(t) {
         draw(t);
@@ -435,8 +384,7 @@ export function createViz() {
           },
         });
         readLiveTotal = readout(host, { label: '总长 Σ' });
-        readLiveBound = readout(host, { label: '上限 ε(1−2⁻ⁿ)' });
-        hint(host, '点数再多，总长也只会趋近 ε 而不会超过它；ε 任意，所以下确界是 0。');
+        hint(host, '拖 $\\varepsilon$ 与点数，看总长条始终不到 $\\varepsilon$。');
         drawLive();
       },
       update() {

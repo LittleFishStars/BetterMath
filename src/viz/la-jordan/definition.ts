@@ -140,7 +140,7 @@ export function createViz() {
 
     plot.text(-4.3, 0.28, '不变方向 e₁', {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-muted)',
     });
 
@@ -152,7 +152,7 @@ export function createViz() {
       });
       plot.text(1.1, shearAmount * 0.5 + 0.15, `n = ${n.toFixed(1)}`, {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
     }
@@ -204,7 +204,7 @@ export function createViz() {
     });
     plot.text(-1.3, 2.25, fam.epsilon < 1e-9 ? '每个方向都是特征方向' : '只剩 e₁ 一个特征方向', {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-muted)',
     });
 
@@ -222,8 +222,8 @@ export function createViz() {
       intro: '两个特征值都是 2，但特征方向只有一条：另一个方向被剪切推走。',
       seconds: [2.8, 4.8],
       captions: [
-        'e₁ 是特征向量；e₂ 的像多出水平分量：A e₂ = e₁ + 2e₂。',
-        '除掉整体缩放 2ⁿ：剪切量 n/2 随 n 线性增长，这个 1 消不掉。',
+        'Jordan 块 J 只有一条特征方向：e₂ 的像多出一个水平分量。',
+        '除掉整体缩放 2ⁿ，剩下纯剪切：剪切量随 n 线性增长。',
       ],
       columns: 1,
       mountFigure(host) {
@@ -246,7 +246,7 @@ export function createViz() {
           n: readout(host, { label: '幂次 n', value: '1.0' }),
           shear: readout(host, { label: '超对角元', value: '1.00' }),
         };
-        hint(host, '特征值 2 的代数重数是 2，几何重数只有 1。');
+        hint(host, '拖动幂次 n，看剪切量读数随 n 线性增大。');
         drawPower(0);
       },
       update(t) {
@@ -301,7 +301,7 @@ export function createViz() {
             drawFamily();
           },
         });
-        hint(host, 'ε 任意小都不行：不可对角化的矩阵可以在任意近处找到。');
+        hint(host, '把 ε 从 0 拖开一点，特征方向数立刻掉到 1。');
         drawFamily();
       },
       update() {

@@ -18,7 +18,6 @@ import { Scene3D } from '../kit/three';
 import {
   A,
   B,
-  CENTROID_DEPTH,
   DEPTH,
   FLAT_GAP,
   FORCE,
@@ -68,7 +67,6 @@ export function createViz() {
   // ── 一、母线转一圈 ─────────────────────────────────────
   let sceneA: Scene3D | null = null;
   let lastTA = 0;
-  let readBandA: ReturnType<typeof readout> | null = null;
   let readSumA: ReturnType<typeof readout> | null = null;
   let readErrA: ReturnType<typeof readout> | null = null;
 
@@ -173,7 +171,6 @@ export function createViz() {
 
     scene.end();
 
-    readBandA?.set(String(n));
     readSumA?.set(fmt(frustumSum(n), 3));
     readErrA?.set(`${fmt(frustumError(n) * 100, 2)}%`);
   };
@@ -244,19 +241,13 @@ export function createViz() {
         opacity: meanAlpha,
       });
       if (meanAlpha > 0.55) {
-        plot.text(b * 0.5, mean + 0.32, `平均力 F̄ = ${fmt(mean, 2)} N`, {
+        plot.text(b * 0.5, mean + 0.32, '平均力 F̄', {
           anchor: 'middle',
           size: 14,
           color: 'var(--bm-fg-strong)',
         });
       }
     }
-
-    plot.textAt(plot.width - 34, 30, `W = ${fmt(forceWork(b), 3)} J`, {
-      anchor: 'end',
-      size: 14,
-      color: 'var(--bm-accent)',
-    });
 
     readWB?.set(fmt(forceWork(b), 3));
     readMeanB?.set(fmt(mean, 2));
@@ -323,7 +314,7 @@ export function createViz() {
       rx: 1,
     });
     const labelY = -(stripDepth + thick / 2);
-    plot.text(wStrip / 2 + 0.12, labelY, `dF = ${fmt(stripForce(stripDepth), 0)} N/m × dd`, {
+    plot.text(wStrip / 2 + 0.12, labelY, 'dF', {
       anchor: 'start',
       size: 12,
       color: 'var(--bm-fg-strong)',
@@ -333,7 +324,7 @@ export function createViz() {
       plot.textAt(
         plot.sx(0),
         plot.sy(-DEPTH) + 46,
-        `总压力 F = ρg∫₀³ y·w(y) dy = ${fmt(PRESSURE / 1000, 1)} kN`,
+        `总压力 F ≈ ${fmt(PRESSURE / 1000, 1)} kN`,
         { anchor: 'middle', size: 14, color: 'var(--bm-accent)' },
       );
     }
@@ -350,7 +341,7 @@ export function createViz() {
       captions: [
         '先只看母线：它离转轴的距离，就是每一圈的半径。',
         '转到哪儿，母线就画出一个圆 —— 转满 $2\\pi$，围成一张曲面。',
-        '切成细环带，每条摊开是梯形：底 $2\\pi y$，斜高 $ds$。',
+        '把曲面切成细环带，每条摊开近似一个梯形。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -365,8 +356,7 @@ export function createViz() {
           body: '每条环带摊开近似一个梯形：底边长是周长 $2\\pi y$，高是母线上的斜边 $ds$。',
           formula: "S=2\\pi\\int_a^b y\\sqrt{1+y'^2}\\,dx",
         });
-        readBandA = readout(host, { label: '环带数 n', value: '1' });
-        readSumA = readout(host, { label: '环带之和', value: '—' });
+        readSumA = readout(host, { label: 'n 条环带之和', value: '—' });
         readErrA = readout(host, { label: '与精确值相差', value: '—' });
         hint(
           host,
@@ -467,10 +457,7 @@ export function createViz() {
             drawC(lastTC);
           },
         });
-        hint(
-          host,
-          `闸门形心在 ${fmt(CENTROID_DEPTH, 3)} m 深处：$F=\\rho g\\,\\bar y\\,A$ 与逐条累加结果相同。`,
-        );
+        hint(host, '拖深度 $d$：压强随深度变大，这条窄带的受力跟着变。');
         drawC(0);
       },
       update(t) {

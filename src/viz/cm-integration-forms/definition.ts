@@ -204,7 +204,6 @@ export function createViz() {
 
   let readSum: ReturnType<typeof readout> | null = null;
   let readExact: ReturnType<typeof readout> | null = null;
-  let readErr: ReturnType<typeof readout> | null = null;
 
   /** 窄屏判定：与 CSS 的媒体查询同一条件，两套布局只画当前可见的那套 */
   const narrowMq =
@@ -450,14 +449,14 @@ export function createViz() {
     // 标题
     svgText(svg, dpx(0.5), dpy(1) - 20, 'D', {
       anchor: 'middle',
-      size: 22,
+      size: 20,
       color: 'var(--bm-fg-strong)',
       italic: true,
       weight: 600,
     });
     svgText(svg, mpx(0.75), mpy(1) - 20, 'M', {
       anchor: 'middle',
-      size: 22,
+      size: 20,
       color: 'var(--bm-fg-strong)',
       italic: true,
       weight: 600,
@@ -568,9 +567,8 @@ export function createViz() {
     const sum = pullbackSum(currentN(t));
     readSum?.set(sum.toFixed(3));
     readExact?.set(EXACT_PULLBACK.toFixed(2));
-    const err = EXACT_PULLBACK - sum;
-    readErr?.set(`${err.toFixed(3)}（${((err / EXACT_PULLBACK) * 100).toFixed(1)}%）`);
   };
+
 
   // ══ 第二节：定向决定符号 ══════════════════════════════════
   let plotB: Plot | null = null;
@@ -653,7 +651,7 @@ export function createViz() {
       const spot = SIDE_LABEL[side];
       plot.text(spot.pos[0], spot.pos[1], `${side} ${fmtSigned(edge.value)}`, {
         anchor: spot.anchor,
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
     }
@@ -717,7 +715,7 @@ export function createViz() {
     const areaValue = regionSum(REGION_N, dir);
     plot.text(0.5, 0.87, fmtSigned(areaValue), {
       anchor: 'middle',
-      size: 19,
+      size: 14,
       color: 'var(--bm-fg-strong)',
     });
     plot.text(0.5, 0.74, '∫ dω', {
@@ -727,7 +725,7 @@ export function createViz() {
     });
     plot.text(0.5, -0.24, `∮ ω = ${fmtSigned(edges.total)}`, {
       anchor: 'middle',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-strong)',
     });
 
@@ -788,9 +786,7 @@ export function createViz() {
         bar.style.overflowX = 'auto';
         bar.style.overflowY = 'hidden';
         bar.style.padding = '0.4rem 0 0.1rem';
-        const barText =
-          '拉回：$\\varphi^{*}\\omega=J\\,du\\wedge dv$　·　' +
-          '$\\int_M dx\\wedge dy=\\iint_D J\\,du\\,dv=\\frac{5}{4}$';
+        const barText = '$\\int_M dx\\wedge dy=\\iint_D J\\,du\\,dv=\\frac{5}{4}$';
         bar.innerHTML = renderMathText(barText);
         host.append(bar);
         void preloadMath().then(() => {
@@ -822,7 +818,6 @@ export function createViz() {
         });
         readSum = readout(host, { label: '数值和 Σ J·Δu²' });
         readExact = readout(host, { label: '精确积分值' });
-        readErr = readout(host, { label: '还差多少' });
         legend(host, [
           { color: rgba(PALETTE.accent, 0.14), label: 'J 小：格子被压缩' },
           { color: rgba(PALETTE.accent, 0.54), label: 'J 大：格子被拉开' },

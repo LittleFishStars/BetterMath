@@ -18,6 +18,9 @@ import { DEMO, DEMO_K, DEMO_XI, cauchyXi, df, f, g, lagrangeXi, secantSlope } fr
 const TIMER = timing([2.6, 4.2, 4.0]);
 const ENDS = TIMER.ends;
 
+/** 数字取干净值：整数直接给，小数统一两位并标「≈」 */
+const fmt = (x: number): string => (Number.isInteger(x) ? String(x) : `≈${x.toFixed(2)}`);
+
 function clipLine(
   x0: number,
   y0: number,
@@ -72,7 +75,6 @@ export function createViz() {
   let plot1: Plot | null = null;
   let readK: ReturnType<typeof readout> | null = null;
   let readXi: ReturnType<typeof readout> | null = null;
-  let readSlope: ReturnType<typeof readout> | null = null;
 
   const drawFirst = (t: number): void => {
     if (!plot1) return;
@@ -120,9 +122,8 @@ export function createViz() {
     plot1.dot(xi, xiY, { r: 5, fill: 'var(--bm-chart-fill)' });
     plot1.text(xi + 0.06, xiY + 0.25, 'ξ', { anchor: 'start', size: 12, color: 'var(--bm-fg-strong)' });
 
-    readK?.set(k.toFixed(3));
-    readXi?.set(xi.toFixed(4));
-    readSlope?.set(slope.toFixed(4));
+    readK?.set(fmt(k));
+    readXi?.set(fmt(xi));
   };
 
   // ── 第二节：交互 ─────────────────────────────────────────
@@ -162,9 +163,9 @@ export function createViz() {
       plot2.dot(b, f(b), { r: 4, fill: 'var(--bm-chart-dot)' });
       plot2.dot(xi, f(xi), { r: 5, fill: 'var(--bm-chart-fill)' });
       plot2.text(xi + 0.06, f(xi) - 0.5, 'ξ', { anchor: 'start', size: 12 });
-      readXi2?.set(xi.toFixed(4));
-      readK2?.set(k.toFixed(4));
-      readS2?.set(df(xi).toFixed(4));
+      readXi2?.set(fmt(xi));
+      readK2?.set(fmt(k));
+      readS2?.set(fmt(df(xi)));
     } else {
       const xi = cauchyXi(a, b);
       const ua = g(a);
@@ -197,9 +198,9 @@ export function createViz() {
         dash: '3 4',
       });
       plot2.text(g(xi) + 0.12, f(xi) + 0.5, 'ξ', { anchor: 'start', size: 12 });
-      readXi2?.set(xi.toFixed(4));
-      readK2?.set(chord.toFixed(4));
-      readS2?.set(tangent.toFixed(4));
+        readXi2?.set(fmt(xi));
+        readK2?.set(fmt(chord));
+        readS2?.set(fmt(tangent));
     }
   };
 
@@ -227,8 +228,7 @@ export function createViz() {
         });
         readK = readout(host, { label: '割线斜率 k' });
         readXi = readout(host, { label: '中值点 ξ' });
-        readSlope = readout(host, { label: '平移后曲线的切线斜率' });
-        hint(host, '$f(x)=x^3-3x+1$ 在 $[0,2]$ 上，$k=1$，$\\xi=\\sqrt{4/3}$。');
+        hint(host, '注意端点 A、B 同高时，中间切线正好与割线平行。');
       },
       update(t) {
         drawFirst(t);
@@ -279,8 +279,8 @@ export function createViz() {
         });
         readXi2 = readout(host, { label: '中值点 ξ' });
         readK2 = readout(host, { label: '割线斜率' });
-        readS2 = readout(host, { label: "切线斜率 f'(ξ)" });
-        hint(host, '柯西模式画的是 $(g(x),f(x))$，$g(x)=x^2$；斜率之比仍相等。');
+        readS2 = readout(host, { label: '切线斜率' });
+        hint(host, '切到柯西模式，横轴换成 $u=x^2$；拖 $a$、$b$，比较割线斜率与切线斜率之比。');
         drawSecond();
       },
       update() {

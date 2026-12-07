@@ -133,7 +133,7 @@ export function createViz() {
     // 左上角：形态名
     plot.text(-VIEW + 0.15, VIEW - 0.2, info.name, {
       anchor: 'start',
-      size: 15,
+      size: 14,
       color: 'var(--bm-fg-strong)',
     });
 
@@ -191,9 +191,9 @@ export function createViz() {
       dash: '2 5',
     });
 
-    p.text(-3.5, 4.5, '鞍点 Δ<0', { anchor: 'start', size: 15, color: 'var(--bm-fg-muted)' });
-    p.text(-4.5, 2.1, '稳定', { anchor: 'start', size: 15, color: 'var(--bm-fg-muted)' });
-    p.text(1.3, 2.1, '不稳定', { anchor: 'start', size: 15, color: 'var(--bm-fg-muted)' });
+    p.text(-3.5, 4.5, '鞍点 Δ<0', { anchor: 'start', size: 14, color: 'var(--bm-fg-muted)' });
+    p.text(-4.5, 2.1, '稳定', { anchor: 'start', size: 14, color: 'var(--bm-fg-muted)' });
+    p.text(1.3, 2.1, '不稳定', { anchor: 'start', size: 14, color: 'var(--bm-fg-muted)' });
 
     p.dot(trace, det, { r: 6, fill: 'var(--bm-accent)' });
     const e = eigen(m);
@@ -206,7 +206,7 @@ export function createViz() {
       -4.5,
       -3.3,
       e.im > 1e-9 ? '抛物线下方：复根，绕圈' : '抛物线上方：两个实根',
-      { anchor: 'start', size: 13, color: 'var(--bm-fg-muted)' },
+      { anchor: 'start', size: 12, color: 'var(--bm-fg-muted)' },
     );
   };
 
@@ -324,7 +324,7 @@ export function createViz() {
 
       hint(
         host,
-        '沿轨迹走：焦点每转一圈半径乘 $e^{2\\pi a/|b|}$。$a<0$ 收，$a=0$ 闭，$a>0$ 散。',
+        '拖画布上的 $x$，或调 $a$、$b$，看平衡点在焦点与中心之间怎样切换。',
       );
       const note = document.createElement('p');
       note.className = 'kit-hint';

@@ -120,9 +120,9 @@ export function createViz() {
       });
     }
 
-    readX.node?.set(x.toFixed(3));
-    readV.node?.set(v.toFixed(3));
-    readT.node?.set(T.toFixed(3));
+    readX.node?.set(x.toFixed(2));
+    readV.node?.set(v.toFixed(2));
+    readT.node?.set(T.toFixed(2));
   };
 
   // ── 第二节：能量守恒 ─────────────────────────────────────
@@ -208,9 +208,9 @@ export function createViz() {
       }
     }
 
-    readK.node?.set(ek.toFixed(3));
-    readP.node?.set(ep.toFixed(3));
-    readE.node?.set(et.toFixed(3));
+    readK.node?.set(ek.toFixed(2));
+    readP.node?.set(ep.toFixed(2));
+    readE.node?.set(et.toFixed(2));
     // 守恒误差：Ek+Ep 与 E 的相对偏差（理想为 0，仅此处用暖色语义）
     const err = Math.abs(ek + ep - et) / et;
     readErr.node?.set((err * 100).toFixed(2) + '%');
@@ -247,7 +247,7 @@ export function createViz() {
         readX.node = readout(host, { label: '位移 x' });
         readV.node = readout(host, { label: '速度 v' });
         readT.node = readout(host, { label: '周期 T' });
-        hint(host, '振幅变大，曲线变高、质点走得更远；周期不变。');
+        hint(host, '拖振幅 A，看曲线变高、质点走得更远；周期 T 变不变？');
         card(host, {
           title: '振动方程',
           body: '简谐运动是匀速圆周运动在轴上的投影。',
@@ -287,7 +287,7 @@ export function createViz() {
         readP.node = readout(host, { label: '势能 Ep' });
         readE.node = readout(host, { label: '总能 E' });
         readErr.node = readout(host, { label: '守恒偏差' });
-        hint(host, '平衡点动能最大、势能为零；端点则相反。');
+        hint(host, '拖时间轴，看动能与势能两根柱子如何一升一降。');
         card(host, {
           title: '能量守恒',
           body: '动能与势能相互转化，总量只由振幅决定。',

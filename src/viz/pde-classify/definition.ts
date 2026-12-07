@@ -93,7 +93,8 @@ function buildSectionA(host: HTMLElement): SectionA {
         y1: ay(i * 0.6),
         x2: ax(2.4),
         y2: ay(i * 0.6),
-        stroke: 'rgba(90, 107, 130, 0.10)',
+        stroke: 'var(--bm-chart-axis)',
+        opacity: 0.1,
         'stroke-width': 1,
       }),
       el('line', {
@@ -101,7 +102,8 @@ function buildSectionA(host: HTMLElement): SectionA {
         y1: ay(-2.4),
         x2: ax(i * 0.6),
         y2: ay(2.4),
-        stroke: 'rgba(90, 107, 130, 0.10)',
+        stroke: 'var(--bm-chart-axis)',
+        opacity: 0.1,
         'stroke-width': 1,
       }),
     );
@@ -126,11 +128,11 @@ function buildSectionA(host: HTMLElement): SectionA {
       width: 178,
       height: 62,
       rx: 16,
-      fill: 'rgba(28, 111, 196, 0.07)',
+      fill: 'var(--bm-bg-surface)',
     }),
   );
   const readoutEl = text(34, 38, '', { anchor: 'start', size: 12, fill: 'var(--bm-fg-muted)' });
-  const discText = text(34, 64, '', { anchor: 'start', size: 20, fill: 'var(--bm-fg-strong)', weight: 600 });
+  const discText = text(34, 64, '', { anchor: 'start', size: 14, fill: 'var(--bm-fg-strong)', weight: 600 });
   plate.append(readoutEl, discText);
   svg.append(plate);
 
@@ -259,7 +261,7 @@ function buildSectionB(host: HTMLElement): SectionB {
   const region = el('path', {
     d: `M ${bx(0)} ${by(0)} L ${bx(DOM)} ${by(0)} L ${bx(DOM)} ${by(DOM)} L ${bx(0)} ${by(DOM)} Z
         M ${bx(0)} ${by(0)} L ${bx(-DOM)} ${by(0)} L ${bx(-DOM)} ${by(-DOM)} L ${bx(0)} ${by(-DOM)} Z`,
-    fill: 'rgba(28, 111, 196, 0.07)',
+    fill: 'var(--bm-brand-a05)',
   });
   region.setAttribute('fill-rule', 'nonzero');
   const curve = el('path', {
@@ -298,7 +300,7 @@ function buildSectionB(host: HTMLElement): SectionB {
     cy: by(1),
     r: 8,
     fill: 'var(--bm-accent)',
-    stroke: 'rgba(255, 255, 255, 0.9)',
+    stroke: 'var(--bm-bg-canvas)',
     'stroke-width': 2,
   });
   guide.append(point);
@@ -316,17 +318,17 @@ function drawSectionB(sec: SectionB, a: number, c: number): void {
       cx: bx(a),
       cy: by(c),
       r: 14,
-      fill: 'rgba(28, 111, 196, 0.14)',
+      fill: 'var(--bm-chart-area)',
     }),
     el('circle', {
       cx: bx(a),
       cy: by(c),
       r: 8,
       fill: 'var(--bm-accent)',
-      stroke: 'rgba(255, 255, 255, 0.9)',
+      stroke: 'var(--bm-bg-canvas)',
       'stroke-width': 2,
     }),
-    text(bx(a) + 16, by(c) - 12, `(${a.toFixed(2)}, ${c.toFixed(2)})`, {
+    text(bx(a) + 16, by(c) - 12, `(${Number(a.toFixed(2))}, ${Number(c.toFixed(2))})`, {
       anchor: 'start',
       size: 11,
       fill: 'var(--bm-accent)',
@@ -357,7 +359,7 @@ export function createViz() {
     if (!secB) return;
     drawSectionB(secB, coeffA, coeffC);
     const info = classify({ a: coeffA, b: 0, c: coeffC });
-    readDisc?.set(info.disc.toFixed(3));
+    readDisc?.set(info.disc.toFixed(2));
     readKind?.set(`${KIND_LABEL[info.kind]} · ${kindHint(info.kind)}`);
     if (kindBadge) {
       kindBadge.textContent = KIND_LABEL[info.kind];
@@ -387,14 +389,10 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '判别式',
-          body: '三种符号对应三类方程：椭圆、抛物、双曲。',
+          body: '$\\Delta<0$ Laplace；$\\Delta=0$ 热方程；$\\Delta>0$ 波动方程。',
           formula: '\\Delta=B^{2}-AC',
         });
-        card(host, {
-          title: '三类代表',
-          body: '$\\Delta<0$ Laplace；$\\Delta=0$ 热方程；$\\Delta>0$ 波动方程。',
-        });
-        hint(host, '特征线方向是 $dy/dx=(B\\pm\\sqrt{\\Delta})/A$：$\\Delta<0$ 时根是虚数。');
+        hint(host, '看左上角判别式读数：它从 $-1$ 升到 $0$ 再到 $1$，特征线从无到一族再到两族。');
       },
       update(t) {
         lastTA = t;
@@ -424,7 +422,7 @@ export function createViz() {
           max: 2.2,
           step: 0.02,
           value: coeffA,
-          format: (v) => v.toFixed(2),
+          format: (v) => String(Number(v.toFixed(2))),
           onInput(value) {
             coeffA = value;
             redrawB();
@@ -436,14 +434,14 @@ export function createViz() {
           max: 2.2,
           step: 0.02,
           value: coeffC,
-          format: (v) => v.toFixed(2),
+          format: (v) => String(Number(v.toFixed(2))),
           onInput(value) {
             coeffC = value;
             redrawB();
           },
         });
         kindBadge = badge(host, 'accent');
-        hint(host, '落在两轴之一就是抛物型（$AC=0$）；角落 $A=C=0$ 时主部退化成 $u_{xy}$，也归抛物。');
+        hint(host, '看平面上的点落在哪个象限，分类读数就跟着变。');
       },
       update() {
         // 无时间轴：状态由滑杆驱动

@@ -118,9 +118,9 @@ export function createViz() {
         card(host, {
           title: 'Pascal 定理',
           body: '内接六边形的三对对边交点共线。',
-          formula: 'X=AB\\cap DE,\\ Y=BC\\cap EF',
+          formula: 'X=AB\\cap DE,\\;Y=BC\\cap EF,\\;Z=CD\\cap FA',
         });
-        hint(host, '拖动下一节的顶点，共线依然成立。');
+        hint(host, '拖下一节的顶点 $C$，看三交点是否仍共线。');
       },
       update(_t, phase) {
         const plot = stage;
@@ -223,7 +223,7 @@ export function createViz() {
         });
         residualRead = readout(host, {
           label: '共线残差',
-          hint: '浮点误差量级，恒为 0',
+          hint: '浮点残差，越接近 0 越共线',
         });
         drawLab();
       },

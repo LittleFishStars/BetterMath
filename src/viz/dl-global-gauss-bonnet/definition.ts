@@ -106,8 +106,8 @@ export function createViz() {
       }
     }
 
-    if (index === 0 || index === 2) view.label(torusPoint(0.9, 0), '+4π', { color: PALETTE.strong, size: 13 });
-    if (index === 1 || index === 2) view.label(torusPoint(0.9, Math.PI), '−4π', { color: PALETTE.strong, size: 13 });
+    if (index === 0 || index === 2) view.label(torusPoint(0.9, 0), '+4π', { color: PALETTE.strong, size: 14 });
+    if (index === 1 || index === 2) view.label(torusPoint(0.9, Math.PI), '−4π', { color: PALETTE.strong, size: 14 });
 
     view.end();
 
@@ -166,14 +166,14 @@ export function createViz() {
           if (row < col) {
             view.text(x + (CELL - 6) / 2, HEIGHT - (y + CELL / 2 - 5), String(value), {
               anchor: 'middle',
-              size: 17,
+              size: 16,
               color: 'var(--bm-fg-strong)',
             });
           }
         } else {
           view.text(x + (CELL - 6) / 2, HEIGHT - (y + CELL / 2 - 5), '0', {
             anchor: 'middle',
-            size: 15,
+            size: 14,
             color: 'var(--bm-fg-muted)',
           });
         }
@@ -184,12 +184,12 @@ export function createViz() {
     for (let i = 0; i < 4; i += 1) {
       view.text(GRID_X + i * CELL + (CELL - 6) / 2, HEIGHT - (GRID_Y - 16), String(i + 1), {
         anchor: 'middle',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
       view.text(GRID_X - 18, HEIGHT - (GRID_Y + i * CELL + CELL / 2), String(i + 1), {
         anchor: 'end',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
     }
@@ -216,7 +216,7 @@ export function createViz() {
       GRID_X,
       HEIGHT - lineY,
       `Pf = ${parts.length ? parts.join('  ').replace(/^\+ /, '') : '0'} = ${pf}`,
-      { anchor: 'start', size: 15, color: 'var(--bm-fg-strong)' },
+      { anchor: 'start', size: 14, color: 'var(--bm-fg-strong)' },
     );
 
     const det = determinant(skew4(EXAMPLE));
@@ -269,7 +269,7 @@ export function createViz() {
           inner: readout(host, { label: '内套 ∫K dA' }),
           total: readout(host, { label: '合计' }),
         };
-        hint(host, '同样的一整块球面只有正曲率，积出来 $4\\pi = 2\\pi\\cdot 2$ —— 拓扑不同，总数就不同。');
+        hint(host, '拖动画面转视角：外套鼓、内套凹，分界是两条中性圆。');
         drawTorus(0);
       },
       update(t) {

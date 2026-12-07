@@ -84,7 +84,7 @@ const DEFECT = Math.abs(
 const DEFECT_DEG = (DEFECT * 180) / Math.PI;
 
 const ARROW = 0.52;
-const deg = (rad: number): string => `${((Math.abs(rad) * 180) / Math.PI).toFixed(1)}°`;
+const deg = (rad: number): string => `${((Math.abs(rad) * 180) / Math.PI).toFixed(2)}°`;
 
 /** 球面底图：每节都画，它同时负责把自动取景稳定住 */
 function paintSphere(scene: Scene3D): void {
@@ -168,7 +168,7 @@ export function createViz() {
         const off = tangentDir(Q_TH, Q_PH, V0);
         scene.label(add3(q, scale3(off, 0.3)), '?', {
           color: PALETTE.muted,
-          size: 18,
+          size: 14,
         });
       }
     } else if (index === 1) {
@@ -201,15 +201,15 @@ export function createViz() {
       frameArrow(scene, lastB, PALETTE.strong, 1, 2.4, ARROW * 1.2);
       scene.label(add3(lastA.p, scale3(lastA.dir, ARROW * 1.34)), '甲', {
         color: PALETTE.accent,
-        size: 13,
+        size: 14,
       });
       scene.label(add3(lastB.p, scale3(lastB.dir, ARROW * 1.42)), '乙', {
         color: PALETTE.strong,
-        size: 13,
+        size: 14,
       });
       scene.label(spherePoint(P_TH, P_PH), 'P', { color: PALETTE.muted, size: 12 });
       scene.label(spherePoint(Q_TH, Q_PH), 'Q', { color: PALETTE.muted, size: 12 });
-      defectRead?.set(`甲乙相差 ${DEFECT_DEG.toFixed(1)}°`);
+      defectRead?.set(`甲乙相差 ≈${DEFECT_DEG.toFixed(2)}°`);
     }
 
     scene.end();
@@ -331,7 +331,7 @@ export function createViz() {
 
     // 切向（速度）与协变加速度
     scene.arrow(p, add3(p, scale3(ep, 0.62)), { color: PALETTE.accent, width: 2.6 });
-    scene.label(add3(p, scale3(ep, 0.72)), 'v', { color: PALETTE.accent, size: 13 });
+    scene.label(add3(p, scale3(ep, 0.72)), 'v', { color: PALETTE.accent, size: 14 });
 
     const kappa = Math.abs(geodesicCurvature(theta));
     const grow = index === 2 ? smoothstep(0.05, 0.5, local) : 1;
@@ -345,10 +345,10 @@ export function createViz() {
       });
       scene.label(add3(p, scale3(dir, 0.9 * Math.min(1.2, kappa) * grow)), 'a', {
         color: PALETTE.strong,
-        size: 13,
+        size: 14,
       });
     } else {
-      scene.label(p, 'a = 0', { color: PALETTE.strong, size: 13 });
+      scene.label(p, 'a = 0', { color: PALETTE.strong, size: 14 });
     }
 
     scene.point(p, { color: PALETTE.strong, radius: 3.6 });
@@ -366,7 +366,7 @@ export function createViz() {
       captions: [
         'P 上有一支 $v$，Q 上也想有一支 —— 可两处的切平面不同，方向没法直接比。',
         '沿经线搬：$v$ 与经线的夹角一路不变，这就是「不自己转」的朴素版本。',
-        '换条路（先沿纬线）：同样到 Q，方向却差了 $33^\\circ$ —— 平行移动依赖路径。',
+        '换条路（先沿纬线）：同样到 Q，方向却差了 $\\approx 32.94^\\circ$ —— 平行移动依赖路径。',
       ],
       pauseAtSegments: [0, 1],
       columns: 1,
@@ -378,7 +378,7 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '联络是什么',
-          body: '它只规定一件事：沿曲线的切向量该往哪儿变。写成方程就是 $\\nabla_{\\dot\\gamma}v=0$。',
+          body: '它只规定一件事：沿曲线的切向量该往哪儿变。',
           formula: '\\nabla_{\\dot\\gamma} v=\\Bigl(\\tfrac{dv^k}{dt}+\\Gamma^k_{ij}v^i\\dot\\gamma^{\,j}\\Bigr)\\partial_k=0',
         });
         defectRead = readout(host, {
@@ -388,7 +388,7 @@ export function createViz() {
         });
         hint(
           host,
-          '围出来的那块面积是 $\\tfrac{\\pi}{2}(\\cos 30^\\circ-\\cos 60^\\circ)=0.575$，正好等于这个差角（弧度）。',
+          '拖回这一幕重播：比较甲、乙两支箭头在 Q 点的指向。',
         );
         drawOne(0);
       },
@@ -402,7 +402,7 @@ export function createViz() {
       seconds: TWO_SECONDS,
       captions: [
         '沿赤道绕一圈：向量原样回来，转角是 $0^\\circ$。',
-        '换到 $45^\\circ$ 纬线：绕一圈回来，方向已经转了 $105^\\circ$。',
+        '换到 $45^\\circ$ 纬线：绕一圈回来，方向已经转了 $\\approx 105.44^\\circ$。',
         '围住的面积越大，转角越大 —— 这个差角就是曲率的宏观版本。',
       ],
       pauseAtSegments: [0, 1],
@@ -415,7 +415,7 @@ export function createViz() {
       mountPanel(host, ctx) {
         card(host, {
           title: '和乐 = 围住的面积',
-          body: '球面上绕一圈转过的角，等于这一圈围出的球冠的立体角 $2\\pi(1-\\cos\\theta)$。',
+          body: '球面上绕一圈转过的角，等于这一圈围出的球冠立体角；读数按 $\\bmod 2\\pi$ 折回。',
           formula: '\\oint\\omega^{1}_{\\,2}=\\iint K\\,dA',
         });
         turnRead = readout(host, { label: '绕一圈的转角', value: '—', hint: '赤道上为 0' });
@@ -433,7 +433,7 @@ export function createViz() {
             drawTwo(lastTwo);
           },
         });
-        hint(host, '转角只能读到 $\\bmod 2\\pi$ —— 转了两圈半，看上去就是半圈。');
+        hint(host, '拖 $\\theta$，看转角与球冠面积一起变。');
         drawTwo(0);
       },
       update(t) {
@@ -480,7 +480,7 @@ export function createViz() {
             drawThree(lastThree);
           },
         });
-        hint(host, '赤道上 $\\Gamma$ 并不全为零，但这条曲线的测地曲率是零 —— 联络与曲率是两回事。');
+        hint(host, '拖 $\\theta$，看加速度箭头缩成一点（$a=0$）时就是测地线。');
         drawThree(0);
       },
       update(t) {

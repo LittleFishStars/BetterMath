@@ -180,20 +180,20 @@ export function createViz(): VizDefinition {
         outF = readout(host, { label: '接收频率 f′' });
         outLambda = readout(host, { label: '前方波长 λ′' });
         outState = readout(host, { label: '频移方向' });
-        hint(host, 'v_s/v=0.3、v_o/v=0.2 时 f′≈1.71f；负速度表示背离。');
+        hint(host, '拖两个速度与时间滑杆，看波面疏密和 f′ 读数怎么变；负速度表示背离。');
         card(host, { title: '多普勒公式', formula: "f'=f\\frac{v+v_o}{v-v_s}" });
       },
       update() {
         // 无时间轴：由滑杆与自动播放驱动
       },
-      captions: ["$f'=f\\frac{v+v_o}{v-v_s}$：靠近时接收频率升高。"],
+      captions: ["靠近时接收频率升高：$f'=f\\frac{v+v_o}{v-v_s}$。"],
     },
     {
       title: '二、掠过之后骤降',
       intro: '声源经过观察者的一瞬间，波面从压缩变成拉伸，音调突然降低。',
       seconds: [2.6, 3.0, 2.6],
       captions: [
-        "靠近时 $f'=\\frac{f}{1-v_s/v}$，波面被挤密。",
+        "靠近时波面挤密，接收频率 $f'=\\frac{f}{1-v_s/v}$ 升高。",
         '掠过的瞬间，前方压缩变成后方拉伸。',
         "远离后 $f'=\\frac{f}{1+v_s/v}$，频率突降。",
       ],
@@ -217,7 +217,7 @@ export function createViz(): VizDefinition {
           },
         });
         outNow = readout(host, { label: '此刻接收频率' });
-        hint(host, '440 Hz 的声源以 0.35v 掠过：靠近≈677 Hz，远离≈326 Hz。');
+        hint(host, '拖声源速度再播放，看掠过观察者瞬间 f′ 读数怎么跳变。');
         card(host, {
           title: '静止观察者',
           formula: "f'_{\\rm 近}=\\frac{f}{1-\\beta},\\qquad f'_{\\rm 远}=\\frac{f}{1+\\beta}",

@@ -16,7 +16,7 @@ import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
 import { card, hint, readout, slider } from '../kit/panel';
 import { el } from '../svg';
-import { A, B, F, INTEGRAL, MAX, MEAN, MIN, XI, f, gap, rectArea } from './math';
+import { A, B, F, INTEGRAL, MAX, MEAN, MIN, XI, f, gap } from './math';
 
 const SECONDS = [3.0, 3.8, 5.0, 3.6];
 const TIMER = timing(SECONDS);
@@ -41,7 +41,7 @@ function label(plot: Plot, x: number, y: number, text: string, options: LabelOpt
     x: plot.sx(x),
     y: plot.sy(y),
     'text-anchor': options.anchor ?? 'middle',
-    'font-size': options.size ?? 14,
+    'font-size': options.size ?? 12,
     fill: options.color ?? 'var(--bm-fg-default)',
     opacity: options.opacity ?? 1,
   });
@@ -72,8 +72,6 @@ function levelAt(t: number): { index: number; local: number; h: number } {
 
 export function createViz() {
   let plotMain: Plot | null = null;
-  let readH: ReturnType<typeof readout> | null = null;
-  let readRect: ReturnType<typeof readout> | null = null;
   let readGap: ReturnType<typeof readout> | null = null;
 
   // ── 第一节：找那个等面积的高度 ─────────────────────────────
@@ -142,11 +140,6 @@ export function createViz() {
         weight: 600,
         opacity: rectIn,
       });
-      plot.textAt(WIDTH - 34, 30, `矩形 ${fmt(rectArea(h), 2)}`, {
-        anchor: 'end',
-        size: 14,
-        color: 'var(--bm-fg-muted)',
-      });
     }
 
     // 面积读数（曲边梯形本身）
@@ -177,16 +170,13 @@ export function createViz() {
       });
     }
 
-    readH?.set(fmt(h, 3));
-    readRect?.set(fmt(rectArea(h), 3));
-    readGap?.set(`${gap(h) >= 0 ? '+' : '−'}${fmt(Math.abs(gap(h)), 3)}`);
+    const g = gap(h);
+    readGap?.set(Math.abs(g) < 5e-3 ? '0.00' : `${g >= 0 ? '+' : '−'}${fmt(Math.abs(g), 2)}`);
   };
 
   // ── 第二节：区间可加性 ─────────────────────────────────────
   let cut = 1.35;
   let plotAdd: Plot | null = null;
-  let readLeft: ReturnType<typeof readout> | null = null;
-  let readRight: ReturnType<typeof readout> | null = null;
   let readTotal: ReturnType<typeof readout> | null = null;
 
   const drawAdd = (): void => {
@@ -209,15 +199,8 @@ export function createViz() {
     label(plot, cut, -0.14, 'c', { size: 12, color: 'var(--bm-fg-strong)' });
     label(plot, (A + cut) / 2, 0.35, `左 ${fmt(left, 2)}`, { size: 12, color: 'var(--bm-fg-strong)' });
     label(plot, (cut + B) / 2, 0.35, `右 ${fmt(right, 2)}`, { size: 12, color: 'var(--bm-fg-strong)' });
-    plot.textAt(WIDTH - 34, 30, `左 + 右 = ${fmt(left + right, 3)}`, {
-      anchor: 'end',
-      size: 14,
-      color: 'var(--bm-accent)',
-    });
 
-    readLeft?.set(fmt(left, 3));
-    readRight?.set(fmt(right, 3));
-    readTotal?.set(fmt(left + right, 3));
+    readTotal?.set(fmt(left + right, 2));
   };
 
   return lesson(
@@ -226,10 +209,10 @@ export function createViz() {
       intro: '曲边梯形的面积算得出来，可它「平均有多高」？一定存在某个高度，能把它换成矩形。',
       seconds: SECONDS,
       captions: [
-        '面积定下来了，可「平均高度」还是个问号。',
-        '用区间上的最小值、最大值各围一个矩形：面积被它们夹在中间。',
-        '把高度从 $m$ 抬到 $M$：矩形比曲边梯形少了多少，中间必然有一次为零。',
-        '踩到 0 的高度就是 $f(\\xi)$：矩形与曲边梯形面积相等。',
+        '曲边梯形的面积算出来了，可它「平均有多高」还是未知数。',
+        '用最小值 $m$、最大值 $M$ 各围一个矩形：面积被它们夹在中间。',
+        '把高度从 $m$ 抬到 $M$：矩形与曲边梯形的差由负变正，中途必然为零。',
+        '差为零的那个高度就是 $f(\\xi)$：矩形与曲边梯形等面积。',
       ],
       pauseAtSegments: [1, 2],
       columns: 1,
@@ -240,13 +223,11 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '积分中值定理',
-          body: '$f$ 连续时，至少存在一点 $\\xi$，使矩形与曲边梯形等面积。',
-          formula: '\\int_a^b f = f(\\xi)(b-a)',
+          body: '矩形的面积要等于曲边梯形，高度就必须取到 $f$ 的某个函数值。',
+          formula: '\\int_a^b f(x)\\,dx = f(\\xi)(b-a)',
         });
-        readH = readout(host, { label: '矩形高度 h', value: '—' });
-        readRect = readout(host, { label: '矩形面积 h(b−a)', value: '—' });
         readGap = readout(host, { label: '差（矩形 − 曲边梯形）', value: '—' });
-        hint(host, '高度低于平均值时差为负，高于时为正 —— 变号处就是我们要的点。');
+        hint(host, '拖动或播放进度，看「差」何时由负变正。');
         drawMain(0);
       },
       update(t) {
@@ -274,10 +255,8 @@ export function createViz() {
             drawAdd();
           },
         });
-        readLeft = readout(host, { label: '∫ 从 a 到 c', value: fmt(F(cut) - F(A), 3) });
-        readRight = readout(host, { label: '∫ 从 c 到 b', value: fmt(F(B) - F(cut), 3) });
-        readTotal = readout(host, { label: '合计', value: fmt(INTEGRAL, 3) });
-        hint(host, '这就是可加性：$\\int_a^b=\\int_a^c+\\int_c^b$，与 $c$ 取在哪无关。');
+        readTotal = readout(host, { label: '合计', value: fmt(INTEGRAL, 2) });
+        hint(host, '拖动分割点 $c$，看左右两块此消彼长、合计不变。');
         drawAdd();
       },
     },

@@ -131,7 +131,7 @@ export function createViz() {
     // 第四幕：结论式
     const outIn = index === 3 ? smoothstep(0.35, 0.75, local) : 0;
     if (outIn > 0.01) {
-      plot.textAt(WIDTH - 34, 30, `V = π∫ f² dx = ${fmt(VOLUME, 3)}`, {
+      plot.textAt(WIDTH - 34, 30, `V ≈ ${fmt(VOLUME, 3)}`, {
         anchor: 'end',
         size: 14,
         color: 'var(--bm-accent)',
@@ -184,7 +184,7 @@ export function createViz() {
       anchor: 'start',
       color: 'var(--bm-fg-muted)',
     });
-    plot.textAt(WIDTH - 34, 30, `V = 2π∫ x·f dx = ${fmt(SHELL_VOLUME, 3)}`, {
+    plot.textAt(WIDTH - 34, 30, `V ≈ ${fmt(SHELL_VOLUME, 3)}`, {
       anchor: 'end',
       size: 14,
       color: 'var(--bm-accent)',
@@ -222,12 +222,11 @@ export function createViz() {
         card(host, {
           title: '圆盘法',
           body: '第 $i$ 片是一个薄圆柱，体积 $\\pi f(x_i)^2\\Delta x$，全部加起来再让 $\\Delta x\\to 0$。',
-          formula: 'V=\\pi\\int_a^b f(x)^2\\,\\mathrm{d}x',
         });
         readN = readout(host, { label: '片数 n', value: '6' });
         readDisk = readout(host, { label: '圆盘体积 Vₙ', value: '—' });
         readErr = readout(host, { label: '与精确值相差', value: '—' });
-        hint(host, '台阶取的是右端点的高度，所以片数少时体积偏小 —— 暖色缝就是差的来源。');
+        hint(host, '播放到第 2、3 幕：片数增多，暖色误差带变窄，$V_n$ 贴近 $V$。');
         drawMain(0);
       },
       update(t) {
@@ -253,7 +252,6 @@ export function createViz() {
         card(host, {
           title: '壳层法',
           body: '绕 $y$ 轴转时，竖着切更好算：每片壳展开成一块板，体积 $2\\pi x\\,f(x)\\,\\mathrm{d}x$。',
-          formula: 'V=2\\pi\\int_a^b x\\,f(x)\\,\\mathrm{d}x',
         });
         slider(host, {
           label: '薄壳所在的 x',
@@ -269,7 +267,7 @@ export function createViz() {
         });
         readShellX = readout(host, { label: '薄壳所在的 x', value: fmt(0.6, 2) });
         readShellLen = readout(host, { label: '展开后的长 2πx', value: fmt(2 * Math.PI * 0.6, 3) });
-        hint(host, '同一条母线，绕 $x$ 轴用圆盘、绕 $y$ 轴用壳层 —— 选切口比硬算重要。');
+        hint(host, '拖 $x$：看板的长度 $2\\pi x$ 与高 $f(x)$ 一起变。');
         drawShell();
       },
     },

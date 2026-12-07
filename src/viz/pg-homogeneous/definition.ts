@@ -110,7 +110,7 @@ export function createViz() {
         'stroke-linecap': 'round',
       }),
         txt(ax(st.viewHalf) - 6, ay(st.h) - 11, 'ℓ', {
-          size: 18,
+          size: 16,
         color: 'var(--bm-accent)',
         anchor: 'end',
       }),
@@ -121,7 +121,7 @@ export function createViz() {
     const py = ay(st.h);
     root.append(
       el('circle', { cx: px, cy: py, r: 6, fill: 'var(--bm-chart-dot)' }),
-        txt(px, py - 15, 'P', { size: 18, color: 'var(--bm-fg-strong)' }),
+        txt(px, py - 15, 'P', { size: 16, color: 'var(--bm-fg-strong)' }),
         txt(LEFT.cx, 306, `x = ${st.s.toFixed(st.s > 20 ? 0 : 2)}   y = ${st.h.toFixed(2)}`, {
         size: 16,
         color: 'var(--bm-fg-muted)',
@@ -171,7 +171,7 @@ export function createViz() {
             opacity: st.ghostAlpha,
           }),
           txt(gx, gy - 13, '∞', {
-            size: 20,
+            size: 16,
             color: 'var(--bm-accent)',
             alpha: st.ghostAlpha,
           }),
@@ -185,7 +185,7 @@ export function createViz() {
     root.append(
       el('circle', { cx: qx, cy: qy, r: 6, fill: 'var(--bm-chart-dot)', opacity: st.diskAlpha }),
       txt(qx + (diskP.x >= 0 ? 13 : -13), qy - 11, 'P′', {
-        size: 18,
+        size: 16,
         color: 'var(--bm-fg-strong)',
         anchor: diskP.x >= 0 ? 'start' : 'end',
         alpha: st.diskAlpha,
@@ -208,7 +208,7 @@ export function createViz() {
     if (index === 0) {
       return {
         s: lerp(-1.8, 1.8, smoothstep(0, 1, local)),
-        h: 0.38,
+        h: 0.4,
         viewHalf: 2.6,
         diskAlpha: 0,
         ghostAlpha: 0,
@@ -217,7 +217,7 @@ export function createViz() {
     if (index === 1) {
       return {
         s: lerp(1.8, 6, smoothstep(0, 1, local)),
-        h: 0.38,
+        h: 0.4,
         viewHalf: lerp(2.6, 6.9, smoothstep(0, 1, local)),
         diskAlpha: smoothstep(0.05, 0.42, local),
         ghostAlpha: 0,
@@ -225,7 +225,7 @@ export function createViz() {
     }
     return {
       s: lerp(6, 45, smoothstep(0, 1, local)),
-      h: 0.38,
+      h: 0.4,
       viewHalf: lerp(6.9, 52, smoothstep(0, 1, local)),
       diskAlpha: 1,
       ghostAlpha: smoothstep(0.35, 0.9, local),
@@ -233,7 +233,7 @@ export function createViz() {
   }
 
   let liveS = 1.2;
-  let liveH = 0.38;
+  let liveH = 0.4;
   let liveRead: { coord: ReturnType<typeof readout>; z: ReturnType<typeof readout> } | null = null;
 
   function drawLive(): void {
@@ -256,7 +256,7 @@ export function createViz() {
       intro: '齐次坐标 $[x:y:z]$ 把点看成过原点的射线：取 $z>0$ 的半球投到圆盘，边界就是无穷远。',
       seconds: [2.8, 4.0, 4.2],
       captions: [
-        '普通点 $[x:y:1]$ 沿直线越走越远，坐标越来越大。',
+        '仿射点 $[x:y:1]$ 沿直线越走越远，坐标越来越大。',
         '取射线的单位代表投进圆盘：$z>0$ 的点落在内部。',
         '$z\\to 0$ 时点贴上边界 —— 那就是这条直线方向的无穷远点。',
       ],
@@ -278,7 +278,7 @@ export function createViz() {
         depthRead = readout(box, { label: '归一化后的 z' });
         card(box, {
           title: '为什么边界是无穷远',
-          body: '仿射点取 $z=1$；$z$ 越接近 $0$，$[x/z:y/z]$ 就越大。',
+          body: '仿射点取 $z=1$；$z$ 越接近 $0$，点就越远，直到落在边界上。',
           formula: '[x:y:z]=[\\frac{x}{z}:\\frac{y}{z}:1],\\quad z\\neq 0',
         });
         host.append(box);

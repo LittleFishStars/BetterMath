@@ -79,7 +79,7 @@ export function createViz(): VizDefinition {
         x,
         y: y + 5,
         'text-anchor': 'middle',
-        'font-size': 16,
+        'font-size': 14,
         fill: inSubH ? '#ffffff' : PALETTE.default,
         'font-weight': inSubH ? 700 : 500,
         opacity: inSubH || cosetActive ? 1 : 0.55,
@@ -94,7 +94,7 @@ export function createViz(): VizDefinition {
         x: CX,
         y: CY + 4,
         'text-anchor': 'middle',
-        'font-size': 17,
+        'font-size': 16,
         fill: PALETTE.strong,
         'font-weight': 600,
       });
@@ -108,7 +108,7 @@ export function createViz(): VizDefinition {
     intro: '一个 3 阶子群，怎么把 12 个元素整齐地切成 4 块？',
     seconds: [2.8, 5.0, 3.4],
     captions: [
-      '先认出子群 $H=\\langle4\\rangle=\\{0,4,8\\}$，它自己有 3 个元素。',
+      '12 个元素围成一圈；蓝点 $H=\\langle4\\rangle=\\{0,4,8\\}$ 是一个 3 元子群。',
       '每个 g 平移 H 得到一个陪集，4 个陪集把整圈分成等大的 4 块。',
       'Lagrange 定理：$|G|=|H|\\cdot[G:H]$，这里 $12=3\\times4$。',
     ],

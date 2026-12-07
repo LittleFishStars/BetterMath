@@ -41,7 +41,7 @@ function label(plot: Plot, x: number, y: number, text: string, options: LabelOpt
     x: plot.sx(x),
     y: plot.sy(y),
     'text-anchor': options.anchor ?? 'middle',
-    'font-size': options.size ?? 15,
+    'font-size': options.size ?? 14,
     fill: options.color ?? 'var(--bm-fg-default)',
     opacity: options.opacity ?? 1,
   });
@@ -82,13 +82,13 @@ function drawFrame(plot: Plot): void {
     dash: '6 5',
   });
   label(plot, 0.4, 2.16, 'y = √(2 + x)', {
-    size: 15,
+    size: 14,
     anchor: 'start',
     color: 'var(--bm-chart-line)',
     weight: 600,
   });
   label(plot, 2.52, 2.78, 'y = x', {
-    size: 15,
+    size: 14,
     anchor: 'start',
     color: 'var(--bm-fg-muted)',
   });
@@ -134,7 +134,7 @@ export function createViz() {
         opacity: boundIn,
       });
       label(plot, LIMIT - 0.06, 0.28, '上界 2', {
-        size: 16,
+        size: 14,
         anchor: 'end',
         color: 'var(--bm-fg-strong)',
         weight: 600,
@@ -147,7 +147,7 @@ export function createViz() {
     // 起点与当前所在
     plot.dot(1, 0, { r: 4.5, fill: 'var(--bm-chart-dot)' });
     label(plot, 1.14, 0.1, 'x₁', {
-      size: 15,
+      size: 12,
       anchor: 'start',
       color: 'var(--bm-fg-muted)',
     });
@@ -165,7 +165,7 @@ export function createViz() {
         opacity: limitIn,
       });
       label(plot, LIMIT - 0.14, LIMIT + 0.22, 'L = 2', {
-        size: 17,
+        size: 14,
         anchor: 'end',
         color: 'var(--bm-accent)',
         weight: 600,
@@ -176,8 +176,8 @@ export function createViz() {
     // 读数：图形、读数、动画同源 —— 都从同一个 progress 推
     const k = Math.min(STEPS, Math.floor(progress * STEPS));
     const value = iterations(1, STEPS + 1)[k] ?? 1;
-    readX?.set(fmt(value, 4));
-    readGap?.set(fmt(LIMIT - value, 4));
+    readX?.set(fmt(value, 2));
+    readGap?.set(fmt(LIMIT - value, 2));
   };
 
   // ── 第二节：换个起点 ───────────────────────────────────────
@@ -202,7 +202,7 @@ export function createViz() {
       dash: '5 5',
     });
     label(plot, LIMIT + 0.08, 0.3, '2', {
-      size: 16,
+      size: 14,
       anchor: 'start',
       color: 'var(--bm-fg-muted)',
     });
@@ -241,7 +241,7 @@ export function createViz() {
         });
         readX = readout(host, { label: '当前 xₙ', value: '1' });
         readGap = readout(host, { label: '离 2 还差', value: '1' });
-        hint(host, '上界 2 不是算出来的，是从 $x_1<2$ 归纳出来的。');
+        hint(host, '拖进度条，看阶梯一格一格贴近上界 2。');
         drawA(0);
       },
       update(t) {
@@ -250,7 +250,7 @@ export function createViz() {
     },
     {
       title: '换个起点试试',
-      captions: ['无论从下面还是上面出发，阶梯都收向同一个 $L=2$。'],
+      captions: ['换个起点重画蛛网：无论从下方还是上方出发，阶梯都收向同一个 $L=2$。'],
       columns: 1,
       mountFigure(host) {
         plotB = newPlot(host);
@@ -269,8 +269,8 @@ export function createViz() {
             drawStart();
           },
         });
-        readStart = readout(host, { label: 'x₁', value: fmt(start, 2) });
-        readAfter = readout(host, { label: 'x₅', value: fmt(iterations(start, 5)[4] ?? start, 3) });
+        readStart = readout(host, { label: '起点 x₁', value: fmt(start, 2) });
+        readAfter = readout(host, { label: 'x₅（≈）', value: fmt(iterations(start, 5)[4] ?? start, 2) });
         readDir = readout(host, { label: '单调方向', value: start < LIMIT ? '递增' : '递减' });
         hint(host, '把起点拖到 2 以上：数列改成单调递减 —— 定理的镜像版本照样成立。');
         drawStart();

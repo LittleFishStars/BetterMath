@@ -52,7 +52,7 @@ export function createViz(): VizDefinition {
       x: 30,
       y: 40,
       'text-anchor': 'start',
-      'font-size': 18,
+      'font-size': 16,
       fill: PALETTE.strong,
       'font-weight': 600,
     });
@@ -93,7 +93,7 @@ export function createViz(): VizDefinition {
         x,
         y: py + 5,
         'text-anchor': 'middle',
-        'font-size': 15,
+        'font-size': 14,
         fill: isKernel ? '#ffffff' : PALETTE.default,
         'font-weight': isKernel ? 700 : 500,
       });
@@ -125,7 +125,7 @@ export function createViz(): VizDefinition {
         x: R_X,
         y: py + 5,
         'text-anchor': 'middle',
-        'font-size': 16,
+        'font-size': 14,
         fill: PALETTE.strong,
         'font-weight': 700,
       });
@@ -168,7 +168,7 @@ export function createViz(): VizDefinition {
         x: W / 2,
         y: H - 18,
         'text-anchor': 'middle',
-        'font-size': 17,
+        'font-size': 16,
         fill: PALETTE.strong,
         'font-weight': 600,
       });
@@ -186,7 +186,7 @@ export function createViz(): VizDefinition {
     intro: '12 个元素被送进只有 3 个元素的群里，谁和谁挤在了一起？',
     seconds: [2.8, 4.6, 4.2],
     captions: [
-      '同态 $\\varphi(n)=n\\bmod3$ 把 $Z_{12}$ 送进 $Z_3$，每个像都接住 4 个原像。',
+      '同态 $\\varphi(n)=n\\bmod 3$ 把 12 个数压进 3 个位置，每个位置接住 4 个。',
       '映到 $0$ 的 4 个元素就是核 $\\ker\\varphi=\\{0,3,6,9\\}$，一个正规子群。',
       '每条纤维是核的一个陪集；第一同构定理：$Z_{12}/\\ker\\varphi\\cong\\operatorname{im}\\varphi$。',
     ],

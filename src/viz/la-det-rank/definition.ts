@@ -97,16 +97,16 @@ export function createViz() {
     const ledger = [
       { on: true, text: `× |det B| = ${DET_B.toFixed(2)}` },
       { on: index >= 1, text: `× |det A| = ${DET_A.toFixed(2)}` },
-      { on: index >= 2, text: `= |det AB| = ${Math.abs(DET_AB).toFixed(3)}` },
+      { on: index >= 2, text: `= |det AB| = ${Math.abs(DET_AB).toFixed(2)}` },
     ];
     ledger.forEach((line, i) => {
       if (!line.on) return;
-      target.textAt(24, 62 + i * 20, line.text, { size: 13, color: 'var(--bm-fg-default)' });
+      target.textAt(24, 62 + i * 20, line.text, { size: 12, color: 'var(--bm-fg-default)' });
     });
 
     // 当前面积
-    target.textAt(24, 152, `面积 ${Math.abs(det2(current)).toFixed(3)}`, {
-      size: 15,
+    target.textAt(24, 152, `面积 ${Math.abs(det2(current)).toFixed(2)}`, {
+      size: 14,
       color: 'var(--bm-fg-strong)',
       weight: 600,
     });
@@ -146,7 +146,7 @@ export function createViz() {
       width: 2,
       dash: '7 6',
     });
-    target.text(0.14, 1.58, 'ker A', { anchor: 'start', size: 13, color: 'var(--bm-fg-muted)' });
+    target.text(0.14, 1.58, 'ker A', { anchor: 'start', size: 12, color: 'var(--bm-fg-muted)' });
 
     // B 的像：沿 u 的一条线段
     target.segment([-cos, -sin], [cos, sin], {
@@ -156,7 +156,7 @@ export function createViz() {
     });
     target.text(cos * 1.06 + 0.1, sin * 1.06 + 0.12, 'B 的像', {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-strong)',
     });
 
@@ -166,7 +166,7 @@ export function createViz() {
       target.dot(0, 0, { r: 6, fill: 'var(--bm-chart-dot)' });
       target.text(0.14, -0.24, 'AB 的像缩成一点', {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
     } else {
@@ -176,7 +176,7 @@ export function createViz() {
       });
       target.text(half + 0.12, -0.24, 'AB 的像', {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
     }
@@ -184,7 +184,7 @@ export function createViz() {
     // 方向角
     target.text(0.62, 0.34, `θ = ${params.deg}°`, {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-muted)',
     });
 
@@ -199,8 +199,8 @@ export function createViz() {
       seconds: SEC1,
       captions: [
         '单位正方形面积是 $1$。$B$ 把它变成一个平行四边形，面积 $1.08$。',
-        '再叠上 $A$：面积又乘 $1.7$，于是变成 $1.836$。',
-        '这两步合起来就是 $AB$，所以 $|AB|=|A||B|=1.836$。',
+        '再叠上 $A$：面积又乘 $1.7$，于是变成 $1.84$。',
+        '这两步合起来就是 $AB$，所以 $|AB|=|A||B|=1.84$。',
       ],
       columns: 1,
       mountFigure(host) {
@@ -225,8 +225,8 @@ export function createViz() {
         const dAB = readout(host, { label: 'det AB' });
         dA.set(DET_A.toFixed(2));
         dB.set(DET_B.toFixed(2));
-        dAB.set(DET_AB.toFixed(3));
-        hint(host, '只要有一个行列式是 $0$，面积就变成 $0$ —— 平面被压成一条线。');
+        dAB.set(DET_AB.toFixed(2));
+        hint(host, '看图中面积账本，对比两个行列式与合成倍数。');
       },
       update(t) {
         drawArea(t);
@@ -271,7 +271,7 @@ export function createViz() {
             drawRank();
           },
         });
-        hint(host, '这里取到了下界：$\\operatorname{rank}AB\\ge \\operatorname{rank}A+\\operatorname{rank}B-n=0$。');
+        hint(host, '拖 θ，看 B 的像何时整条落进 ker A。');
         drawRank();
       },
     },

@@ -83,7 +83,7 @@ export function createViz() {
       });
       target.text(PARTICULAR.x + 0.16, PARTICULAR.y - 0.3, 'xₚ', {
         anchor: 'start',
-        size: 15,
+        size: 14,
         color: 'var(--bm-fg-strong)',
       });
     }
@@ -106,7 +106,7 @@ export function createViz() {
       });
       target.text(DIRECTION.x * 0.9 - 0.24, DIRECTION.y * 0.9 + 0.1, 'd', {
         anchor: 'end',
-        size: 15,
+        size: 14,
         color: 'var(--bm-fg-strong)',
       });
       target.text(-1.85, 1.55, 'N(A)', {
@@ -141,7 +141,7 @@ export function createViz() {
       });
       target.text(sample.x + 0.14, sample.y + 0.3, 'xₚ + t d', {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
       if (shift > 0.98) {
@@ -214,7 +214,7 @@ export function createViz() {
       view.point(moving, { color: PALETTE.strong, radius: 4.2 });
       view.label([moving[0] + 0.08, moving[1] - 0.12, moving[2] + 0.22], 'xₚ', {
         color: PALETTE.strong,
-        size: 13,
+        size: 12,
       });
     }
 
@@ -267,7 +267,7 @@ export function createViz() {
         r.set(String(SOLUTION.rank));
         free.set(String(nullity(2, SOLUTION.rank)));
         kind.set('一条直线');
-        hint(host, '如果把右端换成 $0$，直线正好穿过原点 —— 齐次方程组就是这样。');
+        hint(host, '走到第四幕：虚线 N(A) 被整体搬到 xₚ 上。');
       },
       update(t) {
         draw2(t);

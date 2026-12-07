@@ -216,7 +216,7 @@ export function createViz() {
       title: '考察点与误差',
       captions: [
         '拖动考察点 $x$，多项式与 $f(x)$ 的差在图中显形。',
-        '暖色那段就是误差，余项上界 $\\prod|x-x_i|\,f^{(n)}/n!$ 把它包住。',
+        '暖色那段就是误差，读数里的余项上界把它整个包住。',
       ],
       seconds: SECONDS_2,
       pauseAtSegments: [0],
@@ -256,7 +256,7 @@ export function createViz() {
         readPXi = readout(host, { label: 'P(x)', value: '—' });
         readErr = readout(host, { label: '插值误差', value: '—' });
         readRest = readout(host, { label: '余项上界', value: '—' });
-        hint(host, '误差集中在节点之外：节点处必为 0，越远越大。');
+        hint(host, '拖考察点 $x$，看暖色误差段在节点处是否收紧为零。');
         drawB(0);
       },
       update(t) {

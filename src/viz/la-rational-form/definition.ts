@@ -84,7 +84,7 @@ function drawMatrix(
         y: oy + i * CELL + CELL / 2 + 5,
         'text-anchor': 'middle',
         class: 'kit-plot__text',
-        'font-size': 18,
+        'font-size': 16,
         fill: on ? 'var(--bm-accent)' : 'var(--bm-fg-default)',
       });
       text.textContent = String(Object.is(m[i][j], -0) ? 0 : m[i][j]);
@@ -112,14 +112,13 @@ export function createViz() {
     svg.replaceChildren();
 
     // 幕内进度
-    // 幕内进度
     const p2 = index === 1 ? smoothstep(0.15, 0.85, local) : index >= 2 ? 1 : 0;
     const p3 = index === 2 ? smoothstep(0.15, 0.85, local) : 0;
     // 第一幕：原矩阵 + 谜面
     if (index === 0 || index === 1) {
       drawMatrix(svg, A, 90, 150, { title: 'A = 一个任意的 3×3 矩阵' });
       if (index === 0) {
-        const q = el('text', { x: 90, y: 120, 'text-anchor': 'start', class: 'kit-plot__text', 'font-size': 15, fill: 'var(--bm-fg-muted)' });
+        const q = el('text', { x: 90, y: 120, 'text-anchor': 'start', class: 'kit-plot__text', 'font-size': 14, fill: 'var(--bm-fg-muted)' });
         q.textContent = '它「本质上」是什么？';
         svg.append(q);
       }
@@ -127,12 +126,12 @@ export function createViz() {
       if (index === 1 && p2 > 0.02) {
         const g = el('g', { opacity: p2 });
         const line = el('text', { x: 360, y: 180, 'text-anchor': 'start', class: 'kit-plot__text', 'font-size': 16, fill: 'var(--bm-fg-strong)' });
-        line.textContent = '特征多项式 = (x−1)²(x−2)';
+        line.textContent = '两个不变因子，一切由它们定';
         g.append(line);
-        const d1 = el('text', { x: 360, y: 216, 'text-anchor': 'start', class: 'kit-plot__text', 'font-size': 15, fill: 'var(--bm-accent)' });
+        const d1 = el('text', { x: 360, y: 216, 'text-anchor': 'start', class: 'kit-plot__text', 'font-size': 14, fill: 'var(--bm-accent)' });
         d1.textContent = '不变因子  d₁ = x−1';
         g.append(d1);
-        const d2 = el('text', { x: 360, y: 244, 'text-anchor': 'start', class: 'kit-plot__text', 'font-size': 15, fill: 'var(--bm-accent)' });
+        const d2 = el('text', { x: 360, y: 244, 'text-anchor': 'start', class: 'kit-plot__text', 'font-size': 14, fill: 'var(--bm-accent)' });
         d2.textContent = 'd₂ = (x−1)(x−2)';
         g.append(d2);
         const chain = el('text', { x: 360, y: 274, 'text-anchor': 'start', class: 'kit-plot__text', 'font-size': 14, fill: 'var(--bm-fg-muted)' });
@@ -159,7 +158,7 @@ export function createViz() {
 
       // 结论文字
       if (p3 > 0.6) {
-        const note = el('text', { x: 120, y: 330, 'text-anchor': 'start', class: 'kit-plot__text', 'font-size': 15, fill: 'var(--bm-fg-strong)' });
+        const note = el('text', { x: 120, y: 330, 'text-anchor': 'start', class: 'kit-plot__text', 'font-size': 14, fill: 'var(--bm-fg-strong)' });
         note.textContent = '两块伴侣矩阵 = 两个循环子空间';
         svg.append(note);
       }
@@ -202,7 +201,7 @@ export function createViz() {
           formula: 'C=\\begin{pmatrix}0 & -q\\\\ 1 & -p\\end{pmatrix}',
         });
         readPoly = readout(host, { label: '特征多项式' });
-        hint(host, '不变因子的个数 = 块数，每块的阶 = 该因子的次数。');
+        hint(host, '看右侧三行：特征多项式拆成 d₁、d₂，再看它们拼成块。');
         draw(0);
       },
       update(t) {
@@ -235,7 +234,7 @@ export function createViz() {
         const f23: InvariantFactor = { name: 'd3', poly: [1, -2], factors: 'x-2', block: linearCompanion(2) };
 
         const row = (label: string, factors: InvariantFactor[], y: number): void => {
-          const lab = el('text', { x: 60, y, 'text-anchor': 'start', class: 'kit-plot__text', 'font-size': 13, fill: 'var(--bm-fg-muted)' });
+          const lab = el('text', { x: 60, y, 'text-anchor': 'start', class: 'kit-plot__text', 'font-size': 12, fill: 'var(--bm-fg-muted)' });
           lab.textContent = label;
           svg.append(lab);
           const blocks = [...factors].reverse().map((f) => f.block);
@@ -264,7 +263,7 @@ export function createViz() {
           body: '特征多项式分解成不可约因子的幂，按整除关系排序成链。',
           formula: 'd_1\\mid d_2\\mid\\cdots\\mid d_s',
         });
-        hint(host, '可对角化 ⇔ 所有不变因子都是一次的。');
+        hint(host, '切换三种链：一次因子越多，块越小；全一次就是对角阵。');
       },
     },
   );

@@ -76,7 +76,7 @@ export function createViz() {
       // 取房子第一段边的长度，变换前后比较
       const before = norm({ x: HOUSE[1].x - HOUSE[0].x, y: HOUSE[1].y - HOUSE[0].y });
       const after = norm({ x: transformed[1].x - transformed[0].x, y: transformed[1].y - transformed[0].y });
-      readLength.set(`${before.toFixed(3)} → ${after.toFixed(3)}`);
+      readLength.set(`${before.toFixed(2)} → ${after.toFixed(2)}`);
     }
     if (readAngle) {
       // 房子两条边（第 1 边与第 2 边）的夹角，变换前后比较
@@ -149,7 +149,7 @@ export function createViz() {
       readDet = readout(host, { label: 'det Q' });
       readLength = readout(host, { label: '边长（前 → 后）' });
       readAngle = readout(host, { label: '夹角（前 → 后）' });
-      hint(host, '旋转 det = +1，反射 det = −1；两者都保持长度与夹角。');
+      hint(host, '切换旋转 / 反射并拖角度，看边长与夹角前后读数字不变。');
       draw();
     },
     update() {

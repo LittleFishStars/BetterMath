@@ -144,7 +144,7 @@ export function createViz() {
       opacity: 0.55,
       dash: '4 3',
     });
-    scene.label(add3(p, scale3(e1, ARROW * 1.16)), 'e₁', { color: PALETTE.accent, size: 13 });
+    scene.label(add3(p, scale3(e1, ARROW * 1.16)), 'e₁', { color: PALETTE.accent, size: 12 });
     scene.label(add3(p, scale3(e2, ARROW * 0.96)), 'e₂', { color: PALETTE.accent, size: 12 });
 
     // 平行标架：strong
@@ -159,7 +159,7 @@ export function createViz() {
     });
     scene.label(add3(p, scale3(E1dir, ARROW * 1.16)), 'E₁', {
       color: PALETTE.strong,
-      size: 13,
+      size: 12,
     });
 
     // 两个 E₁ 与 e₁ 之间的夹角弧（正负号决定画哪一侧）
@@ -292,11 +292,11 @@ export function createViz() {
       mountPanel(host, ctx) {
         card(host, {
           title: '联络形式',
-          body: '标架绕一圈多转了 $\\alpha$，它的变化率就是 $\\omega$；换成坐标式就是 Christoffel 符号。',
-          formula: '\\omega^{1}_{\\,2}=\\Gamma^{1}_{\\,2j}\\,d x^{j},\\qquad \\alpha=\\int\\omega^{1}_{\\,2}',
+          body: '标架被强迫拧动的角速度，写成坐标分量就是 Christoffel 符号。',
+          formula: '\\omega^{1}_{\\,2}=\\Gamma^{1}_{\\,2j}\\,d x^{j}',
         });
         angleRead = readout(host, { label: '累计转角 ∫ω', value: '0°', hint: '从 P 起算' });
-        omegaRead = readout(host, { label: 'ω（每单位弧长）', value: '—', hint: '= cot θ' });
+        omegaRead = readout(host, { label: 'ω（每单位弧长）', value: '—' });
         slider(host, {
           label: '纬线余纬 θ',
           min: 0.34,
@@ -310,7 +310,7 @@ export function createViz() {
             drawOne(lastOne);
           },
         });
-        hint(host, '赤道上两把尺子始终重合；越靠近极点，$\\omega=\\cot\\theta$ 越大。');
+        hint(host, '拖 θ 换一条纬线，看两把尺子的夹角与 ω 读数。');
         drawOne(0);
       },
       update(t) {
@@ -355,7 +355,7 @@ export function createViz() {
             drawTwo(lastTwo);
           },
         });
-        hint(host, '面积缩到 $0.07$ 时转角只剩 $4^\\circ$，可 $\\delta/A$ 还是 $1.00$。');
+        hint(host, '拖 θ₂ 改变回路大小，看 δ、A 与比值三个读数。');
         drawTwo(0);
       },
       update(t) {

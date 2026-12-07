@@ -218,8 +218,8 @@ export function createViz() {
     drawSampleAxis(figA.sample, valuesA, -1);
     drawTDist(figA.dist, result, alphaA, tail, reveal);
 
-    readA?.set(`x̄ ${fmt(result.xbar, 2)}｜s ${fmt(result.s, 2)}｜s/√n ${fmt(result.se, 3)}`);
-    readP?.set(`t = ${fmt(result.t, 3)}｜p = ${result.p.toFixed(4)}`);
+    readA?.set(`x̄ ${fmt(result.xbar, 2)}｜s ${fmt(result.s, 2)}｜s/√n ${fmt(result.se, 2)}`);
+    readP?.set(`t = ${fmt(result.t, 2)}｜p = ${result.p.toFixed(4)}`);
     readVerdict?.set(
       result.p < alphaA
         ? `p < α = ${alphaA}：拒绝 H₀`
@@ -336,7 +336,7 @@ export function createViz() {
         readA = readout(host, { label: '样本' });
         readP = readout(host, { label: '统计量与 p 值' });
         readVerdict = readout(host, { label: '结论' });
-        hint(host, '$t$ 只看「差了几个标准误」；样本量越大，同样的 $\\bar x$ 差得越显著。');
+        hint(host, '拖 $\\alpha$，看两条临界虚线移动与结论翻转。');
       },
       update(t) {
         drawA(t);

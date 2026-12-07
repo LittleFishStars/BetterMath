@@ -113,13 +113,13 @@ export function createViz(): VizDefinition {
       }),
     );
     if (y !== null && y >= -2.4 && y <= 4.4) {
-      layer.append(el('circle', { cx: plot.sx(probe), cy: plot.sy(y), r: 4.5, fill: 'var(--bm-status-warning)' }));
+      layer.append(el('circle', { cx: plot.sx(probe), cy: plot.sy(y), r: 4.5, fill: 'var(--bm-chart-dot)' }));
     }
 
     outLeft?.set(info.left);
     outRight?.set(info.right);
-    outProbe?.set(y === null ? '无定义' : y.toFixed(3));
-    if (noteEl) noteEl.textContent = info.note;
+    outProbe?.set(y === null ? '无定义' : y.toFixed(2));
+    if (noteEl) noteEl.textContent = '把探针拖到 x=1 附近，对比左右两个读数。';
     buttons.forEach((button) => {
       const active = button.dataset.kind === kind;
       button.classList.toggle('is-on', active);
@@ -238,7 +238,7 @@ export function createViz(): VizDefinition {
       update() {
         // 无时间轴：按钮与滑杆驱动
       },
-      captions: ['左右极限都存在且相等，才可能连续；差在哪，决定间断的类型。'],
+      captions: ['四种间断并排看：断在 $x=1$ 处，差别只在左右极限。'],
     },
     {
       title: '二、连续要求极限等于函数值',
@@ -246,8 +246,8 @@ export function createViz(): VizDefinition {
       seconds: SECONDS_B,
       captions: [
         '连续：$x\\to c$ 时 $f(x)\\to f(c)$，笔尖不用抬起来。',
-        '可去间断：极限是 1，函数值却是 2.2；改回一个点就连续。',
-        '第一类：左右极限都存在；第二类：至少一侧不存在。',
+        '可去间断：把被抬高的这一个点改回去，断点就消失。',
+        '两类之分：左右极限都在 = 第一类；至少一侧不存在 = 第二类。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -285,7 +285,7 @@ export function createViz(): VizDefinition {
         outL2 = readout(host, { label: '左极限' });
         outR2 = readout(host, { label: '右极限' });
         outV2 = readout(host, { label: 'f(c)' });
-        hint(host, '$c=1$：前三秒函数连续，之后把 $f(1)$ 单独改成 2.2。');
+        hint(host, '$c=1$ 处：看空心点（极限）与实心点（函数值）分开。');
         drawB(0);
       },
       update(t) {

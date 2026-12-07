@@ -42,7 +42,7 @@ export function createViz() {
   // ── 第一节：悬链面 H=0 ───────────────────────────────
   let sceneA: Scene3D | null = null;
   let lastPhaseA: Phase = { index: 0, local: 0 };
-  let readsA: { k1: ReturnType<typeof readout>; k2: ReturnType<typeof readout>; H: ReturnType<typeof readout> } | null = null;
+  let readsA: { k1: ReturnType<typeof readout>; k2: ReturnType<typeof readout> } | null = null;
 
   const drawA = (phase: Phase): void => {
     lastPhaseA = phase;
@@ -76,13 +76,12 @@ export function createViz() {
     if (index >= 1) {
       const center = catenoid(0, Math.PI / 3);
       sceneA.point(center, { color: PALETTE.strong, radius: 4 });
-      sceneA.label(center, 'u=0', { color: PALETTE.strong });
+      sceneA.label(center, 'u=0', { color: PALETTE.strong, size: 12 });
     }
     sceneA.end();
 
-    readsA?.k1.set(k1.toFixed(3));
-    readsA?.k2.set(k2.toFixed(3));
-    readsA?.H.set((k1 + k2).toFixed(3));
+    readsA?.k1.set(`${k1}`);
+    readsA?.k2.set(`${k2}`);
   };
 
   // ── 第二节：associate family ─────────────────────────
@@ -135,7 +134,7 @@ export function createViz() {
       seconds: [4.0, 3.2, 3.0],
       captions: [
         '悬链线绕轴旋转，扫出一张悬链面。',
-        '在 $u=0$ 处，两个主曲率 $k_1=1$、$k_2=-1$，一正一负。',
+        '在 $u=0$ 处，两个主曲率一正一负、大小相等。',
         '处处 $k_1+k_2=0$，所以 $H\\equiv0$：这是极小曲面。',
       ],
       pauseAtSegments: [1],
@@ -151,14 +150,13 @@ export function createViz() {
         readsA = {
           k1: readout(host, { label: 'k₁（u=0）' }),
           k2: readout(host, { label: 'k₂（u=0）' }),
-          H: readout(host, { label: 'H = (k₁+k₂)/2' }),
         };
         card(host, {
           title: '极小曲面',
-          body: '平均曲率处处为零：两个主曲率处处相反。',
+          body: '平均曲率处处为零的曲面。',
           formula: 'H=\\frac{k_1+k_2}{2}=0',
         });
-        hint(host, '肥皂膜停在框架上时，取的正是 $H=0$ 的形状。');
+        hint(host, '看 $u=0$ 处标点：两个主曲率一正一负、大小相等。');
       },
       update(_t, phase) {
         drawA(phase);
@@ -167,7 +165,7 @@ export function createViz() {
     {
       title: '悬链面 → 螺旋面',
       intro: '悬链面和螺旋面是同一族：拖 θ 看连续等距变形，每一步都是极小曲面。',
-      captions: ['$X_\\theta=\\cos\\theta\\,X+\\sin\\theta\\,X^*$：θ 从 0 到 π/2，悬链面扭成螺旋面。'],
+      captions: ['悬链面扭向螺旋面：θ 从 0 到 π/2。'],
       columns: 1,
       mountFigure(host) {
         const built = stageOf(host, 'associate family：悬链面到螺旋面的等距变形', 0.42);
@@ -181,7 +179,7 @@ export function createViz() {
           theta: readout(host, { label: 'θ' }),
         };
         slider(host, {
-          label: 'θ（associate 参数）',
+          label: 'θ（共轭族参数）',
           min: 0,
           max: Math.PI / 2,
           step: 0.01,
@@ -197,7 +195,7 @@ export function createViz() {
           body: '两张极小曲面互为共轭，整条 associate family 都保持 $H\\equiv0$。',
           formula: 'X_\\theta=\\cos\\theta\\,X+\\sin\\theta\\,X^*',
         });
-        hint(host, '变形过程中长度、角度都不变：是等距变形。');
+        hint(host, '拖 θ，看悬链面怎样连续扭成螺旋面。');
         drawB();
       },
       update() {
@@ -234,10 +232,10 @@ export function createViz() {
         });
         card(host, {
           title: 'Weierstrass–Enneper',
-          body: '两个复函数 $(f,g)$ 经积分生成极小曲面。',
+          body: '两个复函数经积分生成极小曲面。',
           formula: 'X=\\mathrm{Re}\\int\\Big(\\tfrac{f(1-g^{2})}{2},\\ \\tfrac{if(1+g^{2})}{2},\\ fg\\Big)dz',
         });
-        hint(host, '悬链面取 $g=1/z$，螺旋面与 Enneper 取 $g=z$。');
+        hint(host, '切换曲面，看生成曲面怎样随 $(f,g)$ 变化。');
         drawC();
       },
       update() {

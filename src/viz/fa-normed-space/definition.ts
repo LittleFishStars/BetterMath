@@ -76,7 +76,7 @@ export function createViz() {
         opacity: alphaDiff,
       });
       plotOne.arrow([0, 0], d, {
-        color: 'var(--bm-status-warning)',
+        color: 'var(--bm-chart-gap)',
         width: 2.2,
         opacity: alphaDiff,
         label: 'x−y',
@@ -168,11 +168,6 @@ export function createViz() {
       color: 'var(--bm-status-warning)',
       width: 1.3,
       dash: '3 3',
-    });
-    plotRamp.text(at + 0.02, 0.26, '差 0.5', {
-      anchor: 'start',
-      size: 12,
-      color: 'var(--bm-status-warning)',
     });
 
     nRead?.set(n.toFixed(1));

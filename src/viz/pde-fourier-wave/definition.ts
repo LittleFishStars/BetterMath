@@ -10,7 +10,7 @@
 import { phaseOf, timing } from '../kit/anim';
 import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
-import { card, readout, slider } from '../kit/panel';
+import { card, slider } from '../kit/panel';
 import {
   initialShape,
   nodeCount,
@@ -29,7 +29,8 @@ const Y_MAX = 0.34;
 export function createViz() {
   let plot: Plot | null = null;
   let lastT = 0;
-  let termsRead: ReturnType<typeof readout> | null = null;
+  let nSlider: ReturnType<typeof slider> | null = null;
+  let mSlider: ReturnType<typeof slider> | null = null;
 
   /** 交互状态：模式阶数 n（看第 n 个驻波）与部分和项数 m（逼近） */
   const state = { n: 3, m: 3 };
@@ -61,14 +62,17 @@ export function createViz() {
     });
 
     if (index >= 1) {
-      // 误差带：部分和与真实初位移之差（暖色），可见残差随项数缩窄
-      const gap = (x: number): number => fourierPartial(x, m) - initialShape(x);
-      const pts: Array<[number, number]> = [];
+      // 误差带：部分和与初位移之间的残差（暖色），随项数增加变窄
+      const band: Array<[number, number]> = [];
       for (let i = 0; i <= 200; i += 1) {
         const x = X_MIN + ((X_MAX - X_MIN) * i) / 200;
-        pts.push([x, initialShape(x) + gap(x) * 1.0]);
+        band.push([x, Math.max(fourierPartial(x, m), initialShape(x))]);
       }
-      plot.area(pts, { fill: 'var(--bm-chart-gap)', opacity: 0.16 });
+      for (let i = 200; i >= 0; i -= 1) {
+        const x = X_MIN + ((X_MAX - X_MIN) * i) / 200;
+        band.push([x, Math.min(fourierPartial(x, m), initialShape(x))]);
+      }
+      plot.area(band, { fill: 'var(--bm-chart-gap)', opacity: 0.35 });
 
       // 部分和（实线）
       plot.curve((x) => fourierPartial(x, m), {
@@ -97,8 +101,8 @@ export function createViz() {
     plot.dot(0, 0, { r: 4, fill: 'var(--bm-chart-dot)' });
     plot.dot(X_MAX, 0, { r: 4, fill: 'var(--bm-chart-dot)' });
 
-    const readTerms = index === 1 ? m : state.m;
-    termsRead?.set(`m = ${readTerms}${index === 1 ? `（来自动画）` : ''}`);
+    nSlider?.set(n);
+    mSlider?.set(m);
   };
 
   return lesson({
@@ -128,13 +132,12 @@ export function createViz() {
         formula: 'u(x,t)=\\sum_{n\\text{ 奇}} b_n\\sin(n\\pi x)\\cos(n\\pi c t)',
       });
 
-      termsRead = readout(host, { label: '部分和项数', value: 'm = 1' });
 
-      slider(host, {
+      nSlider = slider(host, {
         label: '模式阶数 n', min: 1, max: 11, step: 2, value: state.n,
         format: (v) => {
           const k = Math.round(v);
-          return `${k}（${nodeCount(k)} 个端点+节点）`;
+          return `${k}（${nodeCount(k)} 个零点）`;
         },
         onInput: (v) => {
           state.n = Math.max(1, Math.round(v));
@@ -143,7 +146,7 @@ export function createViz() {
         },
       });
 
-      slider(host, {
+      mSlider = slider(host, {
         label: '部分和项数 m', min: 1, max: 15, step: 2, value: state.m,
         format: (v) => String(Math.round(v)),
         onInput: (v) => {

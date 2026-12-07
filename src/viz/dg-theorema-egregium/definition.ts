@@ -109,10 +109,10 @@ export function createViz() {
     });
     sceneA.end();
 
-    readsA?.k1.set(pr.k1.toFixed(3));
-    readsA?.k2.set(pr.k2.toFixed(3));
-    readsA?.kExt.set(pr.k.toFixed(3));
-    readsA?.kInt.set(kInt.toFixed(3));
+    readsA?.k1.set(`≈ ${pr.k1.toFixed(2)}`);
+    readsA?.k2.set(`≈ ${pr.k2.toFixed(2)}`);
+    readsA?.kExt.set(`≈ ${pr.k.toFixed(2)}`);
+    readsA?.kInt.set(`≈ ${kInt.toFixed(2)}`);
   };
 
   // ── 第二节：把纸卷起来，K 不动 ─────────────────────────
@@ -158,16 +158,16 @@ export function createViz() {
     sceneB.label([at[0], at[1] + 0.72, at[2]], 'k₂', { color: PALETTE.line, size: 12 });
     sceneB.end();
 
-    readsB?.k1.set(pr.k1.toFixed(2));
-    readsB?.k2.set(pr.k2.toFixed(2));
-    readsB?.k.set(pr.k.toFixed(2));
+    readsB?.k1.set(`≈ ${pr.k1.toFixed(2)}`);
+    readsB?.k2.set(`≈ ${pr.k2.toFixed(2)}`);
+    readsB?.k.set(`≈ ${pr.k.toFixed(2)}`);
   };
 
   return lesson(
     {
       title: '两笔账算同一个 K',
       intro: '环面上一共有三种地方：外侧像球、腰线上像柱面、内侧像马鞍。拖着点走一圈。',
-      captions: ['拖到管子的任何位置：$k_1k_2$ 与只用 $E$、$G$ 算出的 $K$ 始终是同一个数。'],
+      captions: ['环面上的 Gauss 曲率：拖点走一圈，$k_1k_2$ 与只用 $E,G$ 的公式始终相等。'],
       columns: 1,
       mountFigure(host) {
         const built = stage(host, '环面上的两个主方向、法向与 Gauss 曲率', 0.44);
@@ -183,10 +183,10 @@ export function createViz() {
           formula: 'K=\\frac{1}{r\\,(R+r\\cos u)}\\cos u',
         });
         readsA = {
-          k1: readout(host, { label: 'k₁（管子方向，外法向）', value: '-2.222' }),
-          k2: readout(host, { label: 'k₂（大圆方向）', value: '-0.409' }),
-          kExt: readout(host, { label: 'K = k₁k₂', value: '0.907' }),
-          kInt: readout(host, { label: 'K（只用 E、G）', value: '0.907' }),
+          k1: readout(host, { label: 'k₁（管方向）', value: '—' }),
+          k2: readout(host, { label: 'k₂（大圆方向）', value: '—' }),
+          kExt: readout(host, { label: 'K = k₁k₂', value: '—' }),
+          kInt: readout(host, { label: 'K（只用 E、G）', value: '—' }),
         };
         slider(host, {
           label: '管角 u（0° 外侧 → 180° 内侧）',
@@ -200,7 +200,7 @@ export function createViz() {
             drawA();
           },
         });
-        hint(host, '$u=90^\\circ$ 时 $k_2=0$、$K=0$：环面的上下两条「腰线」局部像柱面，但整张曲面不是柱面。');
+        hint(host, '把 $u$ 从 0° 拖到 180°，盯住 $K$ 的读数怎么变号。');
         drawA();
       },
     },
@@ -231,9 +231,9 @@ export function createViz() {
         card(host, {
           title: '同一张纸，两种曲率',
           body: '把纸卷成半径为 $1/\\kappa$ 的柱面：$k_1=\\kappa$、$k_2=0$，所以 $K=0$。',
-          formula: 'K=0 \\quad\\text{(平面与柱面背着同样的第一基本形式)}',
+          formula: 'K=0 \\quad\\text{(平面与柱面共用同一张第一基本形式)}',
         });
-        hint(host, '柱面能展平、球面不能 —— 差别就在 $K$：柱面 $K=0$，球面 $K=1/R^2\\neq 0$。');
+        hint(host, '播放或拖进度条：看 $k_1$ 从 0 长到 $\\kappa$，$K$ 的读数不动。');
         drawB(stateB.index, stateB.local);
       },
       update(t) {

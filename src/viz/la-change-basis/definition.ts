@@ -163,22 +163,11 @@ export function createViz() {
       );
     }
 
-    plot.textAt(64, 34, `[v]_E = (${fmt(v.x, 3)}, ${fmt(v.y, 3)})`, {
-      size: 13,
-      color: 'var(--bm-fg-default)',
-    });
-    if (coords && alphaB > 0.35) {
-      plot.textAt(64, 54, `[v]_B = (${fmt(coords.x, 3)}, ${fmt(coords.y, 3)})`, {
-        size: 13,
-        color: 'var(--bm-accent)',
-      });
-    }
-
     return { coords, det };
   };
 
   const coordText = (c: Vec2 | null): string =>
-    c ? `(${fmt(c.x, 3)}, ${fmt(c.y, 3)})` : '无坐标';
+    c ? `(${fmt(c.x, 2)}, ${fmt(c.y, 2)})` : '无坐标';
 
   return lesson(
     {
@@ -212,7 +201,7 @@ export function createViz() {
         const coordB = readout(host, { label: '[v]_B' });
         const coordE = readout(host, { label: '[v]_E' });
         animReads = [det, coordB, coordE];
-        hint(host, '$\det P=1.5\\ne 0$，所以 $P$ 可逆，坐标能被唯一地搬来搬去。');
+        hint(host, '对比两套坐标读数，看 $P$ 如何互相换算。');
       },
       update(t) {
         const plot = animPlot;
@@ -259,7 +248,7 @@ export function createViz() {
           const plot = livePlot;
           if (!plot) return;
           const painted = paint(plot, live, 1, V);
-          reads[0]?.set(fmt(painted.det, 3));
+        reads[0]?.set(fmt(painted.det, 2));
           reads[1]?.set(coordText(painted.coords));
           reads[2]?.set(coordText(V));
         };
@@ -277,7 +266,7 @@ export function createViz() {
         slider(host, { label: 'b₁ 的 y 分量', min: -2, max: 2, step: 0.1, value: live.b1.y, onInput: bindY('b1') });
         slider(host, { label: 'b₂ 的 x 分量', min: -2, max: 2, step: 0.1, value: live.b2.x, onInput: bindX('b2') });
         slider(host, { label: 'b₂ 的 y 分量', min: -2, max: 2, step: 0.1, value: live.b2.y, onInput: bindY('b2') });
-        hint(host, '让 $\det P$ 靠近 0：坐标开始爆炸，到了 0 就没法定义了。');
+        hint(host, '拖滑杆改 b₁、b₂，看 [v]_B 与 det P 变化。');
         redraw();
       },
     },
@@ -292,12 +281,10 @@ export function createViz() {
         card(overlay, {
           title: '从坐标回到向量',
           body: '$P$ 的列就是 B 的基向量在 E 下的坐标，所以 $[v]_E=P[v]_B$。',
-          formula: '[v]_E=P\\,[v]_B',
         });
         card(overlay, {
           title: '从向量回到坐标',
           body: '反方向就是左乘逆矩阵：$[v]_B=P^{-1}[v]_E$。',
-          formula: '[v]_B=P^{-1}[v]_E',
         });
         card(overlay, {
           title: '什么时候不行',

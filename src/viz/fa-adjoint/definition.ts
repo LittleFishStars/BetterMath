@@ -85,12 +85,12 @@ export function createViz() {
       const ae2 = apply(A0, { x: 0, y: 1 });
       arrow(p, [0, 0], ae1, { color: 'var(--bm-chart-line)', width: 2.6, label: 'Ae₁' });
       arrow(p, [0, 0], ae2, { color: 'var(--bm-chart-line)', width: 2.6, label: 'Ae₂' });
-      p.text(-2.9, -2.5, `a₁₁=⟨Ae₁,e₁⟩=${A0.a.toFixed(1)}，a₂₁=⟨Ae₁,e₂⟩=${A0.c.toFixed(1)}`, {
+      p.text(-2.9, -2.5, `a₁₁=${A0.a.toFixed(1)}，a₁₂=${A0.b.toFixed(1)}`, {
         anchor: 'start',
         size: 12,
         color: 'var(--bm-fg-default)',
       });
-      p.text(-2.9, -2.85, `a₁₂=⟨Ae₂,e₁⟩=${A0.b.toFixed(1)}，a₂₂=⟨Ae₂,e₂⟩=${A0.d.toFixed(1)}`, {
+      p.text(-2.9, -2.85, `a₂₁=${A0.c.toFixed(1)}，a₂₂=${A0.d.toFixed(1)}`, {
         anchor: 'start',
         size: 12,
         color: 'var(--bm-fg-default)',
@@ -102,7 +102,7 @@ export function createViz() {
       arrow(p, [0, 0], Y0, { color: 'var(--bm-chart-outline)', width: 1.8, label: 'y', dash: '5 4' });
       arrow(p, [0, 0], ax, { color: 'var(--bm-chart-line)', width: 2.4, label: 'Ax' });
       arrow(p, [0, 0], ay, { color: 'var(--bm-chart-line)', width: 2.4, label: 'Ay' });
-      p.text(-3.0, -2.55, '把 ⟨Ax,y⟩ 和 ⟨x,Ay⟩ 两处读数对比', {
+      p.text(-3.0, -2.55, '对比右侧两个内积读数', {
         anchor: 'start',
         size: 12,
         color: 'var(--bm-fg-muted)',
@@ -132,20 +132,15 @@ export function createViz() {
         const tip = Math.sqrt(Math.abs(len)) * 1.05;
         p.dot(u.x * tip, u.y * tip, { r: 5, fill: 'var(--bm-chart-dot)', label: name, labelAt: 'top' });
       }
-      p.text(-2.9, -2.5, `特征值都是实数：λ₁=${l1.toFixed(2)}，λ₂=${l2.toFixed(2)}`, {
+      p.text(-2.9, -2.5, `λ₁≈${l1.toFixed(2)}，λ₂≈${l2.toFixed(2)}，都是实数；两个方向垂直`, {
         anchor: 'start',
         size: 12,
         color: 'var(--bm-fg-default)',
       });
-      p.text(-2.9, -2.85, '两条特征方向互相垂直', {
-        anchor: 'start',
-        size: 12,
-        color: 'var(--bm-fg-muted)',
-      });
     }
 
-    reads?.axy.set(bilinear(A0, X0, Y0).toFixed(4));
-    reads?.xay.set(bilinear(transpose(A0), X0, Y0).toFixed(4));
+    reads?.axy.set(`≈${bilinear(A0, X0, Y0).toFixed(2)}`);
+    reads?.xay.set(`≈${bilinear(transpose(A0), X0, Y0).toFixed(2)}`);
   };
 
   const drawFree = (): void => {
@@ -165,8 +160,8 @@ export function createViz() {
     const sv = singularValues(m);
     freeReads?.self.set(Math.abs(m.b - m.c) < 1e-9 ? '0（自伴）' : `${Math.abs(m.b - m.c).toFixed(3)}`);
     freeReads?.uni.set(unitaryDefect(m) < 1e-9 ? '0（酉）' : unitaryDefect(m).toFixed(3));
-    freeReads?.s1.set(sv.s1.toFixed(3));
-    freeReads?.s2.set(sv.s2.toFixed(3));
+    freeReads?.s1.set(`≈${sv.s1.toFixed(2)}`);
+    freeReads?.s2.set(`≈${sv.s2.toFixed(2)}`);
     const self = Math.abs(m.b - m.c) < 1e-9;
     const uni = unitaryDefect(m) < 1e-9;
     freeReads?.kind.set(self && uni ? '自伴且正交（±I）' : self ? '自伴（实对称）' : uni ? '正交（保长度）' : '一般算子');
@@ -202,12 +197,12 @@ export function createViz() {
           formula: '\\langle Ax,y\\rangle=\\langle x,Ay\\rangle \\iff A=A^{\\mathsf T}',
         });
         reads = {
-          axy: readout(host, { label: '⟨Ax, y⟩', value: bilinear(A0, X0, Y0).toFixed(4) }),
-          xay: readout(host, { label: '⟨x, Ay⟩', value: bilinear(transpose(A0), X0, Y0).toFixed(4) }),
-          l1: readout(host, { label: 'λ₁', value: eigenSym(A0.a, A0.b, A0.d).l1.toFixed(3) }),
-          l2: readout(host, { label: 'λ₂', value: eigenSym(A0.a, A0.b, A0.d).l2.toFixed(3) }),
+          axy: readout(host, { label: '⟨Ax, y⟩', value: `≈${bilinear(A0, X0, Y0).toFixed(2)}` }),
+          xay: readout(host, { label: '⟨x, Ay⟩', value: `≈${bilinear(transpose(A0), X0, Y0).toFixed(2)}` }),
+          l1: readout(host, { label: 'λ₁', value: `≈${eigenSym(A0.a, A0.b, A0.d).l1.toFixed(2)}` }),
+          l2: readout(host, { label: 'λ₂', value: `≈${eigenSym(A0.a, A0.b, A0.d).l2.toFixed(2)}` }),
         };
-        hint(host, '对称矩阵的两个特征值都是实数，特征向量取正交方向。');
+        hint(host, '对比右侧两个内积读数——播放时它们始终相同。');
       },
       update(t) {
         drawTimed(t);
@@ -215,7 +210,7 @@ export function createViz() {
     },
     {
       title: '拖一个矩阵',
-      captions: ['拖四个元素：看自伴偏差 |b−c|、酉偏差 ‖AᵀA−I‖ 与单位圆像的轴长。'],
+      captions: ['拖动矩阵的四个元素：单位圆的像随之变形，右栏给出两个偏差。'],
       columns: 1,
       mountFigure(host) {
         freePlot = new Plot(host, {
@@ -255,11 +250,11 @@ export function createViz() {
             value: Math.abs(m.b - m.c) < 1e-9 ? '0（自伴）' : Math.abs(m.b - m.c).toFixed(3),
           }),
           uni: readout(host, { label: '酉偏差 ‖AᵀA−I‖', value: unitaryDefect(m).toFixed(3) }),
-          s1: readout(host, { label: '长轴 σ₁', value: singularValues(m).s1.toFixed(3) }),
-          s2: readout(host, { label: '短轴 σ₂', value: singularValues(m).s2.toFixed(3) }),
+          s1: readout(host, { label: '长轴 σ₁', value: `≈${singularValues(m).s1.toFixed(2)}` }),
+          s2: readout(host, { label: '短轴 σ₂', value: `≈${singularValues(m).s2.toFixed(2)}` }),
           kind: readout(host, { label: '类型', value: '一般算子' }),
         };
-        hint(host, '把 b 和 c 调成相等 → 自伴；再让 $A^{\\mathsf T}A=I$ → 酉，此时单位圆像仍是单位圆。');
+        hint(host, '拖 b、c 看「自伴偏差」归零；再拖四个元素，看单位圆像的轴长与「酉偏差」。');
         drawFree();
       },
     },

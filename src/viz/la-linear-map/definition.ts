@@ -287,7 +287,7 @@ export function createViz(): VizDefinition {
           formula: 'M=\\begin{pmatrix}1.6 & 0.5\\\\ 0.4 & 1.1\\end{pmatrix}',
         });
         readout(host, { label: 'det M', value: '1.56' });
-        hint(host, '平行四边形的面积是 $|\\det M|$ 倍；行列式为负时平面会翻个面。');
+        hint(host, '第二幕看单位方格变平行四边形：面积就是 $|\\det M|$。');
       },
       update(t) {
         drawA(t);
@@ -336,7 +336,7 @@ export function createViz(): VizDefinition {
           trace: readout(host, { label: 'trace M' }),
           orient: readout(host, { label: '定向' }),
         };
-        hint(host, '把两个基向量拖到同一条直线上，行列式归零 —— 平面被压扁。');
+        hint(host, '把两个基向量拖到同一条直线上，看 det 归零、平面压扁。');
         drawB();
       },
       update() {

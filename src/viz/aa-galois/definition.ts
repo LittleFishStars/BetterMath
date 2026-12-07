@@ -69,7 +69,7 @@ const text = (
     y,
     'text-anchor': options.anchor ?? 'middle',
     class: 'kit-plot__text',
-    'font-size': options.size ?? 15,
+    'font-size': options.size ?? 14,
     'font-weight': options.weight ?? 500,
     fill: options.color ?? 'var(--bm-fg-default)',
   });
@@ -190,7 +190,7 @@ const paint = (layer: SVGGElement, options: PaintOptions): void => {
   if (groups > 0.5) {
     layer.append(
       text(615, 350, 'Gal(ℚ(√2,√3)/ℚ)', {
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
         weight: 500,
       }),
@@ -255,7 +255,7 @@ export function createViz() {
     });
 
     readsA?.order.set(String(groupOrder));
-    readsA?.degree.set(index >= 1 ? '4' : '4');
+    readsA?.degree.set('4');
   };
 
   const drawB = (): void => {
@@ -297,7 +297,7 @@ export function createViz() {
       intro: 'ℚ(√2,√3) 可以由 √2 和 √3 两步得到 —— 每步都是 2 次，所以总共 4 次。',
       seconds: [2.6, 3.6, 4.2],
       captions: [
-        '三次 2 次扩张叠起来：$[\\mathbb{Q}(\\sqrt{2},\\sqrt{3}):\\mathbb{Q}]=4$。',
+        '两次 2 次扩张叠起来：$[\mathbb{Q}(\sqrt{2},\sqrt{3}):\mathbb{Q}]=4$。',
         '√2 与 √3 各自可以换号，四种组合都是自同构。',
         '每个中间域对应一个固定子群，次数越大群越小。',
       ],
@@ -318,7 +318,7 @@ export function createViz() {
           order: readout(host, { label: '群阶', value: '4' }),
           degree: readout(host, { label: '扩张次数', value: '4' }),
         };
-        hint(host, '次数 × 固定子群的阶 $=4$，这就是伽罗瓦对应的基本定理。');
+        hint(host, '看连线：左边选一个中间域，右边亮起固定它的自同构。');
         drawA(0);
       },
       update(t) {
@@ -366,10 +366,7 @@ export function createViz() {
             drawB();
           },
         });
-        hint(
-          host,
-          '$\\mathbb{Q}$ 固定整个群，$\\mathbb{Q}(\\sqrt{2},\\sqrt{3})$ 只固定 $id$。',
-        );
+        hint(host, '拖滑块选中间域，切开关在「按域看」与「按自同构看」之间切。');
         drawB();
       },
       update() {

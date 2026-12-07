@@ -193,7 +193,7 @@ export function createViz() {
       }
       addText(root, TABLE_L - 10, Y.hint, '首项相除：2x⁴ ÷ x² = 2x²', {
         anchor: 'start',
-        size: 15,
+        size: 14,
         color: 'var(--bm-fg-muted)',
         opacity: lead,
       });
@@ -280,7 +280,7 @@ export function createViz() {
           x: cx,
           y: Y.chips + 6,
           'text-anchor': 'middle',
-          'font-size': 17,
+          'font-size': 16,
           'font-weight': 600,
           fill,
           opacity: alpha,
@@ -343,7 +343,7 @@ export function createViz() {
     if (Math.abs(r) < 0.08) {
       target.text(a + 0.75, r + 2.6, '余式 ≈ 0：这里是一个根', {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-accent)',
       });
     }
@@ -361,7 +361,7 @@ export function createViz() {
         '被除式 4 次、除式 2 次：商的首项只能是 $2x^2$。',
         '乘回去再减掉，最高次消失，余式降到 3 次。',
         '重复同样的动作：3 次、2 次、1 次，直到低于除式。',
-        '$f=gq+r$ 且 $\\deg r<\\deg g$ —— 商与余式都唯一。',
+        '余式比除式矮，商与余式都唯一。',
       ],
       pauseAtSegments: [2],
       columns: 1,
@@ -386,7 +386,7 @@ export function createViz() {
         });
         qRead = readout(host, { label: '商 q(x)' });
         rRead = readout(host, { label: '当前余式' });
-        hint(host, '每一步消掉最高次，余式的次数至少降 1 —— 所以一定会停。');
+        hint(host, '拖动进度：每消一次最高次，余式降一档，看竖式往下推。');
         drawTable(0);
       },
       update(t) {

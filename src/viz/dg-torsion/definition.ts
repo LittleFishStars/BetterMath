@@ -126,9 +126,9 @@ export function createViz() {
     });
     sceneA.end();
 
-    readsA?.k.set(curvature(h).toFixed(3));
-    readsA?.tau.set(torsion(h).toFixed(3));
-    readsA?.tilt.set(`${(planeTilt(h) * DEG).toFixed(1)}°`);
+    readsA?.k.set(`≈ ${curvature(h).toFixed(2)}`);
+    readsA?.tau.set(`≈ ${torsion(h).toFixed(2)}`);
+    readsA?.tilt.set(`≈ ${(planeTilt(h) * DEG).toFixed(2)}°`);
   };
 
   // ── 第二节：自己调螺距 ───────────────────────────────
@@ -175,15 +175,15 @@ export function createViz() {
 
     const k = curvature(h);
     const tau = torsion(h);
-    readsB?.k.set(k.toFixed(3));
-    readsB?.tau.set(tau.toFixed(3));
-    readsB?.ratio.set(tau < 1e-6 ? '0（平面）' : (k / tau).toFixed(2));
+    readsB?.k.set(`≈ ${k.toFixed(2)}`);
+    readsB?.tau.set(`≈ ${tau.toFixed(2)}`);
+    readsB?.ratio.set(tau < 1e-6 ? '0（平面）' : `≈ ${(k / tau).toFixed(2)}`);
   };
 
   return lesson(
     {
       title: '把平面拧成螺旋',
-      intro: '圆的密切平面是固定的一张；螺旋线的密切平面一路在翻。翻得快慢，就是挠率。',
+      intro: '密切平面是紧贴曲线的平面：圆的固定不动，螺旋线的一路在翻；翻得多快，就是挠率。',
       seconds: [3.4, 4.6, 3.8],
       captions: [
         '平面曲线 $\\tau=0$：整条曲线躺在同一张密切平面里。',
@@ -207,11 +207,11 @@ export function createViz() {
             '\\frac{dT}{ds}=\\kappa N,\\quad \\frac{dN}{ds}=-\\kappa T+\\tau B,\\quad \\frac{dB}{ds}=-\\tau N',
         });
         readsA = {
-          k: readout(host, { label: '曲率 κ', value: '1.000' }),
-          tau: readout(host, { label: '挠率 τ', value: '0.000' }),
-          tilt: readout(host, { label: '密切平面倾角', value: '0.0°' }),
+          k: readout(host, { label: '曲率 κ', value: '—' }),
+          tau: readout(host, { label: '挠率 τ', value: '—' }),
+          tilt: readout(host, { label: '密切平面倾角', value: '—' }),
         };
-        hint(host, '倾角 $=\\arctan(b/a)=\\arctan(\\tau/\\kappa)$，对固定的螺旋线是一个常数。');
+        hint(host, '点关键帧或播到下一幕，看密切平面跟着螺距一起翻。');
       },
       update(t, phase) {
         drawA(t, phase);
@@ -220,7 +220,7 @@ export function createViz() {
     {
       title: '自己拧一个螺距',
       intro: '螺距 b 从 0 拖到 1.2：b = 0 时是圆（τ = 0），b 越大越「拧巴」。',
-      captions: ['$\kappa=1/(1+b^2)$、$\tau=b/(1+b^2)$ 都在随 b 变，而 $\kappa^2+\tau^2$ 始终等于 $1/(1+b^2)$。'],
+      captions: ['$\\kappa=\\frac{1}{1+b^2}$、$\\tau=\\frac{b}{1+b^2}$：同一个 $b$ 同时决定弯曲与翻转。'],
       columns: 1,
       mountFigure(host) {
         const built = stageOf(host, '可调螺距的螺旋线与密切平面');
@@ -257,7 +257,7 @@ export function createViz() {
             drawB();
           },
         });
-        hint(host, '$b=0$ 时曲线退化成单位圆：$\\kappa=1$、$\\tau=0$，密切平面就是水平面。');
+        hint(host, '把 $b$ 拖回 0，看曲线退成圆、密切平面不再翻。');
         drawB();
       },
       update() {

@@ -62,7 +62,6 @@ export function createViz() {
   let plotA: Plot | null = null;
   let readN: ReturnType<typeof readout> | null = null;
   let readWidth: ReturnType<typeof readout> | null = null;
-  let readPair: ReturnType<typeof readout> | null = null;
 
   const drawA = (t: number): void => {
     const plot = plotA;
@@ -179,11 +178,9 @@ export function createViz() {
       const { low, high } = tailRange(N);
       readN?.set(String(N));
       readWidth?.set(fmt(high - low, 3));
-      readPair?.set(`${fmt(low, 2)} … ${fmt(high, 2)}`);
     } else {
       readN?.set('—');
       readWidth?.set('—');
-      readPair?.set('—');
     }
   };
 
@@ -290,8 +287,7 @@ export function createViz() {
         });
         readN = readout(host, { label: 'N（尾巴从这里开始）', value: '—' });
         readWidth = readout(host, { label: '尾部的带宽', value: '—' });
-        readPair = readout(host, { label: '尾部的最下端 … 最上端', value: '—' });
-        hint(host, '带宽 = 尾部最大项 − 最小项；它趋于 0，尾部才算「挤成一团」。');
+        hint(host, '拖动进度条：看竖直尺子与带宽读数怎么变。');
         drawA(0);
       },
       update(t) {
@@ -328,7 +324,7 @@ export function createViz() {
         readN2 = readout(host, { label: 'N', value: String(nCursor) });
         readDiameter = readout(host, { label: '收敛列的尾部带宽', value: fmt(tailDiameter(nCursor), 3) });
         readGap = readout(host, { label: '调和级数 |H₂ₙ − Hₙ|', value: fmt(harmonicPairGap(nCursor), 3) });
-        hint(host, '$H_n$ 的相邻差是 $1/n\\to 0$，可 $|H_{2n}-H_n|\\to\\ln 2>0$。');
+        hint(host, '拖 $N$：看两个圆点一个掉到 0、一个卡在 $\\ln 2$。');
         drawB();
       },
       update() {

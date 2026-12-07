@@ -142,7 +142,7 @@ export function createViz() {
           tau: readout(host, { label: '挠率 τ', value: '0.000' }),
           radius: readout(host, { label: '半径 a = κ/(κ²+τ²)' }),
         };
-        hint(host, 'κ 恒定时曲线落在半径 $1/\\kappa$ 的圆上；τ 一开，它就沿轴匀速升起。');
+        hint(host, '盯住第二幕：挠率一抬起来，积分出的曲线立刻离开平面。');
       },
       update(t, phase) {
         void t;

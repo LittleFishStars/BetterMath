@@ -59,7 +59,7 @@ export function createViz() {
     }
     const yTop = yDomainFor(A1, d1)[1];
     p.text(1, yTop - 0.05, `a_n = a_1+(n-1)d，a_1=${A1}，d=${fmt(d1, 0)}`, {
-      size: 13,
+      size: 14,
       color: 'var(--bm-fg-strong)',
       anchor: 'start',
     });
@@ -115,7 +115,7 @@ export function createViz() {
     }
 
     p.text(0, yMax - 0.18, `S_${n2} = n(a_1+a_n)/2 = ${fmt(arithmeticSum(n2, A1, D), 1)}`, {
-      size: 13,
+      size: 14,
       color: 'var(--bm-fg-strong)',
       anchor: 'start',
     });
@@ -160,7 +160,7 @@ export function createViz() {
         outTerm = readout(host, { label: '第 n 项 a_n' });
         outSlope = readout(host, { label: '斜率 d' });
         outSum = readout(host, { label: '前 n 项和 S_n' });
-        hint(host, '直线上的点就是 a_1, a_2, …，n 越大点越密。');
+        hint(host, '拖 $n$ 加项，拖 $d$ 看直线变陡还是变平。');
         drawOne();
       },
       update() {
@@ -196,7 +196,7 @@ export function createViz() {
           },
         });
         outArea = readout(host, { label: 'S_n' });
-        hint(host, '$S_n = \\dfrac{n(a_1+a_n)}{2}$；矩形面积是它的两倍。');
+        hint(host, '拖 $n$：柱子变多，看拼出的矩形怎么变。');
         drawTwo(0);
       },
       update(t) {

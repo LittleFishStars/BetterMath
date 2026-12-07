@@ -188,7 +188,7 @@ export function createViz() {
         const wrap = document.createElement('div');
         wrap.style.display = 'flex';
         wrap.style.flexWrap = 'wrap';
-        wrap.style.gap = '10px';
+        wrap.style.gap = 'var(--bm-space-3)';
         wrap.style.width = '100%';
         sec1.plots = KINDS.map((_k) => {
           const cell = document.createElement('div');
@@ -220,13 +220,13 @@ export function createViz() {
     },
     {
       title: '展式与留数',
-      intro: '把圆 |z|=ρ 的像按各阶 z^n 逐项叠加，看不部分和怎么逼近 f。',
+      intro: '把圆 |z|=ρ 的像按各阶 z^n 逐项叠加，看部分和怎么逼近 f。',
       seconds: [2.8, 3.6, 3.2, 3.0],
       captions: [
         '可去奇点展式无负幂，部分和 $S_N$ 直接逼近 $f$。',
         '一阶极点 $1/z$：除非包含 $a_{-1}/z$ 项，否则完全对不上。',
         '本性奇点要不断叠加更高阶主部项，残差才降得下来。',
-        '留数总是 $a_{-1}$ —— 这就是它叫「留」的原因。',
+        '留数就是 $a_{-1}$：$1/z$ 的系数。',
       ],
       pauseAtSegments: [0, 1, 2],
       columns: 1,

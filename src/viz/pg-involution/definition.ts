@@ -92,9 +92,9 @@ export function createViz() {
       intro: '射影变换作用两次，一般回不到出发点；有一类例外。',
       seconds: [2.6, 4.2, 3.4],
       captions: [
-        '一般变换连做两次：$C\\ne A$，回不来。',
+        '一般变换连做两次落在 $C$，回不到起点 $A$。',
         '对合满足 $f(f(t))=t$：箭头必成对返回。',
-        '不动点由 $t^2-8t-p=0$ 给出，图中是 $t=2$。',
+        '不动点满足 $t^2-8t-p=0$，图中是 $t=2$。',
       ],
       pauseAtSegments: [1],
       mountFigure(host) {
@@ -112,7 +112,7 @@ export function createViz() {
           body: '矩阵平方与单位阵成比例，即 $M^2=(16+p)I$。',
           formula: 'f(f(t))=t',
         });
-        hint(host, '先看平移：两步越走越远。');
+        hint(host, '先拖时间轴看平移，再看对合的往返箭头。');
       },
       update(_t, phase) {
         const plot = stage;

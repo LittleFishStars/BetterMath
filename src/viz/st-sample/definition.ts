@@ -203,12 +203,12 @@ export function createViz() {
 
     p.text(xB + w / 2, hB + 0.055, exp.meanOfBiased.toFixed(3), {
       anchor: 'middle',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-default)',
     });
     p.text(xU + w / 2, hU + 0.055, exp.meanOfUnbiased.toFixed(3), {
       anchor: 'middle',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-default)',
     });
     p.text(xB + w / 2, -0.065, '除以 n', { anchor: 'middle', size: 12, color: 'var(--bm-fg-muted)' });
@@ -271,7 +271,7 @@ export function createViz() {
             drawSampleScene(lastSampleT);
           },
         });
-        hint(host, '同一个统计量，每抽一次都不同 —— 它本身就是随机变量。');
+        hint(host, '拖「换一把样本」看 $\\bar x$、中位数一起跳；拖 $n$ 看标准误 $\\sigma/\\sqrt n$ 变小。');
         legend(host, [
           { color: 'var(--bm-chart-fill)', label: '样本点' },
           { color: 'var(--bm-chart-dot)', label: '样本均值' },
@@ -324,10 +324,9 @@ export function createViz() {
             drawVarianceScene(lastVarT);
           },
         });
-        hint(host, `每根柱是 ${REPS} 次独立抽样的平均，真值 $\\sigma^2=1$。`);
+        hint(host, `每根柱是 ${REPS} 次独立抽样的平均；拖 $n$，看「除以 n−1」贴向 $\\sigma^2=1$。`);
         card(host, {
           title: '无偏性',
-          body: '$s^2$ 的期望等于真值，$\\hat\\sigma^2$ 平均低 $\\frac1n$。',
           formula: 'E[s^2]=\\sigma^2,\\quad E[\\hat\\sigma^2]=\\tfrac{n-1}{n}\\sigma^2',
         });
         legend(host, [

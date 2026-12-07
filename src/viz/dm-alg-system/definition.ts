@@ -87,7 +87,7 @@ function block(
     }),
   );
   addText(g, x + w / 2, y + h / 2 + 6, content, {
-    size: highlight ? 20 : 17,
+    size: highlight ? 20 : 16,
     anchor: 'middle',
     color: 'var(--bm-fg-strong)',
     weight: 600,
@@ -137,7 +137,7 @@ export function createViz(): VizDefinition {
         }),
       );
       addText(g, 70, row.y + 33, row.name, {
-        size: 18,
+        size: 16,
         color: 'var(--bm-fg-strong)',
         weight: 600,
         opacity: alpha,
@@ -155,7 +155,7 @@ export function createViz(): VizDefinition {
       const alpha = levelAlpha(0);
       block(g, 60, exprY, 200, 50, `(${a}+${b})+${c}`, { opacity: alpha });
       block(g, 300, exprY, 200, 50, `${a}+(${b}+${c})`, { opacity: alpha });
-      addText(g, 540, exprY + 33, `= ${a + b + c} ${(a + b + c) % 4}`, {
+      addText(g, 540, exprY + 33, `= ${(a + b + c) % 4}`, {
         size: 16,
         color: 'var(--bm-fg-strong)',
         weight: 600,
@@ -168,7 +168,7 @@ export function createViz(): VizDefinition {
       // 单位元：0+x=x
       block(g, 60, exprY - 70, 160, 46, `${IDENTITY_Z4}+${a}`, { opacity: alpha });
       addText(g, 235, exprY - 47, `=`, {
-        size: 18,
+        size: 16,
         color: 'var(--bm-fg-muted)',
         opacity: alpha,
       });
@@ -177,7 +177,7 @@ export function createViz(): VizDefinition {
         opacity: alpha,
       });
       addText(g, 420, exprY - 47, '单位元 0：任何元素加它都不变', {
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
         opacity: alpha,
       });
@@ -189,7 +189,7 @@ export function createViz(): VizDefinition {
       const invOfA = INV_Z4.find(([x]) => x === a)?.[1] ?? 0;
       block(g, 60, exprY - 140, 120, 46, `${a}+${invOfA}`, { opacity: alpha });
       addText(g, 195, exprY - 117, `=`, {
-        size: 18,
+        size: 16,
         color: 'var(--bm-fg-muted)',
         opacity: alpha,
       });
@@ -198,7 +198,7 @@ export function createViz(): VizDefinition {
         opacity: alpha,
       });
       addText(g, 380, exprY - 117, '每个元素都有逆元：加上去回到 0', {
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
         opacity: alpha,
       });
@@ -209,10 +209,6 @@ export function createViz(): VizDefinition {
 
   /* ── 第二节：同态是否保运算 ─────────────────────── */
   let rootB: SVGGElement | null = null;
-  let aRead: ReturnType<typeof readout> | null = null;
-  let bRead: ReturnType<typeof readout> | null = null;
-  let leftRead: ReturnType<typeof readout> | null = null;
-  let rightRead: ReturnType<typeof readout> | null = null;
   let verdict: HTMLElement | null = null;
   let aVal = 1;
   let bVal = 3;
@@ -232,18 +228,18 @@ export function createViz(): VizDefinition {
     const yMid = 200;
     block(g, 40, yMid - 30, 130, 56, String(aVal), { fill: 'var(--bm-brand-a18)' });
     block(g, 40, yMid + 40, 130, 56, String(bVal), { fill: 'var(--bm-brand-a18)' });
-    addText(g, 105, yMid - 46, 'ℤ₄', { size: 13, anchor: 'middle', color: 'var(--bm-fg-muted)' });
-    addText(g, 105, yMid + 88, 'ℤ₄', { size: 13, anchor: 'middle', color: 'var(--bm-fg-muted)' });
+    addText(g, 105, yMid - 46, 'ℤ₄', { size: 12, anchor: 'middle', color: 'var(--bm-fg-muted)' });
+    addText(g, 105, yMid + 88, 'ℤ₄', { size: 12, anchor: 'middle', color: 'var(--bm-fg-muted)' });
 
     // 中间的加法
     addText(g, 195, yMid - 10, '+', {
-      size: 24,
+      size: 20,
       anchor: 'middle',
       color: 'var(--bm-accent)',
       weight: 600,
     });
     addText(g, 195, yMid + 70, '+', {
-      size: 24,
+      size: 20,
       anchor: 'middle',
       color: 'var(--bm-accent)',
       weight: 600,
@@ -252,8 +248,8 @@ export function createViz(): VizDefinition {
     // 映射后 ℤ₂ 的两个像
     block(g, 330, yMid - 30, 110, 56, String(hom.map(aVal)), { fill: 'var(--bm-chart-line)' });
     block(g, 330, yMid + 40, 110, 56, String(hom.map(bVal)), { fill: 'var(--bm-chart-line)' });
-    addText(g, 385, yMid - 46, 'ℤ₂', { size: 13, anchor: 'middle', color: 'var(--bm-fg-muted)' });
-    addText(g, 385, yMid + 88, 'ℤ₂', { size: 13, anchor: 'middle', color: 'var(--bm-fg-muted)' });
+    addText(g, 385, yMid - 46, 'ℤ₂', { size: 12, anchor: 'middle', color: 'var(--bm-fg-muted)' });
+    addText(g, 385, yMid + 88, 'ℤ₂', { size: 12, anchor: 'middle', color: 'var(--bm-fg-muted)' });
 
     // φ 的箭头
     g.append(
@@ -295,10 +291,6 @@ export function createViz(): VizDefinition {
       weight: 600,
     });
 
-    if (aRead) aRead.set(String(aVal));
-    if (bRead) bRead.set(String(bVal));
-    if (leftRead) leftRead.set(String(check.left));
-    if (rightRead) rightRead.set(String(check.right));
     if (verdict) {
       const value = verdict.querySelector<HTMLElement>('.kit-readout__value');
       if (value) {
@@ -395,10 +387,6 @@ export function createViz(): VizDefinition {
             drawPartTwo();
           },
         });
-        aRead = readout(host, { label: 'a', value: '1' });
-        bRead = readout(host, { label: 'b', value: '3' });
-        leftRead = readout(host, { label: 'φ(a+b)', value: '0' });
-        rightRead = readout(host, { label: 'φ(a)+φ(b)', value: '0' });
         verdict = document.createElement('div');
         verdict.className = 'kit-readout';
         const lab = document.createElement('span');
@@ -408,7 +396,7 @@ export function createViz(): VizDefinition {
         val.className = 'kit-readout__value';
         verdict.append(lab, val);
         host.append(verdict);
-        hint(host, '$\varphi(x)=x\\bmod 2$ 把 $\\mathbb Z_4$ 的加法映到 $\\mathbb Z_2$，恒保运算。');
+        hint(host, '切换映射、拖动 a 和 b，看两边是否相等。');
         drawPartTwo();
       },
       update() {

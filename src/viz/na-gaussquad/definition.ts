@@ -54,7 +54,7 @@ export function createViz() {
       p.segment([-1, 0], [1, 0], { color: 'var(--bm-chart-axis)', width: 1.2 });
       p.text(0, 1.18, '$\int_{-1}^{1}x^3\\,dx=0$', {
         anchor: 'middle',
-        size: 15,
+        size: 14,
         color: 'var(--bm-accent)',
       });
     }
@@ -226,5 +226,3 @@ export function createViz() {
     },
   });
 }
-
-/** 保留 Point 类型引用，避免未使用告警（供后续扩展） */

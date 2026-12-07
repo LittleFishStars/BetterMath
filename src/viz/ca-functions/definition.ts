@@ -133,7 +133,7 @@ export function createViz() {
 
   return lesson({
     title: '映射的几何',
-    intro: '复变函数 $w=f(z)$ 把 $z$ 平面的一张网格搬到 $w$ 平面。',
+    intro: '映射 $w=z^{n}$ 把 $z$ 平面的圆与射线搬到 $w$ 平面。',
     seconds: SECONDS,
     captions: [
       '点沿单位圆走一圈，像 $w=z^n$ 走 $n$ 圈。',

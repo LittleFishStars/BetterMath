@@ -25,8 +25,6 @@ import { Plot } from '../kit/plot';
 import { el } from '../svg';
 import {
   BOX,
-  DF_P,
-  DF_Q,
   F,
   F_X,
   F_Y,
@@ -225,8 +223,7 @@ export function createExteriorDerivativeViz() {
       x: 16,
       y: 26,
       class: 'kit-plot__text',
-      'font-size': 13,
-      'font-weight': 600,
+      'font-size': 12,
       fill: 'var(--bm-fg-strong)',
     });
     markTop.textContent = 'f = 2x²y + xy − y²';
@@ -242,7 +239,7 @@ export function createExteriorDerivativeViz() {
 
     const zeroTitle = el('text', {
       class: 'kit-plot__text',
-      'font-size': 26,
+      'font-size': 20,
       'font-weight': 600,
       fill: 'var(--bm-fg-strong)',
       'text-anchor': 'middle',
@@ -259,7 +256,7 @@ export function createExteriorDerivativeViz() {
 
     const conclude = el('text', {
       class: 'kit-plot__text',
-      'font-size': 22,
+      'font-size': 20,
       'font-weight': 600,
       fill: 'var(--bm-fg-strong)',
       'text-anchor': 'middle',
@@ -378,13 +375,11 @@ export function createExteriorDerivativeViz() {
       };
       hint(
         host,
-        `$P=${DF_P}$、$Q=${DF_Q}$；于是 $Q_x=P_y=4x+1$，两者之差恒为 $0$。读数取在探针 $P$ 处，前两幕它钉在 $(${PROBE[0]}, ${PROBE[1]})$。`,
+        '第四幕探针沿椭圆走一圈，盯住最下面的读数 $d^2f$ —— 它一直是 0。',
       );
       card(host, {
-        title: '两步的坐标公式',
+        title: '外微分的两步',
         body: '$d$ 把阶数抬一：0-形式 → 1-形式 → 2-形式。平面上 $2$-形式再往上没有位置，所以 $d$ 到此为止。',
-        formula:
-          'df=f_x\\,dx+f_y\\,dy,\\quad d\\omega=(Q_x-P_y)\\,dx\\wedge dy,\\quad d^2f=0',
       });
     },
     update(t) {

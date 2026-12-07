@@ -104,7 +104,7 @@ export function createViz() {
     plotA.dot(0, 0, { r: 5, fill: 'var(--bm-fg-strong)' });
     plotA.text(-V_SPAN + 0.15, V_SPAN - 0.2, 'V = x² + y²', {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-strong)',
     });
     plotA.text(-V_SPAN + 0.15, V_SPAN - 0.6, '阴影：V′ > 0（能量在涨）', {
@@ -258,7 +258,7 @@ export function createViz() {
             drawA(lastA);
           },
         });
-        hint(host, '$V\'=-2(x^2+y^2)+2(k-1)x^2y^2$：$k\le1$ 全域负定；$k>1$ 时远处翻正，原点附近仍为负。');
+        hint(host, '拖参数 k，看暖色块怎样在远处冒出来。');
       },
       update(t) {
         lastA = t;
@@ -308,7 +308,7 @@ export function createViz() {
             drawB(1);
           },
         });
-        hint(host, 'μ 越大，闭轨越长、越方：纵轴振幅约 $\\mu$，横轴仍是 $2$。');
+        hint(host, '拖 $\mu$，看两条轨道怎样被夹到同一条闭轨上。');
         host.setAttribute('aria-live', 'polite');
       },
       update(t) {

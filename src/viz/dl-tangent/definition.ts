@@ -120,8 +120,8 @@ export function createViz() {
     const tip: V3 = [P0[0] + V0[0] * SPEED, P0[1] + V0[1] * SPEED, P0[2] + V0[2] * SPEED];
     scene.arrow(P0, tip, { color: PALETTE.strong, width: 2.4 });
     scene.point(P0, { color: PALETTE.strong, radius: 4 });
-    scene.label(P0, 'p', { size: 13, color: PALETTE.strong });
-    scene.label(tip, 'v', { size: 13, color: PALETTE.strong });
+    scene.label(P0, 'p', { size: 12, color: PALETTE.strong });
+    scene.label(tip, 'v', { size: 12, color: PALETTE.strong });
 
     // 第三幕：滑杆给出的切方向
     if (showPlane) {
@@ -180,13 +180,13 @@ export function createViz() {
 
     // 两个画框的中心
     plot.dot(...toWorld(-1, [0, 0]), { r: 5, fill: 'var(--bm-chart-dot)' });
-    plot.text(...toWorld(-1, [0, 0.16]), 'p', { size: 15, color: 'var(--bm-fg-strong)' });
+    plot.text(...toWorld(-1, [0, 0.16]), 'p', { size: 14, color: 'var(--bm-fg-strong)' });
     plot.dot(...toWorld(1, [0, 0]), { r: 5, fill: 'var(--bm-chart-dot)' });
-    plot.text(...toWorld(1, [0, 0.16]), 'F(p)', { size: 15, color: 'var(--bm-fg-strong)' });
+    plot.text(...toWorld(1, [0, 0.16]), 'F(p)', { size: 14, color: 'var(--bm-fg-strong)' });
 
     // 两个画框之间的映射箭头
     plot.arrow([-0.62, 0], [0.62, 0], { color: 'var(--bm-chart-outline)', width: 1.6, dash: '5 5' });
-    plot.text(0, 0.32, 'F', { size: 17, color: 'var(--bm-fg-muted)', italic: true });
+    plot.text(0, 0.32, 'F', { size: 14, color: 'var(--bm-fg-muted)', italic: true });
 
     // 域里的曲线 p + s·v
     const domainCurve: [number, number][] = [];
@@ -246,11 +246,11 @@ export function createViz() {
         dash: '4 4',
       });
       plot.text(...toWorld(1, [e1[0] * 0.62, e1[1] * 0.62]), 'J e₁', {
-        size: 13,
+        size: 12,
         color: 'var(--bm-accent)',
       });
       plot.text(...toWorld(1, [e2[0] * 0.7, e2[1] * 0.7]), 'J e₂', {
-        size: 13,
+        size: 12,
         color: 'var(--bm-accent)',
       });
     }
@@ -262,7 +262,7 @@ export function createViz() {
     });
     plot.text(...toWorld(-1, [v[0] * 1.12, v[1] * 1.12]), 'v', {
       anchor: 'start',
-      size: 15,
+      size: 14,
       color: 'var(--bm-accent)',
     });
     plot.arrow(toWorld(1, [0, 0]), toWorld(1, [w[0], w[1]]), {
@@ -271,7 +271,7 @@ export function createViz() {
     });
     plot.text(...toWorld(1, [w[0] * 1.1, w[1] * 1.1]), 'F∗v', {
       anchor: 'start',
-      size: 15,
+      size: 14,
       color: 'var(--bm-accent)',
     });
 
@@ -305,7 +305,7 @@ export function createViz() {
         });
         tangentReads = {
           comp: readout(host, { label: 'w 的坐标 (cos φ, sin φ)', value: '(0.62, 0.78)' }),
-          len: readout(host, { label: '速度大小', hint: '两条曲线的 v 完全相同' }),
+          len: readout(host, { label: '速度大小' }),
         };
         slider(host, {
           label: '切方向 φ',
@@ -319,7 +319,7 @@ export function createViz() {
             drawSphere(lastA);
           },
         });
-        hint(host, '曲线的参数化可以任意改，速度不能 —— 改了就换了切向量。');
+        hint(host, '拖 $\\varphi$：w 在切平面里转，坐标读数变、速度大小恒为 1。');
         drawSphere(0);
       },
       update(t) {
@@ -359,7 +359,7 @@ export function createViz() {
           w: readout(host, { label: 'F∗v = J v' }),
           det: readout(host, { label: 'det J' }),
         };
-        hint(host, '推前 $F_{*,p}:T_p\\mathbb{R}^2\\to T_{F(p)}\\mathbb{R}^2$ 就是 $v\\mapsto Jv$。');
+        hint(host, '左边转 $v$，右边看 $Jv$ 变；第三幕按 $e_1,e_2$ 分量拆解。');
         drawPlane(0);
       },
       update(t) {

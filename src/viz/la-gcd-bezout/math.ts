@@ -66,7 +66,7 @@ export function evaluate(p: Poly, x: number): number {
 function num(value: number): string {
   const abs = Math.abs(value);
   if (Math.abs(abs - Math.round(abs)) < 1e-9) return String(Math.round(abs));
-  return String(Number(abs.toFixed(3)));
+  return String(Number(abs.toFixed(2)));
 }
 
 function body(value: number, k: number): string {

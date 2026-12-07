@@ -124,10 +124,10 @@ export function createViz() {
       if (index === 0) {
         target.text(1.12, 1.1, '碰一下就回头', {
           anchor: 'start',
-          size: 13,
+          size: 12,
           color: 'var(--bm-fg-muted)',
         });
-        target.text(-2.12, 1.2, '直接穿过去', { anchor: 'end', size: 13, color: 'var(--bm-fg-muted)' });
+        target.text(-2.12, 1.2, '直接穿过去', { anchor: 'end', size: 12, color: 'var(--bm-fg-muted)' });
       }
     }
 
@@ -154,20 +154,20 @@ export function createViz() {
     // 因式标签：次数 2 + 1 = 3
     addLabel(target, 1.1, -1.6, factorText(1, 2), {
       anchor: 'start',
-      size: 15,
+      size: 14,
       color: 'var(--bm-accent)',
       opacity: factors,
     });
     addLabel(target, -2.14, -2.2, factorText(-2, 1), {
       anchor: 'end',
-      size: 15,
+      size: 14,
       opacity: factors,
     });
 
     // 放大提示用屏幕坐标：不随缩放跑掉
     if (index === 1 || index === 2) {
       target.textAt(24, 20, `放大 ${(1 / Z_MIN).toFixed(1)} 倍：根附近像抛物线`, {
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
         weight: 500,
       });
@@ -224,7 +224,7 @@ export function createViz() {
       intro: 'x³ − 3x + 2 在 x = −2 穿过去，在 x = 1 只碰一下 —— 同样都是根。',
       seconds: SECONDS,
       captions: [
-        '两个根，两种手感：一个穿过去，一个碰一下。',
+        'x³−3x+2 的曲线：x=−2 穿过去，x=1 只碰一下。',
         '放大到 x = 1 附近：它贴住轴再回头，像一条抛物线。',
         '贴住意味着切线水平 —— 导数在那里也是 0。',
         '$x^3-3x+2=(x-1)^2(x+2)$：重数 2 + 1 = 3，正好是次数。',
@@ -243,10 +243,9 @@ export function createViz() {
         card(host, {
           title: '唯一分解',
           body: '次数相加就是总次数；相差一个常数倍的分解算同一个。',
-          formula: 'x^3-3x+2=(x-1)^2(x+2)',
         });
         readout(host, { label: '在重根处', value: 'f(1) = 0，f′(1) = 0' });
-        hint(host, '重根 $\\Leftrightarrow$ $f$ 与 $f\'$ 有公共根；这里公共的正是 $x-1$。');
+        hint(host, '看 $x=1$：曲线贴住 x 轴，切线斜率读数为 0。');
         draw(0);
       },
       update(t) {
@@ -310,7 +309,7 @@ export function createViz() {
         });
         slopeRead = readout(host, { label: 'r₁ 处的切线斜率' });
         degRead = readout(host, { label: '总次数' });
-        hint(host, '$m=1$ 时切线斜着穿过去；$m\\ge 2$ 时斜率变成 $0$。');
+        hint(host, '拖重数 $m$，看 $r_1$ 处切线躺平。');
         drawFree();
       },
       update() {

@@ -145,13 +145,13 @@ export function createViz() {
 
     p.text(0.015, eps + 0.06, 'ε', {
       anchor: 'start',
-      size: 16,
+      size: 14,
       italic: true,
       color: 'var(--bm-fg-strong)',
     });
     p.text(0.985, 0.93, 'y = x^n', {
       anchor: 'end',
-      size: 16,
+      size: 14,
       italic: true,
       color: 'var(--bm-fg-default)',
     });
@@ -163,14 +163,8 @@ export function createViz() {
 
     // 测度条：长度就是坏点集的测度
     p.rect(0, -0.3, Math.max(mass, 0.003), 0.06, { fill: 'var(--bm-chart-fill)', rx: 3 });
-    p.text(0.004, -0.38, `m(B_n) = ${mass.toFixed(4)}`, {
-      anchor: 'start',
-      size: 14,
-      color: 'var(--bm-fg-muted)',
-    });
-
     readN?.set(String(n));
-    readMass?.set(mass.toFixed(4));
+    readMass?.set(mass.toFixed(2));
   };
 
   // ── 第二节：打字机序列 ───────────────────────────────────
@@ -223,11 +217,6 @@ export function createViz() {
 
     // 坏点集测度条
     p.rect(0, -0.46, 1 / k, 0.06, { fill: 'var(--bm-chart-fill)', rx: 3 });
-    p.text(0.004, -0.56, `m(B) = 1/${k} = ${(1 / k).toFixed(3)}`, {
-      anchor: 'start',
-      size: 14,
-      color: 'var(--bm-fg-muted)',
-    });
     p.text(0.02, 1.16, `第 ${k} 组，第 ${j} 段`, {
       anchor: 'start',
       size: 14,
@@ -235,7 +224,7 @@ export function createViz() {
     });
 
     readK?.set(`${k}`);
-    readTypeMass?.set((1 / k).toFixed(4));
+    readTypeMass?.set((1 / k).toFixed(2));
     readHits?.set(`${hitsUpTo(probe, TYPE_TOTAL)} / ${TYPE_TOTAL}`);
     updateStrip?.(probe);
   };
@@ -263,7 +252,7 @@ export function createViz() {
       },
       mountPanel(host) {
         readN = readout(host, { label: 'n', value: '1' });
-        readMass = readout(host, { label: '坏点集测度', value: '0.9000' });
+        readMass = readout(host, { label: '坏点集测度', value: '0.90' });
         slider(host, {
           label: '阈值 ε',
           min: 0.05,
@@ -278,7 +267,7 @@ export function createViz() {
         });
         hint(
           host,
-          '坏点集 $B_n=\\{x:x^n\\ge\\varepsilon\\}$ 的测度是 $1-\\varepsilon^{1/n}$。',
+          '拖阈值 ε，看坏点集左端点移动、测度条缩短。',
         );
         card(host, {
           title: '依测度收敛',
@@ -315,7 +304,7 @@ export function createViz() {
       },
       mountPanel(host) {
         readK = readout(host, { label: '当前是第 k 组', value: '1' });
-        readTypeMass = readout(host, { label: '坏点集测度', value: '1.0000' });
+        readTypeMass = readout(host, { label: '坏点集测度', value: '1.00' });
         readHits = readout(host, { label: '探针处点亮次数' });
         slider(host, {
           label: '探针位置 x₀',
@@ -330,7 +319,7 @@ export function createViz() {
           },
         });
         updateStrip = makeHitStrip(host, TYPE_TOTAL);
-        hint(host, '每个点上取值都在 0 和 1 之间来回跳，逐点极限不存在。');
+        hint(host, '拖探针位置 x₀，看它在下方点列里被点亮几次。');
         card(host, {
           title: 'Riesz：只能抽子列',
           body: '从依测度收敛的列里，总能挑出几乎处处收敛的子列。',

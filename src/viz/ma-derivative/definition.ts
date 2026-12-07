@@ -90,12 +90,7 @@ export function createViz() {
       });
       plot1.dot(x0 + h, f(x0 + h), { r: 3.5, fill: 'var(--bm-chart-dot)' });
       plot1.dot(x0 - h, f(x0 - h), { r: 3.5, fill: 'var(--bm-chart-dot)' });
-      plot1.textAt(plot1.sx(x0 + h) + 8, plot1.sy(f(x0 + h)) - 6, `右 k=${sides.right.toFixed(2)}`, { size: 12 });
-      plot1.textAt(plot1.sx(x0 - h) - 8, plot1.sy(f(x0 - h)) - 6, `左 k=${sides.left.toFixed(2)}`, {
-        anchor: 'end',
-        size: 12,
-      });
-      readSlope?.set(`右 ${sides.right.toFixed(3)} / 左 ${sides.left.toFixed(3)}`);
+      readSlope?.set(`右 ${sides.right.toFixed(2)} / 左 ${sides.left.toFixed(2)}`);
       readTangent?.set('不存在');
       readDiff?.set('左右不等');
     } else {
@@ -113,10 +108,10 @@ export function createViz() {
           opacity: tangentAlpha,
         });
       }
-      plot1.textAt(plot1.sx(x0 + h) + 8, plot1.sy(f(x0 + h)) - 6, `k=${k.toFixed(3)}`, { size: 12 });
-      readSlope?.set(k.toFixed(4));
+      plot1.textAt(plot1.sx(x0 + h) + 8, plot1.sy(f(x0 + h)) - 6, `k=${k.toFixed(2)}`, { size: 12 });
+      readSlope?.set(k.toFixed(2));
       readTangent?.set('2');
-      readDiff?.set((k - 2).toFixed(4));
+      readDiff?.set((k - 2).toFixed(2));
     }
 
     plot1.dot(x0, y0, { r: 5, fill: 'var(--bm-chart-dot)', label: 'x₀', labelAt: 'top' });
@@ -155,11 +150,11 @@ export function createViz() {
     });
     plot2.dot(x0 + h, square(x0 + h), { r: 3.5, fill: 'var(--bm-chart-dot)' });
     plot2.dot(x0, y0, { r: 5, fill: 'var(--bm-chart-dot)', label: 'x₀', labelAt: 'top' });
-    plot2.textAt(plot2.sx(x0 + h) + 8, plot2.sy(square(x0 + h)) - 6, `k=${k.toFixed(3)}`, { size: 12 });
+    plot2.textAt(plot2.sx(x0 + h) + 8, plot2.sy(square(x0 + h)) - 6, `k=${k.toFixed(2)}`, { size: 12 });
 
-    readK?.set(k.toFixed(4));
-    readD?.set(m.toFixed(4));
-    readGap?.set((k - m).toFixed(4));
+    readK?.set(k.toFixed(2));
+    readD?.set(m.toFixed(2));
+    readGap?.set((k - m).toFixed(2));
   };
 
   return lesson(
@@ -184,10 +179,10 @@ export function createViz() {
           body: '差商的极限就是切线斜率。',
           formula: "f'(x_0)=\\lim_{h\\to0}\\frac{f(x_0+h)-f(x_0)}{h}",
         });
-        readSlope = readout(host, { label: '割线斜率 k' });
-        readTangent = readout(host, { label: "切线斜率 f'(x₀)" });
+        readSlope = readout(host, { label: '割线斜率' });
+        readTangent = readout(host, { label: '切线斜率 f′(x₀)' });
         readDiff = readout(host, { label: '差 k − f′(x₀)' });
-        hint(host, '$f(x)=x^2$ 时差商是 $2x_0+h$，与导数的差恰好是 $h$。');
+        hint(host, '尖点那一幕：左右两条割线会停在两个不同的斜率上。');
       },
       update(t) {
         drawFirst(t);
@@ -227,10 +222,10 @@ export function createViz() {
             drawSecond();
           },
         });
-        readK = readout(host, { label: '割线斜率 k' });
-        readD = readout(host, { label: "切线斜率 f'(x₀)" });
+        readK = readout(host, { label: '割线斜率' });
+        readD = readout(host, { label: '切线斜率 f′(x₀)' });
         readGap = readout(host, { label: '差 k − f′(x₀)' });
-        hint(host, '拖动时观察：差始终等于 $h$。');
+        hint(host, '拖 $h$，看「差」读数跟着 $h$ 一起变。');
         drawSecond();
       },
       update() {

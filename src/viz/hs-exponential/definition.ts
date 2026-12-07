@@ -3,7 +3,7 @@ import { fmt } from '../kit/anim';
 import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
 import { card, hint, readout, slider } from '../kit/panel';
-import { exp, expBase, growthSamples, growthGap, overtakePoint, square } from './math';
+import { growthSamples, growthGap, square } from './math';
 
 export function createViz() {
   let plot: Plot | null = null;
@@ -31,11 +31,10 @@ export function createViz() {
       draw();
     },
     mountPanel(host) {
-      const ot = overtakePoint();
-      card(host, { title:'增长赛跑', body:`e^x 与 x² 在 x≈${fmt(ot.crossing,2)} 附近差距最小，随后指数反超；$\\log_a x$ 增长最慢。`, formula:'\\lim_{x\\to\\infty}\\frac{a^x}{x^k}=\\infty' });
+      card(host, { title:'增长赛跑', body:'以 $a=2$ 为例：$x=3$ 时幂函数领先，$x=5$ 时指数反超；$\\log_a x$ 始终最慢。', formula:'\\lim_{x\\to\\infty}\\frac{a^x}{x^k}=\\infty' });
       readGap = readout(host, { label:'x=4 处 a^x − log_a x', value:'—' });
       slider(host, { label:'底数 a', min:1.2, max:3, step:0.1, value:a, format:(v)=>v.toFixed(1), onInput:(v)=>{a=v;draw();} });
-      hint(host, `本例 expBase(2,3)=${fmt(expBase(2,3),1)}，e^1=${fmt(exp(1),2)}。`);
+      hint(host, '拖底数 $a$，看三条曲线谁在最上面。');
       draw();
     },
     update() { /* 交互驱动 */ },

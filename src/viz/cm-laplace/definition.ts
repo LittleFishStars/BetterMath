@@ -121,9 +121,9 @@ export function createViz() {
       });
     }
 
-    readFlux?.set(`${fmt2(flux(R))}（2πR²，R = ${fmt2(R)}）`);
-    readDensity?.set(`${fmt3(fluxDensity(R))}`);
-    readHalf?.set(`${fmt3(coordinatePart())}（∂ᵣXʳ）`);
+    readFlux?.set(fmt2(flux(R)));
+    readDensity?.set(fmt3(fluxDensity(R)));
+    readHalf?.set(fmt3(coordinatePart()));
     readFull?.set(`${fmt3(fullDivergence())}（漏掉 ${fmt3(basisPart())}）`);
   };
 
@@ -237,7 +237,7 @@ export function createViz() {
     readTheta?.set(`${deg(theta).toFixed(0)}°（f = ${fmt2(fHeight(theta))}）`);
     readDiv?.set(`${fmt2(divGrad(theta))}`);
     readBox?.set(`${fmt2(average)}（ε = ${fmt2(eps)}）`);
-    readLaplace?.set(`${fmt2(laplacianHeight(theta))} = −2f`);
+    readLaplace?.set(fmt2(laplacianHeight(theta)));
 
     // 结论幕：图占满整幅
     ctxRef?.setPanelColumns(index >= 2 ? 0 : 1);
@@ -270,7 +270,7 @@ export function createViz() {
         readDensity = readout(host, { label: '通量 ÷ 面积（密度）' });
         readHalf = readout(host, { label: '只写分量导数 ∂ᵣXʳ' });
         readFull = readout(host, { label: '完整 (1/r)∂ᵣ(rXʳ)' });
-        hint(host, '极坐标下 $\\sqrt g=r$，所以 $\\mathrm{div}$ 里那项 $\\frac{1}{\\sqrt g}\\partial_i(\\sqrt g X^i)$ 不是装饰。');
+        hint(host, '看圆先变大再变小：通量跟着 $R^2$ 涨落，密度却始终是 $2$。');
       },
       update(t) {
         drawA(t);
@@ -349,7 +349,7 @@ export function createViz() {
         readDiv = readout(host, { label: 'div ∇f = −2cosθ' });
         readBox = readout(host, { label: '框内平均（净流出 ÷ 面积）' });
         readLaplace = readout(host, { label: 'Δf 按公式算' });
-        hint(host, '框越小，平均越接近逐点值；框里的平均值恰好是 $-(\\cos\\theta_1+\\cos\\theta_2)$。');
+        hint(host, '拖 $\\varepsilon$ 让框变小，看框内的平均逼近逐点的 $\\mathrm{div}\\,\\nabla f$。');
         card(host, {
           title: 'Laplace–Beltrami',
           body: '先用度量把 $df$ 抬成向量，再问这个向量场每点冒出多少。',

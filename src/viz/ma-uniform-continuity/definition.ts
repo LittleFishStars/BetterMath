@@ -364,7 +364,7 @@ export function createViz() {
         readX0 = readout(host, { label: '当前 x₀' });
         readDelta = readout(host, { label: '所需 δ（x₀ 处）' });
         mini1 = mountMiniChart(host, '所需 δ 随点的位置变化曲线');
-        hint(host, '四个位置的 $\\delta$ 约为 0.333、0.100、0.028、0.0074。');
+        hint(host, '播放看四个位置的 $\\delta$ 收缩。');
       },
       update(t) {
         drawFirst(t);
@@ -427,7 +427,7 @@ export function createViz() {
         readDelta2 = readout(host, { label: '所需 δ（x₀ 处）' });
         readInf2 = readout(host, { label: 'δ*（x₀ 全取遍的下确界）' });
         mini2 = mountMiniChart(host, '当前函数所需 δ 随点的位置变化曲线');
-        hint(host, '$\\delta^*>0$，才能取到一个对所有的点都管用的 $\\delta$。');
+        hint(host, '滑杆调 $\\varepsilon$ 与 $x_0$，按钮切换 $f(x)=x^2$，看右下 $\\delta(x_0)$ 曲线。');
         drawSecond();
       },
       update() {

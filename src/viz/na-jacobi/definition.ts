@@ -9,8 +9,6 @@ import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
 import { card, hint, readout, slider, toggle } from '../kit/panel';
 import {
-  GS_RHO,
-  JACOBI_RHO,
   START,
   X_STAR,
   Y_STAR,
@@ -207,8 +205,6 @@ export function createViz() {
         });
         readJB = readout(host, { label: 'Jacobi 误差', value: '—' });
         readGB = readout(host, { label: 'G-S 误差', value: '—' });
-        readout(host, { label: 'ρ(Jacobi)', value: fmt(JACOBI_RHO, 4) });
-        readout(host, { label: 'ρ(G-S)', value: fmt(GS_RHO, 4) });
         hint(host, '虚线是 Jacobi，实线是 G-S；暖色竖线标出同一轮里两者误差的差距。');
         drawB(0);
       },

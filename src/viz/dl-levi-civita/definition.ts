@@ -165,8 +165,8 @@ export function createViz() {
     }
 
     const g = christoffel(r);
-    gammaRead?.set(`Γ^r_θθ = ${g.rThTh.toFixed(2)}`);
-    plot.textAt(28, 34, `r = ${r.toFixed(2)}`, { size: 13, color: 'var(--bm-fg-muted)' });
+    gammaRead?.set(g.rThTh.toFixed(2));
+    plot.textAt(28, 34, `r = ${r.toFixed(2)}`, { size: 12, color: 'var(--bm-fg-muted)' });
     plot.textAt(28, 54, 'd∂θ/dθ = −r ∂r', { size: 12, color: 'var(--bm-fg-muted)' });
   };
 
@@ -206,7 +206,7 @@ export function createViz() {
         color: isFocus ? 'var(--bm-fg-strong)' : 'var(--bm-fg-default)',
       });
       plot.textAt(64, y + 42, LADDER[i][1], {
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
     }
@@ -220,7 +220,7 @@ export function createViz() {
         64,
         y + 44,
         `2⟨∇∂θ∂θ, ∂r⟩ = 0 + 0 − ${Math.abs(terms.zXy).toFixed(1)} = ${terms.twice.toFixed(1)}`,
-        { size: 13, color: 'var(--bm-accent)' },
+        { size: 12, color: 'var(--bm-accent)' },
       );
       plot.segment([64, up(y + 56)], [64 + 300 * k, up(y + 56)], {
         color: 'var(--bm-accent)',
@@ -228,7 +228,7 @@ export function createViz() {
         opacity: 0.55,
       });
       plot.textAt(64, y + 76, `⇒ ⟨∇∂θ∂θ, ∂r⟩ = ${terms.half.toFixed(1)} = −r`, {
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-default)',
       });
     }
@@ -302,8 +302,8 @@ export function createViz() {
       drawVec(th, vs[i][0], vs[i][1], 'var(--bm-accent)', 1.3, 0.3);
     }
 
-    driftRead?.set(Math.abs(circleHolonomy(r)).toFixed(3));
-    plot.textAt(28, 34, `r = ${r.toFixed(2)}`, { size: 13, color: 'var(--bm-fg-muted)' });
+    driftRead?.set(Math.abs(circleHolonomy(r)).toFixed(2));
+    plot.textAt(28, 34, `r = ${r.toFixed(2)}`, { size: 12, color: 'var(--bm-fg-muted)' });
   };
 
   return lesson(
@@ -402,7 +402,7 @@ export function createViz() {
       seconds: THREE_SECONDS,
       captions: [
         '沿这个圆搬一圈，向量回到起点时和出发时一模一样。',
-        '换个半径也一样：偏差始终是 $0.000$ —— 平面没有曲率。',
+        '换个半径也一样：偏差始终是 $0$ —— 平面没有曲率。',
         '所以 $\\Gamma\\neq0$ 只说明坐标在转；弯曲要看绕一圈有没有偏差。',
       ],
       pauseAtSegments: [0, 1],
@@ -438,7 +438,7 @@ export function createViz() {
             drawThree(lastThree);
           },
         });
-        hint(host, '球面上同样的试验会差出一个和乐角；平面上不会 —— 这就是曲率。');
+        hint(host, '拖 $r$：圆变大变小，向量都原样回来。');
         drawThree(0);
       },
       update(t) {

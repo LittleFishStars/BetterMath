@@ -141,7 +141,7 @@ export function createViz() {
     captions: [
       '满屏小短棒：每一点只告诉你该往哪个方向走。',
       '从起点出发，每步按当前点的斜率走一小段 —— 折线就出来了。',
-      '折线贴着真正的解 $y = Ce^x - x - 1$：积分曲线处处与方向场相切。',
+      '折线贴着真正的解：积分曲线处处与方向场相切。',
     ],
     pauseAtSegments: [1],
     columns: 1,
@@ -225,7 +225,7 @@ export function createViz() {
         },
       });
 
-      hint(host, '折线用的是欧拉法：$y_{k+1}=y_k+h\\,f(x_k,y_k)$，步长 $h$ 越小越贴合真解。');
+      hint(host, '拖初值点，看折线怎样沿着短棒一步步走到真解上。');
     },
     update(t) {
       lastT = t;

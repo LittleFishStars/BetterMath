@@ -58,7 +58,7 @@ export function createViz() {
       });
       p.dot(proj.x, proj.y, { r: 4.5, fill: 'var(--bm-chart-dot)', opacity: showProj });
       if (showProj > 0.5) {
-        p.text(proj.x - 0.35, proj.y + 0.4, 'proj', { anchor: 'end', size: 13, color: 'var(--bm-fg-muted)' });
+        p.text(proj.x - 0.35, proj.y + 0.4, 'proj', { anchor: 'end', size: 12, color: 'var(--bm-fg-muted)' });
       }
     }
 
@@ -74,14 +74,14 @@ export function createViz() {
 
     // 直角符号：w2 与 u1 垂直
     if (index >= 2 && showNorm > 0.3) {
-      p.text(0.4, 0.15, '⊥', { anchor: 'middle', size: 18, color: 'var(--bm-fg-strong)' });
+      p.text(0.4, 0.15, '⊥', { anchor: 'middle', size: 16, color: 'var(--bm-fg-strong)' });
     }
 
     if (readDot) {
       if (index === 0) readDot.set('—');
       else {
         const k = projectionCoeff(U2, U1);
-        readDot.set(`⟨u₂,u₁⟩/⟨u₁,u₁⟩ = ${k.toFixed(3)}`);
+        readDot.set(`⟨u₂,u₁⟩/⟨u₁,u₁⟩ = ${k.toFixed(2)}`);
       }
     }
   };
@@ -110,7 +110,8 @@ export function createViz() {
     p.dot(proj.x, proj.y, { r: 4.5, fill: 'var(--bm-chart-dot)' });
 
     if (readOrth) {
-      const k = projectionCoeff(v2, q1);
+      // 显示用的是 ⟨u₂,u₁⟩ = k·⟨u₁,u₁⟩，k 必须按 u₁ 归一，符号才与图一致
+      const k = projectionCoeff(v2, v1);
       readOrth.set(`⟨u₂,u₁⟩ = ${k.toFixed(2)} · ⟨u₁,u₁⟩`);
     }
   };
@@ -121,7 +122,7 @@ export function createViz() {
       intro: '两个斜向量怎么看都不正。但把第二个在第一个方向上的分量「剪掉」，剩下的就正了。',
       seconds: SECONDS,
       captions: [
-        'u₁、u₂ 是斜的：⟨u₁,u₂⟩ ≠ 0。',
+        '两个斜向量 u₁、u₂：⟨u₁,u₂⟩ ≠ 0。',
         'u₂ 减去它在 u₁ 上的投影，得到 w₂ —— 现在 ⟨w₂,u₁⟩ = 0。',
         '把两个方向都归一化，就得到标准正交基 e₁、e₂。',
       ],
@@ -144,7 +145,7 @@ export function createViz() {
           formula: 'w_k = u_k - \\sum_{j<k}\\frac{\\langle u_k,u_j\\rangle}{\\langle u_j,u_j\\rangle}u_j',
         });
         readDot = readout(host, { label: '投影系数' });
-        hint(host, '系数 $\\langle u_2,u_1\\rangle/\\langle u_1,u_1\\rangle$ 就是「剪掉」的比例。');
+        hint(host, '拖动 u₂，看右侧读数：系数就是被剪掉的比例。');
         draw(0);
       },
       update(t) {
@@ -187,7 +188,7 @@ export function createViz() {
             drawFree();
           },
         });
-        hint(host, '不管怎么拖，w₂ 始终与 u₁ 垂直 —— 这就是减投影的功劳。');
+        hint(host, '拖动 u₁、u₂，看投影虚线与残差实时变化。');
         drawFree();
       },
     },

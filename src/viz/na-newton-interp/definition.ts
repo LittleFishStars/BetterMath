@@ -208,7 +208,7 @@ export function createViz() {
         '取 $f(x)=\mathrm{e}^x$ 的 4 个点值，先摆好零阶差商。',
         '一阶差商就是相邻两点的斜率 $f[x_i,x_{i+1}]$。',
         '逐行递推，行数每加一，差商阶数加一。',
-        '取首列 $f[x_0..x_k]$，逐项乘 $(x-x_i)$ 拼出 $P(x)$。',
+        '取首列做系数，逐项乘 $(x-x_i)$ 就拼出 $P(x)$。',
       ],
       pauseAtSegments: [2],
       columns: 1,

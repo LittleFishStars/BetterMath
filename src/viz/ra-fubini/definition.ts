@@ -62,7 +62,6 @@ export function createViz() {
     const plot = profile;
     if (!plot) return;
     const fn = mode === 'x' ? sliceX : sliceY;
-    const label = mode === 'x' ? 'A(x)' : 'B(y)';
     plot.clear();
     plot.axes({ grid: false });
     plot.area(fn, { from: 0, to: cut, fill: 'var(--bm-chart-area)' });
@@ -73,7 +72,6 @@ export function createViz() {
       dash: '4 4',
     });
     plot.dot(cut, fn(cut), { r: 4, fill: 'var(--bm-chart-dot)' });
-    plot.textAt(8, 18, `${label} 的面积 = 累计`, { size: 12, color: 'var(--bm-fg-muted)' });
   };
 
   const draw = (t: number): void => {
@@ -83,7 +81,7 @@ export function createViz() {
       const cut = 3 / GRID;
       drawSquare(GRID, 'x', cut);
       drawProfile('x', cut);
-      sliceRead?.set(`A = ${sliceX(cut).toFixed(3)}`);
+      sliceRead?.set(`A ≈ ${sliceX(cut).toFixed(2)}`);
       accRead?.set('—');
       return;
     }
@@ -92,16 +90,16 @@ export function createViz() {
       const cut = smoothstep(0, 0.92, local);
       drawSquare(GRID, 'x', cut);
       drawProfile('x', cut);
-      sliceRead?.set(`A = ${sliceX(cut).toFixed(3)}`);
-      accRead?.set(partial(cut).toFixed(3));
+      sliceRead?.set(`A ≈ ${sliceX(cut).toFixed(2)}`);
+      accRead?.set(partial(cut).toFixed(2));
       return;
     }
 
     const cut = smoothstep(0, 0.92, local);
     drawSquare(GRID, 'y', cut);
     drawProfile('y', cut);
-    sliceRead?.set(`B = ${sliceY(cut).toFixed(3)}`);
-    accRead?.set(partialY(cut).toFixed(3));
+    sliceRead?.set(`B ≈ ${sliceY(cut).toFixed(2)}`);
+    accRead?.set(partialY(cut).toFixed(2));
   };
 
   // ── 第二节：拖等分数 ──────────────────────────────────────
@@ -125,7 +123,7 @@ export function createViz() {
       }
     }
     const s = leftSum(n);
-    sumRead?.set(s.toFixed(4));
+    sumRead?.set(s.toFixed(2));
     errRead?.set(`${((Math.abs(s - TOTAL) / TOTAL) * 100).toFixed(2)}%`);
   };
 
@@ -135,7 +133,7 @@ export function createViz() {
       intro: '重积分是一整块体积。要算它，先把方块切成一条一条。',
       seconds: [3.0, 5.2, 3.8],
       captions: [
-        '密度 $f(x,y)=1+x^2y$ 铺满单位方块，先只看 $x$ 处的一条。',
+        '密度铺满单位方块（见方块左上角），先只看 $x$ 处的一条。',
         '这条的面积是 $A(x)$；让 $x$ 扫过去，$A(x)$ 下的面积就是整个重积分。',
         '换成横切：$B(y)$ 形状不同，累加出来仍是 $\\frac{7}{6}$。',
       ],
@@ -164,8 +162,8 @@ export function createViz() {
           formula: '\\iint_{[0,1]^2} f\\,dA=\\int_0^1\\!\\!A(x)\\,dx=\\int_0^1\\!\\!B(y)\\,dy',
         });
         sliceRead = readout(host, { label: '当前切片面积' });
-        accRead = readout(host, { label: '累计积分', hint: '真值 7/6 ≈ 1.1667' });
-        hint(host, '下面那张图的阴影面积，就是已经累加出来的重积分。');
+        accRead = readout(host, { label: '累计积分', hint: '真值 7/6 ≈ 1.17' });
+        hint(host, '看下方阴影跟着切口扫过去变大。');
         draw(0);
       },
       update(t) {
@@ -174,7 +172,7 @@ export function createViz() {
     },
     {
       title: '格子越细，两种顺序一起收敛',
-      captions: ['每格取左下角：两种顺序的有限和相等，只是离真值还差一点。'],
+      captions: ['拖等分数 n：左下角和离真值 7/6 越来越近。'],
       columns: 1,
       mountFigure(host) {
         finePlot = new Plot(host, {
@@ -187,7 +185,7 @@ export function createViz() {
         drawFine(4);
       },
       mountPanel(host) {
-        sumRead = readout(host, { label: '二重黎曼和', value: '1.0820' });
+        sumRead = readout(host, { label: '二重黎曼和', value: '1.08' });
         errRead = readout(host, { label: '相对误差' });
         slider(host, {
           label: '等分数 n',
@@ -197,7 +195,7 @@ export function createViz() {
           value: 4,
           onInput: drawFine,
         });
-        hint(host, '先按行加再按列加，与反过来加，是同一个有限和。');
+        hint(host, '拖 n，看相对误差变小。');
         drawFine(4);
       },
     },

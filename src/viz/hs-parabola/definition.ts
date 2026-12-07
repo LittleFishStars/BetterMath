@@ -80,8 +80,8 @@ export function createViz() {
       // 到焦点的线段
       plot.segment([fx, 0], [px, py], { color: 'var(--bm-accent)', width: 2.2, opacity: fade });
       plot.dot(px, py, { r: 5, fill: 'var(--bm-chart-dot)', label: 'P', labelAt: 'top', opacity: fade });
-      readPF.node?.set(prop.toFocus.toFixed(3));
-      readPD.node?.set(prop.toDirectrix.toFixed(3));
+      readPF.node?.set(prop.toFocus.toFixed(2));
+      readPD.node?.set(prop.toDirectrix.toFixed(2));
     } else {
       readPF.node?.set('—');
       readPD.node?.set('—');
@@ -131,7 +131,7 @@ export function createViz() {
       });
       readPF.node = readout(host, { label: '|PF|（到焦点）' });
       readPD.node = readout(host, { label: '|PQ|（到准线）' });
-      hint(host, '无论怎么拖动，$|PF|=|PQ|$ 始终成立 —— 这正是抛物线的定义。');
+      hint(host, '拖 $y$ 移动 P，看 $|PF|$ 与 $|PQ|$ 两个读数。');
       card(host, {
         title: '离心率 e=1',
         body: '椭圆 $e<1$、抛物线 $e=1$、双曲线 $e>1$；抛物线恰在分界上。',

@@ -84,15 +84,15 @@ export function createViz() {
       ],
       { color: PALETTE.muted, width: 1.4 },
     );
-    scene.label([0, 0, profile.vmax + 0.38], 'z', { color: PALETTE.muted, size: 13 });
+    scene.label([0, 0, profile.vmax + 0.38], 'z', { color: PALETTE.muted, size: 12 });
     scene.label(
       [profile.r((profile.vmin + profile.vmax) / 2) + 0.06, 0, (profile.vmin + profile.vmax) / 2],
       '母线',
-      { color: PALETTE.line, size: 13 },
+      { color: PALETTE.line, size: 12 },
     );
     scene.end();
 
-    nameRead?.set(`${profile.label}　${profile.note}`);
+    nameRead?.set(profile.label);
     traceRead?.set(`$${profile.tex}$`);
   };
 
@@ -141,7 +141,7 @@ export function createViz() {
     );
     if (radius !== null && radius > 0.02) {
       scene.curve(circleAt(cutZ, radius), { color: PALETTE.line, width: 3 });
-      scene.label([radius, 0, cutZ], `r=${fmt(radius, 2)}`, { color: PALETTE.line, size: 13 });
+      scene.label([radius, 0, cutZ], `r=${fmt(radius, 2)}`, { color: PALETTE.line, size: 12 });
     }
     scene.point([0, 0, 1.25], { color: PALETTE.strong, radius: 3.4 });
     scene.label([0, 0, 1.38], '顶点', { color: PALETTE.strong, size: 12 });
@@ -150,7 +150,7 @@ export function createViz() {
 
     const kind = k < 0.02 ? '柱面（母线平行）' : k > 0.98 ? '锥面（母线共点）' : '过渡曲面';
     kindRead?.set(kind);
-    radiusRead?.set(radius === null ? '—' : fmt(radius, 3));
+    radiusRead?.set(radius === null ? '—' : fmt(radius, 2));
   };
 
   return lesson(
@@ -159,9 +159,9 @@ export function createViz() {
       intro: '同一条轴、同一种转法，母线不同，曲面就不同。',
       seconds: [3.2, 3.4, 3.2],
       captions: [
-        '竖直母线绕 z 轴转一周，扫出柱面 $x^2+y^2=R^2$。',
-        '过定点的斜母线绕轴旋转，扫出锥面 $x^2+y^2=k^2z^2$。',
-        '半圆绕直径旋转，扫出球面 $x^2+y^2+z^2=R^2$。',
+        '竖直母线绕 $z$ 轴转一周，扫出柱面。',
+        '过定点的斜母线绕轴旋转，扫出锥面。',
+        '半圆绕直径旋转，扫出球面。',
       ],
       pauseAtSegments: [0, 1],
       columns: 1,
@@ -174,7 +174,7 @@ export function createViz() {
         traceRead = readout(host, { label: '方程' });
         card(host, {
           title: '旋转面',
-          body: '母线 $(r(v),v)$ 绕 $z$ 轴转过方位角 $\\theta$，轨迹为 $P(\\theta,v)=(r(v)\\cos\\theta,\\ r(v)\\sin\\theta,\\ v)$。',
+          body: '母线 $(r(v),v)$ 绕 $z$ 轴转过方位角 $\\theta$，扫出的点记作 $P(\\theta,v)$。',
           formula: 'P(\\theta,v)=\\bigl(r(v)\\cos\\theta,\\ r(v)\\sin\\theta,\\ v\\bigr)',
         });
       },
@@ -218,8 +218,8 @@ export function createViz() {
           },
         });
         kindRead = readout(host, { label: '曲面类型', value: '过渡曲面' });
-        radiusRead = readout(host, { label: '截线半径 r' });
-        hint(host, 'k=0 时母线竖直、互相平行（柱面）；k=1 时全部指向顶点（锥面）。');
+        radiusRead = readout(host, { label: '截线半径 r ≈' });
+        hint(host, '拖 $k$ 看母线由平行变共点，拖 $z$ 看截线圆大小。');
       },
       update() {
         drawB();

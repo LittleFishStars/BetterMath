@@ -89,7 +89,7 @@ export function createViz() {
     // 当前底点与纤维端点
     const p = circlePoint(theta);
     scene.point(p, { color: PALETTE.strong, radius: 4.4 });
-    scene.label(p, 'p', { size: 13, color: PALETTE.strong });
+    scene.label(p, 'p', { size: 12, color: PALETTE.strong });
     if (index >= 1) {
       const top = fiberPoint(theta, FIBER_HALF);
       const bot = fiberPoint(theta, -FIBER_HALF);
@@ -171,7 +171,7 @@ export function createViz() {
     }
 
     scene.point(p, { color: PALETTE.strong, radius: 4.4 });
-    scene.label(p, 'p', { size: 13, color: PALETTE.strong });
+    scene.label(p, 'p', { size: 12, color: PALETTE.strong });
 
     tangentRead?.set(`(${p[0].toFixed(2)}, ${p[1].toFixed(2)}, ${p[2].toFixed(2)})`);
 
@@ -201,7 +201,7 @@ export function createViz() {
           body: '总空间 = 底空间 × 纤维，整体能拉直成直积。',
           formula: 'E=S^1\\times\\mathbb{R},\\qquad \\pi(\\theta,t)=\\theta',
         });
-        fiberRead = readout(host, { label: '底点 p(θ)', hint: '纤维 = 过 p 的竖直线' });
+        fiberRead = readout(host, { label: '底点 p(θ)' });
         slider(host, {
           label: '底点 θ',
           min: 0,
@@ -214,7 +214,7 @@ export function createViz() {
             drawTrivial(lastA);
           },
         });
-        hint(host, '投影 $\\pi$ 把纤维上每个点送回底点。');
+        hint(host, '拖 $\\theta$，看纤维跟随底点。');
         drawTrivial(0);
       },
       update(t) {
@@ -243,7 +243,7 @@ export function createViz() {
           body: '纤维是切空间 T_pS²，维数 = 底维数 = 2。',
           formula: 'TM=\\bigsqcup_{p\\in S^2} T_pS^2,\\qquad \\dim TM = 4',
         });
-        tangentRead = readout(host, { label: '点 p', hint: '球面上的坐标' });
+        tangentRead = readout(host, { label: '点 p' });
         slider(host, {
           label: '经度 θ',
           min: 0,
@@ -268,7 +268,7 @@ export function createViz() {
             drawTangent(lastB);
           },
         });
-        hint(host, '余切丛 $T^*M$ 同理：每点换成余切空间（线性泛函）。');
+        hint(host, '拖 $\\theta,\\varphi$：看切平面与基向量随 $p$ 移动。');
         drawTangent(0);
       },
       update(t) {

@@ -17,7 +17,6 @@ import {
   planePatch,
   pointAt,
   pointPlaneDistance,
-  signedValue,
   type V3,
 } from './math';
 
@@ -44,7 +43,6 @@ export function createViz() {
   let phase: Phase = { index: 0, local: 0 };
   let u = 2;
   let distanceRead: ReturnType<typeof readout> | null = null;
-  let valueRead: ReturnType<typeof readout> | null = null;
 
   const draw = (nextPhase: Phase): void => {
     phase = nextPhase;
@@ -53,7 +51,6 @@ export function createViz() {
     const p = pointAt(u);
     const foot = footOf(p);
     const d = pointPlaneDistance(p);
-    const signed = signedValue(p);
 
     scene.begin();
     // 平面：不填充成一片灰，只给淡淡一层和虚线轮廓
@@ -92,8 +89,7 @@ export function createViz() {
       makeLabel(scene, tip, 'n', PALETTE.line);
     }
 
-    distanceRead?.set(fmt(d, 3));
-    valueRead?.set(`${signed > 0 ? '+' : ''}${fmt(signed, 2)} / ${fmt(NORMAL_LENGTH, 0)}`);
+    distanceRead?.set(fmt(d, 2));
     scene.end();
   };
 
@@ -104,7 +100,7 @@ export function createViz() {
     captions: [
       '从 $P_0$ 向平面引了许多线段，哪一条最短？',
       '垂直的那条最短：垂足由法向量唯一确定。',
-      '$d=|Ax_0+By_0+Cz_0+D|/\\sqrt{A^2+B^2+C^2}$',
+      '距离 $d=|Ax_0+By_0+Cz_0+D|/\\sqrt{A^2+B^2+C^2}$：把 $P_0$ 的坐标代进去就能算。',
     ],
     pauseAtSegments: [0, 1],
     mountFigure(host) {
@@ -116,16 +112,15 @@ export function createViz() {
         label: '移动点 P₀（u）',
         min: -1,
         max: 4,
-        step: 0.05,
+        step: 0.1,
         value: u,
-        format: (v) => fmt(v, 2),
+        format: (v) => fmt(v, 1),
         onInput(value) {
           u = value;
           draw(phase);
         },
       });
-      distanceRead = readout(host, { label: '距离 d', value: fmt(pointPlaneDistance(pointAt(u)), 3) });
-      valueRead = readout(host, { label: '带符号值 / ‖n‖', hint: '分子 = Ax₀+By₀+Cz₀+D' });
+      distanceRead = readout(host, { label: '距离 d ≈', value: fmt(pointPlaneDistance(pointAt(u)), 2) });
       hint(host, '拖滑杆移动 $P_0$，垂线长度与读数同步变化。');
     },
     update(_t, currentPhase) {

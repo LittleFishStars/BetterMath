@@ -162,7 +162,7 @@ export function createViz() {
   return lesson(
     {
       title: '量一量平均曲率',
-      intro: '平均曲率 $H=(k_1+k_2)/2$。看看它在曲面上是不是处处相等。',
+      intro: '平均曲率把两个主曲率合成一个数。看看它在曲面上是不是处处相等。',
       seconds: [3.6, 3.2, 3.2],
       captions: [
         '鼓肚：不同点 $H$ 不同，这是非 CMC 曲面。',

@@ -97,7 +97,8 @@ function buildSectionA(host: HTMLElement): SectionA {
         y1: au(i * 0.3),
         x2: A_X1,
         y2: au(i * 0.3),
-        stroke: 'rgba(90, 107, 130, 0.10)',
+        stroke: 'var(--bm-chart-axis)',
+        opacity: 0.1,
         'stroke-width': 1,
       }),
     );
@@ -110,7 +111,7 @@ function buildSectionA(host: HTMLElement): SectionA {
   svg.append(text(A_X0 - 12, au(0.3) + 4, '0.3', { anchor: 'end', size: 11 }));
   svg.append(text(A_X0 - 12, au(0) + 4, '0', { anchor: 'end', size: 11 }));
 
-  const fill = el('path', { d: '', fill: 'rgba(28, 111, 196, 0.10)' });
+  const fill = el('path', { d: '', fill: 'var(--bm-accent)', opacity: 0.1 });
   const ghost = el('path', {
     d: '',
     fill: 'none',
@@ -157,9 +158,9 @@ function drawSectionA(sec: SectionA, t: number, amp: number, k: number): void {
   sec.fill.setAttribute('d', `${d} L ${A_X1} ${A_Y0} L ${A_X0} ${A_Y0} Z`);
 
   const gap = solutionGap(time, amp, k);
-  sec.timeLabel.textContent = `t = ${time.toFixed(2)}`;
-  sec.gapLabel.textContent = `扰动残留 ${gap < 1e-3 ? '<0.001' : gap.toFixed(3)}`;
-  sec.plate.textContent = `u_t = u_xx，初值 = sin πx + ${amp.toFixed(2)}·sin ${k}πx`;
+  sec.timeLabel.textContent = `t = ${Number(time.toFixed(2))}`;
+  sec.gapLabel.textContent = `扰动残留 ${gap < 0.01 ? '<0.01' : gap.toFixed(2)}`;
+  sec.plate.textContent = `u_t = u_xx，初值 = sin πx + ${Number(amp.toFixed(2))}·sin ${k}πx`;
 }
 
 /* ────────────────────────── 第三节：Hadamard 反例 ────────────────────────── */
@@ -195,7 +196,8 @@ function buildSectionC(host: HTMLElement): SectionC {
         y1: cu(i * 0.8),
         x2: C_X1,
         y2: cu(i * 0.8),
-        stroke: 'rgba(90, 107, 130, 0.10)',
+        stroke: 'var(--bm-chart-axis)',
+        opacity: 0.1,
         'stroke-width': 1,
       }),
     );
@@ -237,8 +239,8 @@ function drawSectionC(sec: SectionC, t: number, k: number): void {
   sec.wave.setAttribute('d', pathOf(pts));
 
   const peak = Math.cosh(k * Math.PI * time) / k;
-  sec.readAmp.textContent = `t = ${time.toFixed(2)}，峰值 ${peak > 99 ? peak.toExponential(1) : peak.toFixed(2)}`;
-  sec.readK.textContent = `v_t = −v_xx，k = ${k}，初值幅度 1/k = ${(1 / k).toFixed(3)}`;
+  sec.readAmp.textContent = `t = ${Number(time.toFixed(2))}，峰值 ${peak > 99 ? peak.toExponential(1) : peak.toFixed(2)}`;
+  sec.readK.textContent = `v_t = −v_xx，k = ${k}，初值幅度 1/k = ${(1 / k).toFixed(2)}`;
 }
 
 /* ────────────────────────── 页面 ────────────────────────── */
@@ -264,8 +266,8 @@ export function createViz() {
     const { index, local } = phaseOf(lastTA, TIMER_A.ends);
     const time = index <= 0 ? 0 : index === 1 ? easeInOutCubic(local) : lerp(1.0, 3.0, easeInOutCubic(local));
     const gap = solutionGap(time, amp, freq);
-    readAmp?.set(`${amp.toFixed(2)}·sin ${freq}πx`);
-    readGap?.set(gap < 1e-3 ? '<0.001（已抹平）' : gap.toFixed(3));
+    readAmp?.set(`${Number(amp.toFixed(2))}·sin ${freq}πx`);
+    readGap?.set(gap < 0.01 ? '<0.01（已抹平）' : gap.toFixed(2));
   };
 
   const redrawC = (): void => {
@@ -273,9 +275,9 @@ export function createViz() {
     drawSectionC(secC, lastTC, badK);
     const { index, local } = phaseOf(lastTC, TIMER_C.ends);
     const time = index <= 0 ? 0 : index === 1 ? easeInOutCubic(local) * 0.35 : lerp(0.35, 1.0, easeInOutCubic(local));
-    readBadInitial?.set((1 / badK).toFixed(3));
+    readBadInitial?.set((1 / badK).toFixed(2));
     const peak = Math.cosh(badK * Math.PI * time) / badK;
-    readBadK?.set(`k = ${badK} · t = ${time.toFixed(2)} · 峰值 ${peak > 99 ? peak.toExponential(1) : peak.toFixed(2)}`);
+    readBadK?.set(`k = ${badK} · t = ${Number(time.toFixed(2))} · 峰值 ${peak > 99 ? peak.toExponential(1) : peak.toFixed(2)}`);
   };
 
   return lesson(
@@ -286,8 +288,8 @@ export function createViz() {
         '适定要求三件事：解存在、解唯一、解连续依赖初值。先看一维热方程，它三样都占。',
       seconds: [2.4, 2.6, 4.6],
       captions: [
-        '初值是基模加一个高频小扰动：虚线是高个子，实线多了六道小波纹。',
-        '时间推起来，高频那一项按 $e^{-36\\pi^{2}t}$ 迅速衰减。',
+        '初值是基模加一个高频小扰动：虚线是基模，实线多了几道高频小波纹。',
+        '时间推起来，高频那一项按 $e^{-k^{2}\\pi^{2}t}$ 迅速衰减。',
         '推到 $t=3$，初值只剩基模的 $e^{-\\pi^{2}t}$，扰动早已看不见。',
       ],
       pauseAtSegments: [2],
@@ -311,7 +313,7 @@ export function createViz() {
           max: 0.3,
           step: 0.01,
           value: amp,
-          format: (v) => v.toFixed(2),
+          format: (v) => String(Number(v.toFixed(2))),
           onInput(value) {
             amp = value;
             redrawA();
@@ -331,7 +333,7 @@ export function createViz() {
             if (ctxRef && ctxRef.progress < TIMER_A.ends[1]) ctxRef.setProgress(TIMER_A.ends[1]);
           },
         });
-        hint(host, '频率越高衰减越快：$e^{-k^{2}\\pi^{2}t}$ 的指数上有 $k^{2}$。');
+        hint(host, '拖频率 $k$ 滑杆，看扰动多久被抹平。');
       },
       update(t) {
         lastTA = t;
@@ -362,17 +364,18 @@ export function createViz() {
           const e = energy(t);
           const width = 560 * Math.min(1, e / 0.25);
           svg.append(
-            el('rect', { x: 120, y: 70 + i * 84, width: 560, height: 26, rx: 13, fill: 'rgba(28, 111, 196, 0.07)' }),
+            el('rect', { x: 120, y: 70 + i * 84, width: 560, height: 26, rx: 13, fill: 'var(--bm-accent)', opacity: 0.07 }),
             el('rect', {
               x: 120,
               y: 70 + i * 84,
               width,
               height: 26,
               rx: 13,
-              fill: 'rgba(28, 111, 196, 0.42)',
+              fill: 'var(--bm-accent)',
+              opacity: 0.42,
             }),
             text(104, 88 + i * 84, `t = ${t}`, { anchor: 'end', size: 12 }),
-            text(120 + Math.max(24, width) + 12, 88 + i * 84, `E = ${e.toFixed(4)}`, {
+            text(120 + Math.max(24, width) + 12, 88 + i * 84, `E = ${e.toFixed(2)}`, {
               anchor: 'start',
               size: 12,
               fill: 'var(--bm-fg-default)',

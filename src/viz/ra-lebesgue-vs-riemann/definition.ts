@@ -72,12 +72,6 @@ export function createViz() {
       }
     }
 
-    p.text(0.5, 0.52, '夹层 = 1', { size: 16, color: 'var(--bm-fg-strong)' });
-    p.text(0.02, 1.1, `n = ${n} 段`, {
-      anchor: 'start',
-      size: 14,
-      color: 'var(--bm-fg-muted)',
-    });
     readN?.set(`${n}`);
   };
 
@@ -116,32 +110,27 @@ export function createViz() {
       width: 1.6,
       dash: '3 3',
     });
-    p.text(0.004, -0.45, `覆盖总长 ${coverTotal(eps, COVER_K).toFixed(3)}，仍小于 ε`, {
-      anchor: 'start',
-      size: 14,
-      color: 'var(--bm-fg-muted)',
-    });
 
     // 值 0 那一堆：无理点，测度 1
     p.rect(0, 0.44, 1, 0.17, { fill: 'var(--bm-chart-area)', rx: 3 });
     p.text(0.5, 0.55, '函数值 0：无理点，m = 1', {
-      size: 16,
+      size: 14,
       color: 'var(--bm-fg-strong)',
     });
 
     // 值 1 那一堆：有理点，测度 0
     p.text(0.5, 1.02, '函数值 1：有理点，m = 0', {
-      size: 16,
+      size: 14,
       color: 'var(--bm-fg-strong)',
     });
 
     p.text(1.0, 1.3, '∫D = 1·0 + 0·1 = 0', {
       anchor: 'end',
-      size: 16,
+      size: 14,
       color: 'var(--bm-accent)',
     });
 
-    readCover?.set(coverTotal(eps, COVER_K).toFixed(3));
+    readCover?.set(coverTotal(eps, COVER_K).toFixed(2));
     readMass?.set('0');
   };
 
@@ -168,10 +157,8 @@ export function createViz() {
       },
       mountPanel(host) {
         readN = readout(host, { label: '分割段数 n', value: '1' });
-        readout(host, { label: '上和', value: '1.000' });
-        readout(host, { label: '下和', value: '0.000' });
-        readout(host, { label: '上和 − 下和', value: '1.000' });
-        hint(host, '每个小区间里都有有理点（$D=1$）与无理点（$D=0$）。');
+        readout(host, { label: '上和 − 下和', value: '1' });
+        hint(host, '看分割线变密，暖色夹层不变。');
         card(host, {
           title: '黎曼不可积',
           formula: '\\overline{\\int}D - \\underline{\\int}D = 1 \\ne 0',
@@ -196,7 +183,7 @@ export function createViz() {
         drawCover();
       },
       mountPanel(host) {
-        readCover = readout(host, { label: '覆盖总长', value: '0.120' });
+        readCover = readout(host, { label: '覆盖总长', value: '0.12' });
         readMass = readout(host, { label: 'm(ℚ∩[0,1])', value: '0' });
         slider(host, {
           label: '覆盖预算 ε',
@@ -212,12 +199,11 @@ export function createViz() {
         });
         hint(
           host,
-          '第 $j$ 个有理数盖成长度 $\\varepsilon/2^j$ 的区间，总共不超过 $\\varepsilon$。',
+          '拖 ε，看覆盖条总长跟着变。',
         );
         card(host, {
           title: '按值分堆',
           body: '黎曼切定义域，勒贝格切值域：权重从「区间长度」换成「层测度」。',
-          formula: '\\int D\\,dm = 1\\cdot m(E_1)+0\\cdot m(E_0)=0',
         });
       },
       update() {

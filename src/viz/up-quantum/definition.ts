@@ -64,7 +64,7 @@ export function createViz(): VizDefinition {
       const ex = 1.34 + Math.min(4.8, K * 1.6) * grow;
       p.arrow([1.34, 1.15], [ex, 1.15 + 0.12 * K * grow], { label: 'e⁻', width: 2.4 });
     } else {
-      p.text(2.1, 1.15, '没有光电子逸出', { anchor: 'start', size: 13, color: 'var(--bm-fg-default)' });
+      p.text(2.1, 1.15, '没有光电子逸出', { anchor: 'start', size: 12, color: 'var(--bm-fg-default)' });
     }
 
     outE?.set(`${fmt(E, 2)} eV`);
@@ -98,7 +98,7 @@ export function createViz(): VizDefinition {
     p.dot(nu2, K, { r: 6, fill: 'var(--bm-accent)' });
     p.text(nu2 + 0.04, K + 0.28, `K=${fmt(K, 2)}`, { size: 12, color: 'var(--bm-fg-strong)' });
 
-    outNu0?.set(`${fmt(nu0, 3)} ×10¹⁵ Hz`);
+    outNu0?.set(`${fmt(nu0, 2)} ×10¹⁵ Hz`);
     outK2?.set(`${fmt(K, 2)} eV`);
   };
 
@@ -133,7 +133,7 @@ export function createViz(): VizDefinition {
         });
         outE = readout(host, { label: '光子能量 hν' });
         outK = readout(host, { label: '最大初动能 K' });
-        hint(host, 'W=2.3 eV（钠）；ν=0.9×10¹⁵ Hz 时 E≈3.72 eV，K≈1.42 eV。');
+        hint(host, '拖频率 ν，看能量条怎么分：先付逸出功，剩下才是动能。');
         card(host, { title: '爱因斯坦方程', formula: 'K_{\\max}=h\\nu-W' });
       },
       update(t) {
@@ -176,13 +176,13 @@ export function createViz(): VizDefinition {
         });
         outNu0 = readout(host, { label: '截止频率 ν₀' });
         outK2 = readout(host, { label: '此刻最大动能' });
-        hint(host, '增大逸出功，整条直线右移：需要更高的频率才能打出电子。');
+        hint(host, '拖逸出功 W 与频率 ν，看直线和横轴截距怎么动。');
         card(host, { title: '截止频率', formula: '\\nu_0=\\frac{W}{h}' });
       },
       update() {
         // 无时间轴：滑杆驱动
       },
-      captions: ['$K_{\\max}=h\\nu-W$，横轴截距就是截止频率 $\\nu_0=W/h$。'],
+      captions: ['横轴截距是截止频率：$K_{\\max}=h\\nu-W$，低于它就没有光电子。'],
     },
   );
 }

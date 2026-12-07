@@ -41,7 +41,7 @@ const text = (
     y,
     'text-anchor': options.anchor ?? 'middle',
     class: 'kit-plot__text',
-    'font-size': options.size ?? 15,
+    'font-size': options.size ?? 14,
     'font-weight': options.weight ?? 500,
     fill: options.color ?? 'var(--bm-fg-default)',
   });
@@ -293,7 +293,7 @@ export function createViz() {
           body: '把 $\\mathbb{Z}$ 压到 $\\mathbb{Z}/n\\mathbb{Z}$ 上，核是 $n\\mathbb{Z}$。',
           formula: 'f(x)=x\\bmod n,\\quad \\ker f=n\\mathbb{Z}',
         });
-        hint(host, '$f(a+b)=f(a)+f(b)$，$f(ab)=f(a)f(b)$，$f(1)=1$。');
+        hint(host, '看点怎样成对折到同一个余类上。');
         drawA(0);
       },
       update(t) {
@@ -303,7 +303,7 @@ export function createViz() {
     {
       title: '核与像',
       intro: '改模数，或者把定义域缩到 $2\\mathbb{Z}$ —— 像就不再是整环。',
-      captions: ['$\\mathbb{Z}/\\ker f\\cong\\operatorname{im}f$；不满射时像是真子环。'],
+      captions: ['商掉核就等于像；缩到 $2\mathbb{Z}$ 后不满射，像是真子环。'],
       columns: 1,
       mountFigure(host) {
         figB = newFigure('模 n 环上的核与像');
@@ -317,7 +317,7 @@ export function createViz() {
           formula: '\\mathbb{Z}/n\\mathbb{Z}\\;\\cong\\;\\operatorname{im}f',
         });
         readsB = {
-          kernel: readout(host, { label: 'ker f 的前几项' }),
+          kernel: readout(host, { label: '核 ker f' }),
           image: readout(host, { label: 'im f' }),
           surj: readout(host, { label: '像的大小' }),
         };
@@ -341,7 +341,7 @@ export function createViz() {
             drawB();
           },
         });
-        hint(host, '缩到 $2\\mathbb{Z}$ 后像只剩偶数，是 $\\mathbb{Z}/n\\mathbb{Z}$ 的真子环。');
+        hint(host, '调模数 n，再开「只看 2Z」，看像怎么缩。');
         drawB();
       },
       update() {

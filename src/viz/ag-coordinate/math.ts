@@ -37,12 +37,12 @@ export function toLocal(p: V2, theta: number, o: V2): V2 {
 }
 
 /** 把数值写成不带负零的定点字符串 */
-export const fmt = (value: number, digits = 2): string => {
+export const fmt = (value: number, digits = 1): string => {
   const v = Math.abs(value) < 5e-3 ? 0 : value;
   return v.toFixed(digits);
 };
 
-export const tuple = (p: V2, digits = 2): string => `(${fmt(p[0], digits)}, ${fmt(p[1], digits)})`;
+export const tuple = (p: V2, digits = 1): string => `(${fmt(p[0], digits)}, ${fmt(p[1], digits)})`;
 
 /** 一个局部「L 形」参照物：不旋转就是坐标轴本身的样子 */
 export function lShape(step = 0.9): readonly V2[] {

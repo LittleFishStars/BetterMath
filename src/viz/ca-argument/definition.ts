@@ -89,7 +89,7 @@ function draw(ctx: Ctx, phase: Phase): void {
     // 绕数圈数标注
     p.text(0, 2.3, `绕原点 ${Math.round(wind)} 圈`, {
       anchor: 'middle',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-strong)',
     });
   }
@@ -119,7 +119,7 @@ export function createViz() {
         const wrap = document.createElement('div');
         wrap.style.display = 'flex';
         wrap.style.flexWrap = 'wrap';
-        wrap.style.gap = '10px';
+        wrap.style.gap = 'var(--bm-space-3)';
         wrap.style.width = '100%';
         const left = document.createElement('div');
         left.style.flex = '1 1 220px';

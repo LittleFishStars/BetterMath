@@ -9,15 +9,14 @@
  * ——「黎曼和收敛」到底是什么意思？是不是所有函数都行？
  *
  * 五幕：
- *   0  问题    黎曼和逼近出一个数，但「收敛」需要一个可检验的判据
- *   1  判据    达布判据：上和与下和的夹层能压到任意小 → 可积
- *   2  反例一  狄利克雷函数：任何区间里都有有理点和无理点，
+ * 四幕：
+ *   0  问题    好函数切细就收敛：给定 ε 总能报出一个 n
+ *   1  反例一  狄利克雷函数：任何区间里都有有理点和无理点，
  *              夹层恒等于区间长度，怎么分都不变小
- *   3  反例二  1/√x 在 0 附近无界：上和根本不是有限数，
+ *   2  反例二  1/√x 在 0 附近无界：上和根本不是有限数，
  *              黎曼和的定义要求 f 有界
- *   4  结论    有界 + 间断点集零测 ⟺ 黎曼可积；
+ *   3  结论    有界 + 间断点零测 ⟺ 黎曼可积；
  *              Thomae 函数间断点无穷多却可积，说明关键在「测度」而非「个数」
- *
  * 渲染用四个独立的 <g> 场景，按进度交叉淡化 —— 三个例子的函数不同，
  * 没法挤在同一套坐标里连续变形，分开画反而更清楚。
  */
@@ -145,30 +144,32 @@ const T_C_OUT_END = T_CD_START + 0.005;
 /**
  * ε 的取值范围。
  *
- * 用对数刻度：从 0.5 拖到 0.005，滑块的等长位移对应 ε 的等比例缩小 ——
+ * 用对数刻度：从 0.5 拖到 0.01，滑块的等长位移对应 ε 的等比例缩小 ——
  * 线性刻度下前 90% 的行程都在「差一点点」，感受不到量级变化。
  */
 const EPS_MAX = 0.5;
-const EPS_MIN = 0.005;
+const EPS_MIN = 0.01;
 const EPS_SLIDER_STEPS = 1000;
 
 /** 图形上最多画这么多段；计算允许更大，超出的只在文字里报数 */
 const A_N_DRAW_CAP = 128;
 
 // 滑块往右 = ε 更小 = 要求更严。方向反过来的话，读者会以为拖到头就「更宽松」。
-const sliderToEps = (value: number): number =>
-  EPS_MAX * (EPS_MIN / EPS_MAX) ** (value / EPS_SLIDER_STEPS);
+// 对数刻度取出值后再吸到 0.01 的整数倍：ε 是读者设定的阈值，
+// 显示成 0.10 / 0.05 这样的干净值，而不是 0.0837。
+const sliderToEps = (value: number): number => {
+  const raw = EPS_MAX * (EPS_MIN / EPS_MAX) ** (value / EPS_SLIDER_STEPS);
+  return Math.min(EPS_MAX, Math.max(EPS_MIN, Math.round(raw * 100) / 100));
+};
 
 const epsToSlider = (eps: number): number =>
   Math.round(
     (Math.log(eps / EPS_MAX) / Math.log(EPS_MIN / EPS_MAX)) * EPS_SLIDER_STEPS,
   );
 
-/** ε 的显示：太小的小数用科学计数不好读，统一保留三位有效数字 */
+/** ε 的显示：已吸到两位小数，直接显示即可 */
 function fmtEps(eps: number): string {
-  if (eps >= 0.1) return eps.toFixed(3);
-  if (eps >= 0.01) return eps.toFixed(4);
-  return eps.toFixed(4);
+  return eps.toFixed(2);
 }
 
 /** 场景二固定用 6 段 —— 要能看清每段里「上下两排点都在」 */
@@ -187,9 +188,9 @@ const C_N = 8;
 
 /** 反例一的引导语：先鼓励调大，调到顶就点破「再大也没用」 */
 function hintForDirichlet(n: number): string {
-  if (n >= DIRICHLET_MAX_N) return '已经切到最细，差还是 1。每段里两种点都还在。';
-  if (n <= B_N) return '把 n 往右拖大，看看差会不会变小。';
-  return '差没变。区间再小，两种点也都还在。';
+  if (n >= DIRICHLET_MAX_N) return '已拖到最细，差仍是 1。';
+  if (n <= B_N) return '拖大 n，看差会不会变小。';
+  return '差没变 —— 区间再小，两种点都还在。';
 }
 
 /**
@@ -202,7 +203,7 @@ function hintForDirichlet(n: number): string {
 function hintForUnbounded(n: number): string {
   if (n >= DIRICHLET_MAX_N) return '段已经切到最细 —— 第 1 段更窄，M₁ 却还是 ∞。';
   if (n <= C_N) return '把 n 往右拖大，看看第 1 段的上确界会不会变小。';
-  return '第 1 段变窄了，可它右端点的值反而在变大。';
+  return '继续拖：盯住第 1 段右端点的数字。';
 }
 
 const INTRO =
@@ -387,15 +388,15 @@ export function createIntegrabilityViz(): VizPart {
 
   // 说明文字里的 $...$ 由 KaTeX 渲染（见 math-text.ts）
   const captionFor = (t: number): string => {
-    // 用 T_AB_END（0.50）而不是段边界 0.45：A→B 的淡化从 0.45 才开始，
-    // 停在 0.45 那一帧画面上还是场景 A，文案不能先跳成反例。
-    if (t < T_AB_END) return '黎曼和给了一个数。但要称它「积分」，得先说明什么时候它真的收敛。';
+    // 判断用淡化完成点 T_AB_END 而不是段边界：淡化从段边界才开始，
+    // 停在段边界那一帧画面上还是场景 A，文案不能先跳成反例。
+    if (t < T_AB_END) return '给定允许的差距 $\\varepsilon$，不断切细区间，让上和与下和的差落进这条缝里。';
     // 这一幕演完直接进反例。原来中间还有一幕专门讲达布条件
     // （「上和和的夹层能压到任意小」），和上一幕的黎曼和演示重复，已删。
     if (t < T_BC_END) {
       return (
         '狄利克雷函数：有理点取 1、无理点取 0。' +
-        '任何区间里两种点都稠密，所以 $U-L\\equiv 1$。'
+        '任何区间里两种点都稠密，上下和的差恒为 1。'
       );
     }
     if (t < T_CD_END) {
@@ -416,13 +417,9 @@ export function createIntegrabilityViz(): VizPart {
      * 暂停点：**段边界**，与交叉淡化没有关系。
      *
      * 只在需要停下来消化/动手的几幕结尾停 —— **不是每一幕都停**：
-     *   · 0.45 判据讲完：这一部分的核心是「自己动手调 ε 感受一下」，
-     *     自动播过去等于白讲，用户还没来得及拖滑块画面就切走了
-     *   · 0.68 / 0.86 两个反例讲完：各自的结论（差恒为 1 / 上和不存在）
-     *     要停留几秒才看得清
-     * 第一幕（0.18）不停：开场只交代问题，停了反而打断节奏；
-     * 最后一幕也不用停 —— 播到 1 本来就是终点。
-     *
+     *   · 问题幕演完：核心是「自己动手调 ε 感受一下」，自动播过去等于白讲
+     *   · 两个反例演完：结论（差恒为 1 / 上和不存在）要停留几秒才看得清
+     * 最后一幕不用停 —— 播到 1 本来就是终点。
      * 这三个值取自 SEG_END（SEGMENTS 的 tTo），不是 T_AB_START 那类淡化常量。
      * 淡化只是**恰好**也从段边界起步（它必须排在暂停之后），
      * 哪天要调淡化，不该连带把暂停点挪走。
@@ -667,17 +664,17 @@ export function createIntegrabilityViz(): VizPart {
             : t < T_END_PROBLEM
               ? `正在细分到 ${need} 段`
               : calcN > A_N_DRAW_CAP
-                ? `实际差 ${fmtEps(upper - lower)} ≤ ε ✓（图上按 ${A_N_DRAW_CAP} 段画）`
-                : `实际差 ${fmtEps(upper - lower)} ≤ ε ✓`;
+                ? `实际差 ${fmt(upper - lower)} ≤ ε ✓（图上按 ${A_N_DRAW_CAP} 段画）`
+                : `实际差 ${fmt(upper - lower)} ≤ ε ✓`;
         upperValue.textContent = fmt(upper);
         lowerValue.textContent = fmt(lower);
-        gapValue.textContent = fmtEps(upper - lower);
+        gapValue.textContent = fmt(upper - lower);
       } else if (t < T_BC_END) {
         // 场景二：处处不连续的那个反例 —— 差恒为 1，ε 再大也没用。
         // 大数字报「找不到」是结论；note 交代用户试到哪儿，让他看见「n 变了、差没变」。
         metricLabel.textContent = '满足 ε 的 n';
         nValue.textContent = '找不到';
-        metricNote.textContent = `n = ${userN}，差 1.000 仍大于 ε = ${fmtEps(eps)} ✗`;
+        metricNote.textContent = `n = ${userN}：差恒为 1，仍大于 ε = ${fmtEps(eps)} ✗`;
         upperValue.textContent = fmt(DIRICHLET_UPPER);
         lowerValue.textContent = fmt(DIRICHLET_LOWER);
         gapValue.textContent = fmt(DIRICHLET_GAP);
@@ -688,8 +685,8 @@ export function createIntegrabilityViz(): VizPart {
         metricLabel.textContent = '第 1 段的上确界';
         nValue.textContent = '∞';
         metricNote.textContent =
-          `n = ${userC}：第 1 段只剩 1/${userC} 宽，右端点已经涨到 ${fmtBound(edge)}，` +
-          '可上确界看的是更靠左的那一端 —— 那里是 ∞';
+          `n = ${userC}：第 1 段宽 1/${userC}，右端点已到 ${fmtBound(edge)}；` +
+          '上确界看更靠左的那一端 —— 那里是 ∞';
         upperValue.textContent = '∞';
         lowerValue.textContent = fmt(unboundedLowerSum(userC));
         gapValue.textContent = '∞';

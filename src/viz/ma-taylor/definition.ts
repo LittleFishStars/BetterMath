@@ -100,10 +100,10 @@ export function createViz() {
 
   return lesson({
     title: '多项式长成 sin x',
-    intro: 'sin x 没有初等多项式，但可以在 0 附近用多项式一点点逼近它。',
+    intro: '在 $0$ 附近，用多项式一点点逼近 $\\sin x$。',
     seconds: [2.6, 4.4, 4.0],
     captions: [
-      '只取一阶 $x$，是一条切线，稍离原点就散开。',
+      '这是 $\\sin x$ 在 $0$ 处的逼近：只取一阶 $x$，得到一条过原点的切线。',
       '逐项加上 $-x^3/3!,\\; x^5/5!$，多项式一点点「长」成 $\\sin x$。',
       '拖动阶数 $n$：阶数越高，贴合的范围越宽，误差带越窄。',
     ],
@@ -121,7 +121,6 @@ export function createViz() {
     mountPanel(host, ctx) {
       card(host, {
         title: '麦克劳林展开',
-        body: '在 0 处的泰勒公式，也叫麦克劳林公式。',
         formula: '\\sin x = x - \\frac{x^3}{3!} + \\frac{x^5}{5!} - \\cdots',
       });
 
@@ -143,7 +142,7 @@ export function createViz() {
         },
       });
 
-      hint(host, '误差项 $R_n$ 随 $n$ 增大而减小；$n\\to\\infty$ 时多项式收敛到 $\\sin x$。');
+      hint(host, '拖 $n$：蓝色虚线贴得越远，暖色误差带越窄。');
     },
     update(t) {
       lastT = t;

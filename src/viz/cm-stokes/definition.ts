@@ -66,13 +66,9 @@ const EDGES: readonly (readonly [V2, V2])[] = [
   ],
 ];
 
-const fmt4 = (v: number): string => (Math.abs(v) < 5e-5 ? '0' : v.toFixed(4));
+const fmt4 = (v: number): string => (Math.abs(v) < 5e-5 ? '0' : `≈ ${v.toFixed(2)}`);
 
-const fmtSigned = (v: number): string => `${v >= 0 ? '+' : '-'}${Math.abs(v).toFixed(3)}`;
-
-/** 某个数相对精确值的差距（百分比） */
-const gapRatio = (value: number, exact: number): number =>
-  exact !== 0 ? Math.abs(value - exact) / Math.abs(exact) : 0;
+const fmtSigned = (v: number): string => `${v >= 0 ? '+' : '-'}${Math.abs(v).toFixed(2)}`;
 
 /** 两个数之间的差距相对精确值的比例（百分比） */
 const diffRatio = (a: number, b: number, exact: number): number =>
@@ -88,8 +84,6 @@ export function createViz(): VizDefinition {
   let gapValue: HTMLElement | null = null;
   let gapFill: HTMLElement | null = null;
   let regionLabel: HTMLElement | null = null;
-  let coarseLabel: HTMLElement | null = null;
-  let vsExactLabel: HTMLElement | null = null;
   let nSlider: SliderHandle | null = null;
   let aSlider: SliderHandle | null = null;
 
@@ -408,7 +402,7 @@ export function createViz(): VizDefinition {
     if (index === 2) drawLineFlows(n, form, flowAlpha);
 
     // 区域的名字与边界的名字
-    plot.text(0, 0.02, 'D', { anchor: 'middle', size: 15, color: 'var(--bm-fg-strong)' });
+    plot.text(0, 0.02, 'D', { anchor: 'middle', size: 16, color: 'var(--bm-fg-strong)' });
     plot.text(REGION.x0 - 0.1, REGION.y1 + 0.05, '∂D', {
       anchor: 'end',
       size: 12,
@@ -440,7 +434,6 @@ export function createViz(): VizDefinition {
     if (index === 0) {
       sumRegion?.replaceChildren(document.createTextNode('—'));
       gapValue?.replaceChildren(document.createTextNode('—'));
-      vsExactLabel?.replaceChildren(document.createTextNode('—'));
       if (gapFill) {
         gapFill.style.width = '0%';
         gapFill.classList.remove('is-tight');
@@ -456,24 +449,10 @@ export function createViz(): VizDefinition {
         gapFill.style.width = `${Math.min(100, ratio * 200)}%`;
         gapFill.classList.toggle('is-tight', ratio < 0.005);
       }
-      // 区域路离精确值还有多远：这是「笨办法」的账，与「两路之差」分开报
-      const vsExact = gapRatio(region, exact);
-      vsExactLabel?.replaceChildren(document.createTextNode(`${(vsExact * 100).toFixed(2)}%`));
     }
 
     // 区域路的名字随算法变：格心采样 → 差分配对
     regionLabel?.replaceChildren(document.createTextNode(paired ? '区域路（差分配对）' : '区域路（格心采样）'));
-
-    // 最粗网格上的对照：同一个 n=1，两种写法差出 47% 与 0%
-    if (coarseLabel) {
-      const naiveGap = diffRatio(naiveRegionSum(1, form, REGION), boundarySum(1, form, REGION), exact);
-      const pairedGap = diffRatio(pairedRegionSum(1, form, REGION), boundarySum(1, form, REGION), exact);
-      coarseLabel.replaceChildren(
-        document.createTextNode(
-          `格心 ${(naiveGap * 100).toFixed(1)}% → 配对 ${(pairedGap * 100).toFixed(2)}%`,
-        ),
-      );
-    }
 
     nSlider?.set(n);
     aSlider?.set(state.a);
@@ -716,7 +695,7 @@ export function createViz(): VizDefinition {
       seconds: [3.8, 5.4, 5.6],
       captions: [
         '区域 $D$ 上有 1-形式 $\\omega=P\\,dx+Q\\,dy$，边界 $\\partial D$ 按逆时针定向。',
-        '沿边界绕一圈得 $\\oint_{\\partial D}\\omega$；在区域内积分 $d\\omega$ 得 $\\int_D d\\omega$。用「每格取中心密度」的笨办法，粗网格下两路差了近一半。',
+        '一条路沿边界 $\partial D$ 绕一圈，另一条在区域 $D$ 内积分 $d\omega$ —— 用「每格取中心密度」的笨办法，粗网格下两路差了近一半。',
         '换一种写法：每格拿左右两边 $Q$ 的差、上下两边 $P$ 的差 —— 内部边两两相消，剩下的正好是边界。哪怕只有一格，两路也分毫不差。',
       ],
       pauseAtSegments: [1],
@@ -757,27 +736,19 @@ export function createViz(): VizDefinition {
         sums.className = 'viz__sums';
         sums.innerHTML = `
           <div class="viz__sum">
-            <dt>边界路（绕 ∂D 一圈）</dt><dd data-sum="boundary">0.0000</dd>
+            <dt>边界路（绕 ∂D 一圈）</dt><dd data-sum="boundary">—</dd>
           </div>
           <div class="viz__sum">
-            <dt data-label="region">区域路（格心采样）</dt><dd data-sum="region">0.0000</dd>
+            <dt data-label="region">区域路（格心采样）</dt><dd data-sum="region">—</dd>
           </div>
           <div class="viz__sum viz__sum--exact">
-            <dt>精确值</dt><dd data-sum="exact">0.0000</dd>
-          </div>
-          <div class="viz__sum">
-            <dt>同样 n=1 时的差</dt><dd data-sum="coarse">—</dd>
-          </div>
-          <div class="viz__sum">
-            <dt>区域路与精确值之差</dt><dd data-sum="vs-exact">—</dd>
+            <dt>精确值</dt><dd data-sum="exact">—</dd>
           </div>
         `;
         host.append(sums);
         sumBoundary = sums.querySelector('[data-sum="boundary"]') as HTMLElement;
         sumRegion = sums.querySelector('[data-sum="region"]') as HTMLElement;
         sumExact = sums.querySelector('[data-sum="exact"]') as HTMLElement;
-        coarseLabel = sums.querySelector('[data-sum="coarse"]') as HTMLElement;
-        vsExactLabel = sums.querySelector('[data-sum="vs-exact"]') as HTMLElement;
         regionLabel = sums.querySelector('[data-label="region"]') as HTMLElement;
 
         nSlider = slider(host, {
@@ -811,7 +782,7 @@ export function createViz(): VizDefinition {
 
         hint(
           host,
-          '$\\omega=P\\,dx+Q\\,dy$ 中 $g(x)=c/(1+ax^2)$，于是 $d\\omega=\\rho\\,dx\\wedge dy$，$\\rho=2c/(1+ax^2)^2$。$a$ 越大密度越不均匀，格心采样就越靠不住。',
+          '拖 $a$ 让密度更不均匀，看「两路之差」怎么变；拖 $n$ 把格子切细，看误差带收窄。',
         );
       },
       update(t) {

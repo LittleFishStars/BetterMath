@@ -97,7 +97,7 @@ export function createViz() {
       // 标注「积分 = 0」
       p.text(0, 1.05, '$\int_{-1}^{1}P_1P_2\\,dx=0$', {
         anchor: 'middle',
-        size: 15,
+        size: 14,
         color: 'var(--bm-accent)',
       });
     }
@@ -196,5 +196,3 @@ export function createViz() {
     },
   });
 }
-
-/** 供说明文字引用的范数（保留导出，保持 math 单一出口） */

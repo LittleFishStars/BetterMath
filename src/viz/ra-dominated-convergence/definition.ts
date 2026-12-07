@@ -16,7 +16,6 @@ import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
 import { card, hint, readout } from '../kit/panel';
 import {
-  ENVELOPE_INTEGRAL,
   badHeight,
   badIntegral,
   badWidth,
@@ -82,27 +81,16 @@ export function createViz() {
     const stripY = yMin + 0.12 * yMax;
     const stripH = 0.1 * yMax;
     p.rect(0, stripY, 1, stripH, { fill: 'var(--bm-chart-fill)', opacity: 0.95, rx: 3 });
-    p.text(1.0, stripY - 0.05 * yMax, `∫f_n = ${badIntegral(n).toFixed(2)}`, {
-      anchor: 'end',
-      size: 16,
-      color: 'var(--bm-fg-default)',
-    });
-
     p.text(0.3, 0.85 * yMax, 'sup f_n ≈ 1/x', {
       anchor: 'start',
       size: 14,
       italic: true,
       color: 'var(--bm-fg-muted)',
     });
-    p.text(w + 0.02, h * 0.62, `n = ${n}`, {
-      anchor: 'start',
-      size: 14,
-      color: 'var(--bm-fg-muted)',
-    });
 
     readEn?.set(`${n}`);
     readEH?.set(h.toFixed(0));
-    readEI?.set(badIntegral(n).toFixed(3));
+    readEI?.set(badIntegral(n).toFixed(2));
   };
 
   // ── 第二节：被可积函数压住 ──────────────────────────────
@@ -149,27 +137,15 @@ export function createViz() {
       opacity: 0.95,
       rx: 3,
     });
-    p.text(1.0, -1.92, `∫f_n = ${goodIntegral(n).toFixed(3)}`, {
-      anchor: 'end',
-      size: 16,
-      color: 'var(--bm-fg-default)',
-    });
-
     p.text(0.055, 4.9, 'g = 1/√x', {
       anchor: 'start',
       size: 14,
       italic: true,
       color: 'var(--bm-fg-muted)',
     });
-    p.text(Math.min(w + 0.02, 0.9), Math.max(h * 0.72, 0.4), `n = ${n}`, {
-      anchor: 'start',
-      size: 14,
-      color: 'var(--bm-fg-muted)',
-    });
-
     readDn?.set(`${n}`);
     readDH?.set(h.toFixed(2));
-    readDI?.set(goodIntegral(n).toFixed(3));
+    readDI?.set(goodIntegral(n).toFixed(2));
   };
 
   return lesson(
@@ -196,14 +172,13 @@ export function createViz() {
       mountPanel(host) {
         readEn = readout(host, { label: 'n', value: '1' });
         readEH = readout(host, { label: '尖峰高 n', value: '1' });
-        readEI = readout(host, { label: '∫f_n', value: '1.000' });
+        readEI = readout(host, { label: '∫f_n', value: '1.00' });
         readout(host, { label: '逐点极限 ∫', value: '0' });
-        hint(host, '上包络 $\\sup_n f_n(x)=\\lfloor 1/x\\rfloor$，而 $\\int_0^1\\frac{dx}{x}=\\infty$。');
+        hint(host, '看尖峰：高 n、宽 1/n，面积条不变长。');
         card(host, {
           title: '反例',
           tone: 'warm',
-          body: '尖峰高 $n$、宽 $1/n$，面积恒为 1。',
-          formula: '\\int f_n = 1 \\ne 0',
+          body: '面积恒为 1，逐点极限却是 0。',
         });
       },
       update(t) {
@@ -233,12 +208,12 @@ export function createViz() {
       mountPanel(host) {
         readDn = readout(host, { label: 'n', value: '1' });
         readDH = readout(host, { label: '尖峰高 √n', value: '1.00' });
-        readDI = readout(host, { label: '∫f_n', value: '1.000' });
-        readout(host, { label: '∫g', value: ENVELOPE_INTEGRAL.toFixed(3) });
-        hint(host, '关键是「同一个 $g$ 对每个 $n$ 都管用」，而不是逐点有界。');
+        readDI = readout(host, { label: '∫f_n', value: '1.00' });
+        readout(host, { label: '∫g', value: '2' });
+        hint(host, '看尖峰始终压在虚线 g 下面，面积条在缩短。');
         card(host, {
           title: '控制收敛定理',
-          body: '$|f_n|\\le g$、$g$ 可积、$f_n\\to f$ 逐点 ⇒ 积分与极限可交换。',
+          body: '$|f_n|\\le g$、$g$ 可积、$f_n\\to f$ 逐点。',
           formula: '\\lim_{n\\to\\infty}\\int f_n=\\int f',
         });
       },

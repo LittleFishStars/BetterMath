@@ -12,10 +12,10 @@ export interface Trace {
 }
 
 /**
- * 水平面 z=z₀ 的截线：
- * 椭球   x²+y²+z²=1        → (1-z₀²)(x²+y²)=1
- * 单叶   x²+y²-z²=1        → (1+z₀²)(x²+y²)=1
- * 双叶   z²-x²-y²=1        → (z₀²-1)(x²+y²)=1，|z₀|<1 时无实截线
+ * 水平面 z=z₀ 的截线（x²+y² 的取值即截线半径的平方）：
+ * 椭球   x²+y²+z²=1        → x²+y² = 1-z₀²
+ * 单叶   x²+y²-z²=1        → x²+y² = 1+z₀²
+ * 双叶   z²-x²-y²=1        → x²+y² = z₀²-1，|z₀|<1 时无实截线
  */
 export function traceAt(kind: QuadricKind, z0: number): Trace {
   const factor =

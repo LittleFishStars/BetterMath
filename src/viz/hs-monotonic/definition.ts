@@ -6,7 +6,7 @@
  * 第一节：一个探针沿 f(x)=x³/3−x 连续移动，实时算出该处的差商，
  *         正、负、再转正 —— 差商变号的地方就是驻点 x=±1；
  * 第二节：拖两个端点选一个闭区间，图上列出所有候选点，
- *         用琥珀色标出真正的最值点 —— 端点或驻点，别无其他。
+ *         用蓝色高亮真正的最值点 —— 端点或驻点，别无其他。
  */
 import { fmt, lerp, phaseOf, smoothstep, timing } from '../kit/anim';
 import { lesson } from '../kit/lesson';
@@ -37,7 +37,7 @@ function label(plot: Plot, x: number, y: number, text: string, options: Options 
     x: plot.sx(x),
     y: plot.sy(y),
     'text-anchor': options.anchor ?? 'middle',
-    'font-size': options.size ?? 13,
+    'font-size': options.size ?? 12,
     fill: options.color ?? 'var(--bm-fg-default)',
     opacity: options.opacity ?? 1,
   });
@@ -140,9 +140,9 @@ export function createViz() {
     // 结论幕的单调区间标注
     if (index === 2) {
       const note = smoothstep(0.15, 0.55, local);
-      label(plot, -1.9, -0.95, '递增', { size: 13, color: 'var(--bm-accent)', opacity: note, weight: 600 });
-      label(plot, 0, -0.95, '递减', { size: 13, color: 'var(--bm-fg-muted)', opacity: note, weight: 600 });
-      label(plot, 1.9, -0.95, '递增', { size: 13, color: 'var(--bm-accent)', opacity: note, weight: 600 });
+      label(plot, -1.9, -0.95, '递增', { size: 12, color: 'var(--bm-accent)', opacity: note, weight: 600 });
+      label(plot, 0, -0.95, '递减', { size: 12, color: 'var(--bm-fg-muted)', opacity: note, weight: 600 });
+      label(plot, 1.9, -0.95, '递增', { size: 12, color: 'var(--bm-accent)', opacity: note, weight: 600 });
     }
 
     readQ?.set(`${q >= 0 ? '+' : ''}${fmt(q, 2)}`);
@@ -193,17 +193,17 @@ export function createViz() {
       }
     }
 
-    // 真正的最值点用琥珀色（极值标记）—— 这是全站唯一的暖色例外
-    plot.dot(max.x, max.value, { r: 7.5, fill: 'var(--bm-status-warning)' });
-    plot.dot(min.x, min.value, { r: 7.5, fill: 'var(--bm-status-warning)' });
+    // 最值点用蓝色强调：暖色只留给误差，最大/最小不是误差
+    plot.dot(max.x, max.value, { r: 7.5, fill: 'var(--bm-accent)' });
+    plot.dot(min.x, min.value, { r: 7.5, fill: 'var(--bm-chart-line)' });
     label(plot, max.x, max.value + 0.22, '最大', {
       size: 12,
-      color: 'var(--bm-status-warning)',
+      color: 'var(--bm-accent)',
       weight: 600,
     });
     label(plot, min.x, min.value - 0.26, '最小', {
       size: 12,
-      color: 'var(--bm-status-warning)',
+      color: 'var(--bm-fg-default)',
       weight: 600,
     });
 
@@ -244,7 +244,7 @@ export function createViz() {
     {
       title: '最值在哪：端点还是驻点',
       intro: '把区间交给读者：闭区间上的最值，只可能出现在端点或驻点。',
-      captions: ['拖两端选区间：琥珀色的最值点，不是端点就是驻点 —— 没有第三种可能。'],
+      captions: ['拖两端选区间：高亮的最值点，不是端点就是驻点 —— 没有第三种可能。'],
       columns: 1,
       mountFigure(host) {
         plotB = newPlot(host);

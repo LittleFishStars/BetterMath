@@ -82,7 +82,7 @@ export function createViz() {
     rVy?.set(fmt(d.vy));
     rUy?.set(fmt(d.uy));
     rNegVx?.set(fmt(-d.vx));
-    rRes?.set(res < 1e-6 ? '0.00 ✓' : res.toFixed(2));
+    rRes?.set(res < 1e-6 ? '0.00' : res.toFixed(2));
 
     // 残差非零 = 「这里不对」，用暖色（唯一允许的暖色语义）
     if (rRes) {
@@ -120,10 +120,10 @@ export function createViz() {
         value: true,
         onChange: (on: boolean) => { fn = on ? 'z2' : 'conj'; renderA(); },
       });
-      rUx = readout(host, { label: '$u_x$' });
-      rVy = readout(host, { label: '$v_y$' });
-      rUy = readout(host, { label: '$u_y$' });
-      rNegVx = readout(host, { label: '$-v_x$' });
+      rUx = readout(host, { label: '∂u/∂x' });
+      rVy = readout(host, { label: '∂v/∂y' });
+      rUy = readout(host, { label: '∂u/∂y' });
+      rNegVx = readout(host, { label: '−∂v/∂x' });
       rRes = readout(host, { label: 'CR 残差', hint: '两对之差的绝对值之和' });
       conclusion = card(host, { title: '结论' });
       renderA();

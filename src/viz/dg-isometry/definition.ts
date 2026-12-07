@@ -22,15 +22,12 @@ import {
   bendPoint,
   chordLength,
   circleOnSurface,
-  polylineLength,
   shrinkRatio,
 } from './math';
 
 const TAU = Math.PI * 2;
 const TIMER = timing([3.4, 5.0, 4.2]);
 
-/** 圆周长（按曲面上的折线量） */
-const perimeterOn = (kappa: number): number => polylineLength(circleOnSurface(kappa), true);
 
 /** 4:3 的舞台；canvas 绝对定位，别让它把容器撑高 */
 function stage(host: HTMLElement, label: string): { scene: Scene3D; destroy: () => void } {
@@ -54,7 +51,6 @@ export function createViz() {
   let reads: {
     paper: ReturnType<typeof readout>;
     space: ReturnType<typeof readout>;
-    perimeter: ReturnType<typeof readout>;
   } | null = null;
 
   const kappaAt = (index: number, local: number): number => {
@@ -91,8 +87,8 @@ export function createViz() {
     // 两个定点
     scene.point(left, { color: PALETTE.strong, radius: 4.2 });
     scene.point(right, { color: PALETTE.strong, radius: 4.2 });
-    scene.label([left[0], left[1], left[2] + 0.09], 'A', { color: PALETTE.strong });
-    scene.label([right[0], right[1], right[2] + 0.09], 'B', { color: PALETTE.strong });
+    scene.label([left[0], left[1], left[2] + 0.09], 'A', { color: PALETTE.strong, size: 12 });
+    scene.label([right[0], right[1], right[2] + 0.09], 'B', { color: PALETTE.strong, size: 12 });
 
     // 空间里的直线：弦
     if (chordAlpha > 0.01) {
@@ -111,10 +107,8 @@ export function createViz() {
 
     scene.end();
 
-    const perimeter = perimeterOn(kappa);
     reads?.space.set(chordLength(kappa).toFixed(2));
-    reads?.perimeter.set(perimeter.toFixed(2));
-    reads?.paper.set(PAPER_SPAN.toFixed(2));
+    reads?.paper.set('1.4');
   };
 
   // ── 第二节：弦长缩小的规律（交互，无时间轴）─────────────
@@ -124,7 +118,6 @@ export function createViz() {
   let readsB: {
     arc: ReturnType<typeof readout>;
     chord: ReturnType<typeof readout>;
-    ratio: ReturnType<typeof readout>;
   } | null = null;
 
   const drawB = (): void => {
@@ -166,9 +159,8 @@ export function createViz() {
       color: 'var(--bm-fg-muted)',
     });
 
-    readsB?.arc.set(PAPER_SPAN.toFixed(2));
+    readsB?.arc.set('1.4');
     readsB?.chord.set((PAPER_SPAN * ratio).toFixed(2));
-    readsB?.ratio.set(ratio.toFixed(3));
   };
 
   return lesson(
@@ -177,8 +169,8 @@ export function createViz() {
       intro: '纸上画了一个圆和两个点。弯成柱面之后，这些东西的长度会变吗？先看一遍。',
       seconds: [3.4, 5.0, 4.2],
       captions: [
-        '平铺时 $A$、$B$ 相距 1.40，纸上的圆周长 3.14 —— 都是量在纸上的长度。',
-        '卷成柱面：网格的每个小格仍是 0.05 见方，圆周长还是 3.14，一点没变。',
+        '平铺的纸条：$A$、$B$ 相距 1.4，纸上画着一个圆。',
+        '卷成柱面：纸上的圆周长不变，只有空间里的弦变短。',
         '可 $A$、$B$ 在空间里的直线短了 —— 这是站在纸外面才看得见的量。',
       ],
       pauseAtSegments: [1],
@@ -193,17 +185,16 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '第一基本形式',
-          body: '纸的每一小段都按弧长坐标量：$E$、$F$、$G$ 从头到尾没变。',
+          body: '弧长坐标下，第一基本形式不变。',
           formula: 'E=1,\\; F=0,\\; G=1 \\;\\Longrightarrow\\; \\mathrm{d}s^2=\\mathrm{d}u^2+\\mathrm{d}v^2',
         });
         reads = {
-          paper: readout(host, { label: '纸上弧长 AB', value: '1.40' }),
-          space: readout(host, { label: '空间直线 AB', value: '1.40' }),
-          perimeter: readout(host, { label: '圆周长（沿面量）', value: '3.14' }),
+          paper: readout(host, { label: '纸上弧长 AB', value: '1.4' }),
+          space: readout(host, { label: '空间直线 AB', value: '1.4' }),
         };
         hint(
           host,
-          '三个数就是全部：$E\\,\\mathrm{d}u^2+2F\\,\\mathrm{d}u\\,\\mathrm{d}v+G\\,\\mathrm{d}v^2$ 决定曲面上的长度、夹角与面积。',
+          '拖进度看卷曲：纸上弧长不动，空间弦变短。',
         );
         draw(phase.index, phase.local);
       },
@@ -241,7 +232,6 @@ export function createViz() {
         readsB = {
           arc: readout(host, { label: '纸上的弧长 L' }),
           chord: readout(host, { label: '空间弦长' }),
-          ratio: readout(host, { label: '弦长 / 弧长' }),
         };
         slider(host, {
           label: '卷角 θ',
@@ -257,7 +247,7 @@ export function createViz() {
         });
         hint(
           host,
-          'θ = 2π 时纸条首尾相接，$A$、$B$ 在空间里重合，弦长归零 —— 但纸上的 1.40 始终是 1.40。',
+          '拖卷角 θ，看曲线上的点落到哪里、弦长读数怎么变。',
         );
         drawB();
       },

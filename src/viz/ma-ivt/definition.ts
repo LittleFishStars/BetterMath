@@ -56,10 +56,10 @@ export function createViz(): VizDefinition {
         dash: '3 4',
       });
       plot.dot(root, eta, { r: 5, fill: 'var(--bm-accent)' });
-      plot.text(root + 0.03, eta + 0.24, `x=${fmt(root, 4)}`, { anchor: 'start', size: 12 });
-      outEta?.set(fmt(eta, 3));
-      outX?.set(fmt(root, 5));
-      outFx?.set(fmt(f(root), 3));
+      plot.text(root + 0.03, eta + 0.24, `x = ${fmt(root, 2)}`, { anchor: 'start', size: 12 });
+      outEta?.set(fmt(eta, 2));
+      outX?.set(fmt(root, 2));
+      outFx?.set(fmt(f(root), 2));
     } else {
       outEta?.set('—');
       outX?.set('—');
@@ -80,15 +80,15 @@ export function createViz(): VizDefinition {
         });
       }
       const last = steps[shown];
-      plot.segment([last.lo, -1.18], [last.hi, -1.18], { color: 'var(--bm-status-warning)', width: 2.4 });
-      plot.text(1.5, -1.02, `${shown} 次后区间长 ${fmt(last.hi - last.lo, 6)}`, {
+      plot.segment([last.lo, -1.18], [last.hi, -1.18], { color: 'var(--bm-accent)', width: 2.4 });
+      plot.text(1.5, -1.02, `${shown} 次后区间长度不足 0.001`, {
         size: 12,
         color: 'var(--bm-fg-strong)',
       });
       // 读数从同一个二分函数推，不写死
       const root = solveBisection(0);
-      outX?.set(fmt(root, 5));
-      outFx?.set(fmt(f(root), 4));
+      outX?.set(fmt(root, 2));
+      outFx?.set(fmt(f(root), 2));
     }
   };
 
@@ -130,9 +130,9 @@ export function createViz(): VizDefinition {
       intro: '曲线从 −1 爬到 5，中间要跨过每一个高度；二分法把交点夹到小数点后五位。',
       seconds: [3.0, 3.4, 2.6],
       captions: [
-        '端点异号：$f(1)=-1<0<f(2)=5$，图像必须穿过 x 轴。',
-        '任何 η 介于 −1 与 5 之间，水平线都与图像相交。',
-        '二分十次，区间缩到 0.000977，根 ≈ 1.32472。',
+        '曲线在两端一负一正：$f(1)=-1$、$f(2)=5$，中间必然穿过 $x$ 轴。',
+        '水平线 $y=\\eta$ 只要介于 $-1$ 与 $5$ 之间，就一定会碰上图像。',
+        '二分十次后区间长度不足 $0.001$，交点 $\\approx 1.32$。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -149,7 +149,7 @@ export function createViz(): VizDefinition {
         outEta = readout(host, { label: '水平线 η' });
         outX = readout(host, { label: '交点 x' });
         outFx = readout(host, { label: 'f(x)' });
-        hint(host, '$f(x)=x^3-x-1$ 在 $[1,2]$ 上单调递增，所以每个 η 只有一个解。');
+        hint(host, '拖进度条，看水平线 $y=\\eta$ 扫过时交点被夹在哪里。');
         drawA(0);
       },
       update(t) {
@@ -183,13 +183,13 @@ export function createViz(): VizDefinition {
           },
         });
         outCount = readout(host, { label: '交点个数' });
-        hint(host, '在 $[-2,2]$ 上，$g(x)=x^3-3x+1$ 的最大值是 3、最小值是 −1。');
+        hint(host, '上下拖 $\\eta$，数一数水平线与图像有几个交点。');
         drawB();
       },
       update() {
         // 无时间轴：滑杆驱动
       },
-      captions: ['η 在 −1 与 3 之间时交三点；闭区间上最大值 3、最小值 −1 一定取到。'],
+      captions: ['闭区间上的连续曲线必取到最大、最小值（这里 $3$ 与 $-1$）；拖水平线看交点个数在 $1$ 与 $3$ 之间变化。'],
     },
   );
 }

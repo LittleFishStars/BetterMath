@@ -81,9 +81,9 @@ export function createViz() {
     }
 
     // 根的名字会换位置：交换之后曲线一分不动
-    target.text(lerp(1, 2, swap), 3.4, 'r₁', { anchor: 'middle', size: 15, color: 'var(--bm-accent)' });
-    target.text(lerp(2, 1, swap), 2.2, 'r₂', { anchor: 'middle', size: 15, color: 'var(--bm-fg-strong)' });
-    target.text(3, 2.2, 'r₃', { anchor: 'middle', size: 15, color: 'var(--bm-fg-strong)' });
+    target.text(lerp(1, 2, swap), 3.4, 'r₁', { anchor: 'middle', size: 14, color: 'var(--bm-accent)' });
+    target.text(lerp(2, 1, swap), 2.2, 'r₂', { anchor: 'middle', size: 14, color: 'var(--bm-fg-strong)' });
+    target.text(3, 2.2, 'r₃', { anchor: 'middle', size: 14, color: 'var(--bm-fg-strong)' });
 
     // 顶部：先把未知挂在问号上，展开后一项一项写出来
     if (index === 0) {
@@ -144,11 +144,11 @@ export function createViz() {
       [r3, 'r₃'],
     ] as const) {
       target.dot(value, 0, { r: 5, fill: 'var(--bm-chart-dot)' });
-      target.text(value, 0.6, name, { anchor: 'middle', size: 13, color: 'var(--bm-fg-muted)' });
+      target.text(value, 0.6, name, { anchor: 'middle', size: 12, color: 'var(--bm-fg-muted)' });
     }
 
     target.textAt(96, 18, `f(x) = ${polyText(poly)}`, {
-      size: 15,
+      size: 14,
       color: 'var(--bm-fg-strong)',
       weight: 600,
     });
@@ -186,7 +186,7 @@ export function createViz() {
           body: '展开式的系数全是根的对称函数，所以跟根的顺序无关。',
           formula: '(x-r_1)(x-r_2)(x-r_3)=x^3-e_1x^2+e_2x-e_3',
         });
-        hint(host, '$e_1$ 是根的和，$e_2$ 是两两乘积之和，$e_3$ 是三个根的积。');
+        hint(host, '看展开式一项一项出现：系数就是这三个对称量（差符号）。');
         draw(0);
       },
       update(t) {
@@ -259,7 +259,7 @@ export function createViz() {
         eReads[0] = readout(host, { label: 'e₁ = r₁+r₂+r₃' });
         eReads[1] = readout(host, { label: 'e₂ = r₁r₂+r₁r₃+r₂r₃' });
         eReads[2] = readout(host, { label: 'e₃ = r₁r₂r₃' });
-        hint(host, '点「交换」：$e_1$、$e_2$、$e_3$ 三个读数一动不动 —— 它们是对称的。');
+        hint(host, '点「交换 r₁ ↔ r₂」：盯住 e₁、e₂、e₃ 三个读数都不动。');
         drawFree();
       },
       update() {

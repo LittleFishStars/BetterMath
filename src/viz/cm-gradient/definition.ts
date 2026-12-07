@@ -171,7 +171,7 @@ export function createViz() {
         segment.push(spherePoint(th0 + ((th1 - th0) * i) / 24, PHI_POINT));
       }
       view.curve(segment, {
-        color: PALETTE.warm,
+        color: PALETTE.accentSoft,
         width: 2.6,
         dash: '5 4',
         opacity: fade,
@@ -237,7 +237,7 @@ export function createViz() {
     }
 
     plot.dot(P.x, P.y, { r: 4.6, fill: 'var(--bm-chart-dot)' });
-    plot.text(P.x + 0.12, P.y + 0.16, 'P', { anchor: 'start', size: 13, color: 'var(--bm-fg-strong)' });
+    plot.text(P.x + 0.12, P.y + 0.16, 'P', { anchor: 'start', size: 14, color: 'var(--bm-fg-strong)' });
 
     // v：任意方向的向量，读数 df(v) = v 的 x 分量
     plot.arrow([P.x, P.y], [P.x + v.x, P.y + v.y], {
@@ -311,7 +311,7 @@ export function createViz() {
         readTheta = readout(host, { label: '纬度 θ（余纬）' });
         readGrad = readout(host, { label: '|∇f| = sinθ' });
         readGap = readout(host, { label: '相邻等值线的法向距离' });
-        hint(host, '等值线画的是 $f=$ 常数的位置；梯度永远垂直于它，且指向 $f$ 增大的一侧。');
+        hint(host, '看高亮的箭头：它始终垂直于所在的那条纬线，并指向 $f$ 增大的一侧。');
       },
       update(t) {
         drawA(t);
@@ -366,7 +366,7 @@ export function createViz() {
         readPair = readout(host, { label: 'g(∇f, v)' });
         readGradNorm = readout(host, { label: '|∇f|_g = |df|_{g⁻¹}' });
         readOrth = readout(host, { label: 'g(∇f, t)，t 沿等值线' });
-        hint(host, '前两个读数永远相等 —— 这就是 $g(\\nabla f,v)=df(v)$；拖 $b$，看着它们一起变、还是一样。');
+        hint(host, '拖 $b$：前两个读数一起变、始终相等。');
       },
       update(t) {
         drawB(t);

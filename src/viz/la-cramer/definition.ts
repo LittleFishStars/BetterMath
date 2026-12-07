@@ -129,7 +129,7 @@ export function createViz(): VizDefinition {
       p.segment(RHS, f2, { color: 'var(--bm-chart-outline)', width: 1.4, dash: '4 4', opacity: p2Alpha });
       p.text(f1[0] + 0.3, f1[1] + 0.1, 'h', { anchor: 'start', size: 12, color: 'var(--bm-fg-muted)' });
       p.text(f2[0] - 0.15, f2[1] + 0.1, '3h', { anchor: 'end', size: 12, color: 'var(--bm-fg-muted)' });
-      p.text(2.9, 4.6, '面积 3', { anchor: 'start', size: 13, color: 'var(--bm-fg-strong)' });
+      p.text(2.9, 4.6, '面积 3', { anchor: 'start', size: 14, color: 'var(--bm-fg-strong)' });
     }
 
     // 第三幕：换底边，得到 y
@@ -140,7 +140,7 @@ export function createViz(): VizDefinition {
       p.segment(RHS, f4, { color: 'var(--bm-chart-outline)', width: 1.4, dash: '4 4', opacity: p3Alpha });
       p.text(f3[0] - 0.2, f3[1] + 0.45, 'h', { anchor: 'end', size: 12, color: 'var(--bm-fg-muted)' });
       p.text(f4[0] + 0.25, f4[1] - 0.2, '2h', { anchor: 'start', size: 12, color: 'var(--bm-fg-muted)' });
-      p.text(3.3, 3.5, '面积 2', { anchor: 'start', size: 13, color: 'var(--bm-fg-strong)' });
+      p.text(3.3, 3.5, '面积 2', { anchor: 'start', size: 12, color: 'var(--bm-fg-strong)' });
     }
   };
 
@@ -167,11 +167,11 @@ export function createViz(): VizDefinition {
     const segB = clipLine(second.a, second.b, second.c, box);
     if (segA) {
       p.segment(segA[0], segA[1], { color: 'var(--bm-chart-line)', width: 2.6 });
-      p.textAt(p.sx(segA[1][0]) - 6, p.sy(segA[1][1]) - 8, 'L₁', { anchor: 'end', size: 13 });
+      p.textAt(p.sx(segA[1][0]) - 6, p.sy(segA[1][1]) - 8, 'L₁', { anchor: 'end', size: 12 });
     }
     if (segB) {
       p.segment(segB[0], segB[1], { color: 'var(--bm-chart-dot)', width: 2.6 });
-      p.textAt(p.sx(segB[1][0]) - 6, p.sy(segB[1][1]) - 8, 'L₂', { anchor: 'end', size: 13 });
+      p.textAt(p.sx(segB[1][0]) - 6, p.sy(segB[1][1]) - 8, 'L₂', { anchor: 'end', size: 12 });
     }
 
     const solved = cramer2(first.a, first.b, first.c, second.a, second.b, second.c);
@@ -186,7 +186,7 @@ export function createViz(): VizDefinition {
     if (degenerate) {
       p.textAt(p.width / 2, 30, 'D = 0：两条直线平行，方程组无解', {
         anchor: 'middle',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
     }
@@ -205,7 +205,7 @@ export function createViz(): VizDefinition {
         '常数项 $c$ 写成两列的组合，系数就是解。',
         '以列₂ 为共同底边，面积比就是 $x$。',
         '换成以列₁ 为底边，面积比就是 $y$。',
-        '$x=\\det A_x/\\det A$，$y=\\det A_y/\\det A$。',
+        '$x=D_x/D$，$y=D_y/D$。',
       ],
       pauseAtSegments: [0, 1],
       columns: 1,
@@ -227,9 +227,9 @@ export function createViz(): VizDefinition {
           formula: '\\begin{cases}x+y=5\\\\ x+2y=7\\end{cases}',
         });
         readout(host, { label: 'D = det A', value: '1' });
-        readout(host, { label: 'Dx = det Aₓ', value: '3' });
-        readout(host, { label: 'Dy = det A_y', value: '2' });
-        hint(host, '平行四边形面积就是行列式的绝对值；$x=D_x/D=3$，$y=D_y/D=2$。');
+        readout(host, { label: 'D_x = det A_x', value: '3' });
+        readout(host, { label: 'D_y = det A_y', value: '2' });
+        hint(host, '看两个平行四边形共同底边，对比面积比。');
       },
       update(t) {
         drawPartOne(t);
@@ -237,7 +237,7 @@ export function createViz(): VizDefinition {
     },
     {
       title: '二、两条直线怎么看',
-      captions: ['拖两个法向角：夹角越小 $D=\\sin(\\theta_2-\\theta_1)$ 越接近 0，交点越远。'],
+      captions: ['两条直线是法向式书写的直线；拖动两个法向角，夹角越小 D 越接近 0，交点越远。'],
       columns: 1,
       mountFigure(host) {
         interactive = new Plot(host, {
@@ -278,7 +278,7 @@ export function createViz(): VizDefinition {
         outD = readout(host, { label: 'D = sin(θ₂−θ₁)', value: '1' });
         outX = readout(host, { label: 'x' });
         outY = readout(host, { label: 'y' });
-        hint(host, '两条直线写成 $x\\cos\\theta+y\\sin\\theta=d$：$d=3$ 与 $d=1$ 固定，只改方向。');
+        hint(host, '拖 θ₁、θ₂，看 D 与交点位置的变化。');
       },
       update() {
         // 无时间轴：滑杆驱动

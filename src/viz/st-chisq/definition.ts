@@ -168,7 +168,7 @@ export function createViz() {
       });
       plot.textAt(plot.sx((x + CHI_MAX) / 2), plot.sy(0.05), 'p', {
         anchor: 'middle',
-        size: 13,
+        size: 12,
         color: PALETTE.warm,
       });
     }
@@ -207,7 +207,7 @@ export function createViz() {
     drawBars(figA.bars, categories, showContrib, -1);
     drawChi(figA.dist, fit.stat, fit.df, fit.critical, reveal);
 
-    readA?.set(`χ² = ${fmt(fit.stat, 2)}｜df = ${fit.df}（k−1−r = 6−1−0）`);
+    readA?.set(`χ² = ${fmt(fit.stat, 2)}｜df = ${fit.df}`);
     readP?.set(`p = ${fit.p.toFixed(4)}`);
     readVerdict?.set(
       fit.stat > fit.critical
@@ -277,7 +277,7 @@ export function createViz() {
           { color: PALETTE.accentSoft, label: '期望频数' },
           { color: PALETTE.warm, label: '偏差与 p 值' },
         ]);
-        hint(host, '自由度 $k-1-r$：$k$ 个类别减掉「总数固定」的一条约束，再减去先用样本估出来的 $r$ 个参数。');
+        hint(host, '调 $\\alpha$，看 $\\chi^2$ 与临界值的相对位置决定是否拒绝。');
       },
       update(t) {
         drawA(t);
@@ -320,7 +320,7 @@ export function createViz() {
         readB = readout(host, { label: '统计量与自由度' });
         readPB = readout(host, { label: 'p 值' });
         readVB = readout(host, { label: '结论' });
-        hint(host, '$r$ 越大自由度越小、分布越窄、临界值越小 —— 用样本估了参数，就得付这份代价。');
+        hint(host, '拖 $s$ 看贡献平方放大；拖 $r$ 看自由度减小、临界值变小。');
       },
       update() {
         /* 无时间轴：交互时自己重绘 */

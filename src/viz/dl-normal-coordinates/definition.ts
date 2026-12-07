@@ -109,7 +109,7 @@ export function createViz() {
     scene.label(planePoint(DISC * 0.95, 0), 'x¹', { color: PALETTE.muted, size: 12 });
     scene.label(planePoint(DISC * 0.95, Math.PI / 2), 'x²', { color: PALETTE.muted, size: 12 });
     scene.point([0, 0, 1], { color: PALETTE.strong, radius: 4 });
-    scene.label([0, 0, 1], 'p', { color: PALETTE.strong, size: 13 });
+    scene.label([0, 0, 1], 'p', { color: PALETTE.strong, size: 12 });
 
     if (index === 1) {
       // 一整族射线同时长出，球面上对应的大圆弧跟着长
@@ -227,7 +227,7 @@ export function createViz() {
 
     // 原点：两个网格在这里严丝合缝
     scene.point([0, 0, 1], { color: PALETTE.strong, radius: 4 });
-    scene.label([0, 0, 1], 'p', { color: PALETTE.strong, size: 13 });
+    scene.label([0, 0, 1], 'p', { color: PALETTE.strong, size: 12 });
 
     // 取 (L, 0) 这一点，比较它与平面上的差别
     const g = normalMetric(L);

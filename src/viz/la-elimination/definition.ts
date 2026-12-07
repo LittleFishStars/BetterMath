@@ -138,7 +138,7 @@ function drawGrid(
   rows.forEach((row, r) => {
     row.forEach((value, c) => {
       text(g, x + c * CW + CW / 2, y + r * CH + CH / 2 + 7, fmt(value, 2), {
-        size: 19,
+        size: 20,
         weight: 500,
         anchor: 'middle',
         fill: value === 0 ? 'var(--bm-fg-muted)' : 'var(--bm-fg-strong)',
@@ -224,7 +224,7 @@ export function createViz(): VizDefinition {
     if (index < 3) {
       const step = active >= 0 ? ELIM.steps[active] : null;
       text(g, 336, 136, step ? opLabel(step) : '主元在左上角', {
-        size: 19,
+        size: 14,
         weight: 500,
         fill: step ? 'var(--bm-accent)' : 'var(--bm-fg-strong)',
       });
@@ -234,7 +234,7 @@ export function createViz(): VizDefinition {
           : step?.kind === 'swap'
             ? '主元为 0，先换一行。'
             : `用第 ${(step?.source ?? 0) + 1} 行把第 ${(step?.col ?? 0) + 1} 列下面清零。`;
-      text(g, 336, 164, note, { size: 13, fill: 'var(--bm-fg-muted)' });
+      text(g, 336, 164, note, { size: 12, fill: 'var(--bm-fg-muted)' });
       if (step && step.kind === 'eliminate') {
         text(g, 336, 194, `倍数 = ${fmt(step.multiplier, 2)}`, {
           size: 12,
@@ -248,7 +248,7 @@ export function createViz(): VizDefinition {
         `x = ${fmt(FINAL[0][3], 2)} − ${fmt(FINAL[0][1], 2)}·(${fmt(SOLUTION[1], 2)}) − ${fmt(FINAL[0][2], 2)}·${fmt(SOLUTION[2], 2)} = ${fmt(SOLUTION[0], 2)}`,
       ];
       const alphas = lines.map((_, k) => smoothstep(0.1 + 0.18 * k, 0.28 + 0.18 * k, local));
-      text(g, 336, 136, '回代', { size: 19, weight: 500, fill: 'var(--bm-accent)' });
+      text(g, 336, 136, '回代', { size: 20, weight: 500, fill: 'var(--bm-accent)' });
       lines.forEach((line, k) => {
         text(g, 336, 178 + k * 32, line, {
           size: 16,
@@ -319,11 +319,11 @@ export function createViz(): VizDefinition {
     });
 
     text(g, 54, 348, `主元：${result.pivotCols.map((col) => `第 ${col + 1} 列`).join('、')}`, {
-      size: 13,
+      size: 12,
       fill: 'var(--bm-fg-default)',
     });
     text(g, 54, 378, `rank A = ${result.rank}`, {
-      size: 18,
+      size: 20,
       weight: 600,
       fill: 'var(--bm-accent)',
     });
@@ -365,7 +365,7 @@ export function createViz(): VizDefinition {
           formula: '\\begin{cases}x+2y+z=4\\\\ 2x+5y+3z=9\\\\ x+3y+4z=11\\end{cases}',
         });
         detOut = readout(host, { label: '系数矩阵 det A', value: '2' });
-        hint(host, '行变换有三种：换行、某行乘非零数、某行加上另一行的倍数。');
+        hint(host, '盯住圈出的主元：它所在的行把下面同列清零。');
       },
       update(t) {
         drawPartOne(t);
@@ -373,7 +373,7 @@ export function createViz(): VizDefinition {
     },
     {
       title: '二、主元为 0 时先换行',
-      captions: ['拖 $a_{11}$：主元接近 0 时，消元必须先换一行。'],
+      captions: ['左边是 $A$、右边是阶梯形：拖 $a_{11}$ 接近 0，看何时换行。'],
       columns: 1,
       mountFigure(host) {
         const svg = el('svg', {
@@ -403,7 +403,7 @@ export function createViz(): VizDefinition {
         swapOut = readout(host, { label: '这次需要换行吗', value: '是' });
         rankOut = readout(host, { label: 'rank A', value: '3' });
         detOut2 = readout(host, { label: 'det A', value: '-2' });
-        hint(host, '取该列绝对值最大的行当主元（部分主元法），可以避免除以接近 0 的数。');
+        hint(host, '拖 $a_{11}$ 接近 0：看消元是否先换行、秩怎么变。');
       },
       update() {
         // 无时间轴：滑杆驱动

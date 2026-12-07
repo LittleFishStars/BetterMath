@@ -89,7 +89,6 @@ export function createOrientationViz() {
   let kind: BandKind = 'mobius';
   let lastT = 0;
   let readTurn: ReturnType<typeof readout> | null = null;
-  let readSign: ReturnType<typeof readout> | null = null;
   let readGlue: ReturnType<typeof readout> | null = null;
   let readLoop: ReturnType<typeof readout> | null = null;
   const glued = { value: false };
@@ -179,7 +178,7 @@ export function createOrientationViz() {
         width: 2.6,
       });
       view.point(p, { color: PALETTE.strong, radius: 3.2 });
-      view.label(add(p, stretch(actual, NORMAL_LEN)), 'n', { color: PALETTE.accent, size: 13 });
+      view.label(add(p, stretch(actual, NORMAL_LEN)), 'n', { color: PALETTE.accent, size: 12 });
     }
 
     // ⑥ 第三幕：同一处两个相反的正面
@@ -229,7 +228,6 @@ export function createOrientationViz() {
     // 读数：与画面同源
     const looped = transportedAngle(kind, index > 0 ? sweep : 0);
     readTurn?.set(`${degOf(looped.angle).toFixed(0)}°`);
-    readSign?.set(fmtSign(looped.sign));
     readGlue?.set(`${fmt2(glueMap(kind, -BAND_W))} / ${fmt2(glueMap(kind, BAND_W))}`);
     readLoop?.set(fmtSign(loopSign(kind)));
   };
@@ -399,7 +397,7 @@ export function createOrientationViz() {
       seconds: [2.8, 4.2, 4.6, 3.8],
       captions: [
         '矩形卷成圈；接缝两侧的「上」要不要对齐，决定卷出的是圆柱面还是莫比乌斯带。',
-        '沿中线走半圈：真实法向与「搬过来的」开始分开，读数从 $0^\\circ$ 长起来。',
+        '沿中线走半圈，真实法向与「一直保持不动」的起始法向逐渐分开。',
         '走到接缝，两支法向正好相反 —— 同一个点上有两个互斥的正面，所以它不可定向。',
         '接缝把 $v$ 取反：两侧的点不是按原样重合，而是上下对调后再粘。',
       ],
@@ -435,7 +433,6 @@ export function createOrientationViz() {
           },
         });
         readTurn = readout(host, { label: '法向转过的角', value: '0°' });
-        readSign = readout(host, { label: '起终法向的点积', value: '+1（朝向一致）' });
         readGlue = readout(host, {
           label: '接缝处 v 的落点',
           value: `${fmt2(glueMap(kind, -BAND_W))} / ${fmt2(glueMap(kind, BAND_W))}`,

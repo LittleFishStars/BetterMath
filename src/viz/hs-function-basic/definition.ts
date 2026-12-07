@@ -46,7 +46,7 @@ function label(plot: Plot, x: number, y: number, text: string, options: Options 
     x: plot.sx(x),
     y: plot.sy(y),
     'text-anchor': options.anchor ?? 'middle',
-    'font-size': options.size ?? 13,
+    'font-size': options.size ?? 12,
     fill: options.color ?? 'var(--bm-fg-default)',
     opacity: options.opacity ?? 1,
   });
@@ -286,7 +286,6 @@ export function createViz() {
         card(host, {
           title: '值域',
           body: '图像上所有纵坐标的集合就是值域 —— 一条竖直的加粗线段。',
-          formula: 'f(x)=x^2-1,\\ R_f=[-1,+\\infty)',
         });
         drawRange();
       },

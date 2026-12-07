@@ -114,7 +114,7 @@ export function createViz() {
       r: 5.5, fill: 'var(--bm-chart-dot)',
     });
 
-    rDelta?.set(`${fmtAnglePi(total)}（${total.toFixed(2)}）`);
+    rDelta?.set(`${fmtAnglePi(total)}`);
     rWind?.set(String(wind));
   };
 

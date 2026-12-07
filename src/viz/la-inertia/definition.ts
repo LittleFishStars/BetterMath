@@ -92,7 +92,7 @@ export function createViz() {
     if (kind === 'empty') {
       // q = 1 没有实点：退到 q = −1，它才是那张（虚的）椭圆
       drawLevel(plot, m, -1, 'var(--bm-chart-outline)', 1.6, '6 5', 0.7);
-      plot.text(0, 0.16, 'q = 1 无实点', { size: 15, color: 'var(--bm-fg-default)' });
+      plot.text(0, 0.16, 'q = 1 无实点', { size: 14, color: 'var(--bm-fg-default)' });
     } else {
       drawLevel(plot, m, 1, 'var(--bm-chart-line)', 3);
     }
@@ -125,9 +125,9 @@ export function createViz() {
         '固定 q = 1 这条等值线，只改矩阵的系数。它先是一圈椭圆，然后裂成双曲线，最后连一个实点都不剩。',
       seconds: ANIM_SECONDS,
       captions: [
-        '正定：两个特征值都为正，$q=1$ 是一圈椭圆。',
-        '不定：一个特征值变负，椭圆裂成两支双曲线。',
-        '负定：两个特征值都负，$q=1$ 上没有实点。',
+        '等值线 $q=1$：正定时是一圈椭圆，λ₁、λ₂ 都为正。',
+        '等值线 $q=1$：一个 λ 变负，椭圆裂成两支双曲线。',
+        '等值线 $q=1$：两个 λ 都负，曲线上没有实点。',
       ],
       pauseAtSegments: [0, 1],
       columns: 1,
@@ -150,7 +150,7 @@ export function createViz() {
         const l2 = readout(host, { label: 'λ₂' });
         const kind = readout(host, { label: '曲线 q = 1' });
         animReads = [l1, l2, kind];
-        hint(host, '两个 λ 同时为正 ⇔ $A$ 正定 ⇔ $q=1$ 是椭圆。');
+        hint(host, '盯 λ₁、λ₂ 的符号，看等值线怎么变。');
       },
       update(t) {
         const plot = animPlot;
@@ -178,7 +178,7 @@ export function createViz() {
       title: '二、自己拖一个矩阵',
       intro:
         '三个系数各自独立：拖 a 和 d 改变对角，拖 b 把特征方向拧歪。盯住 λ 的符号，别盯具体大小。',
-      captions: ['拖动滑杆：曲线类型只随两个特征值的符号变，与大小无关。'],
+      captions: ['等值线 $q=1$：类型只随两个 λ 的符号变，与大小无关。'],
       columns: 1,
       mountFigure(host) {
         livePlot = new Plot(host, {
@@ -216,7 +216,7 @@ export function createViz() {
         slider(host, { label: 'a（左上）', min: -2, max: 2, step: 0.05, value: live.a, onInput: bind('a') });
         slider(host, { label: 'b（副对角）', min: -1.6, max: 1.6, step: 0.05, value: live.b, onInput: bind('b') });
         slider(host, { label: 'd（右下）', min: -2, max: 2, step: 0.05, value: live.d, onInput: bind('d') });
-        hint(host, '正定 ⇔ $a>0$ 且 $ad-b^{2}>0$；$ad-b^{2}<0$ 时是双曲线。');
+        hint(host, '拖 a、b、d，看 λ 符号和曲线怎么变。');
         redraw();
       },
     },

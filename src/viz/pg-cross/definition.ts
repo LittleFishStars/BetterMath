@@ -44,7 +44,7 @@ export function createViz() {
       dash: '5 5',
       opacity: reveal,
     });
-    plot.text(WALL_X + 0.12, 2.42, '投影线', { anchor: 'start', size: 13, color: 'var(--bm-fg-muted)' });
+    plot.text(WALL_X + 0.12, 2.42, '投影线', { anchor: 'start', size: 12, color: 'var(--bm-fg-muted)' });
 
     const ys = PTS.map((p) => projectToWall(p, center, WALL_X));
     if (reveal > 0.01) {
@@ -145,7 +145,7 @@ export function createViz() {
         };
         card(box, {
           title: '交比的定义',
-          body: '$(A,B;C,D)=\\frac{AC/BC}{AD/BD}$，线段取有向长度。',
+          body: '四条线段都取有向长度；换一条投影线，这个比值不变。',
           formula: '(A,B;C,D)=\\frac{AC/BC}{AD/BD}',
         });
         host.append(box);

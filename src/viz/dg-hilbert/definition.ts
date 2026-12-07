@@ -9,7 +9,7 @@
  */
 import { smoothstep, type Phase } from '../kit/anim';
 import { lesson } from '../kit/lesson';
-import { card, hint, readout } from '../kit/panel';
+import { card, hint } from '../kit/panel';
 import { Scene3D } from '../kit/three';
 import { PALETTE } from '../kit/tokens';
 import { preloadMath, renderMathBlock, renderMathText } from '../math-text';
@@ -87,6 +87,7 @@ export function createViz() {
       });
       sceneA.label(tractricoid(uMin, 0), '脊：延拓到此为止', {
         color: PALETTE.strong,
+        size: 12,
       });
     }
 
@@ -96,7 +97,6 @@ export function createViz() {
   // ── 第二节：最远点论证 ───────────────────────────────
   let sceneB: Scene3D | null = null;
   let lastPhaseB: Phase = { index: 0, local: 0 };
-  let readsB: { status: ReturnType<typeof readout> } | null = null;
 
   const drawB = (phase: Phase): void => {
     lastPhaseB = phase;
@@ -104,9 +104,9 @@ export function createViz() {
     const { index, local } = phase;
 
     // 局部比较示意，不模拟最大测地球，也不将其作为 Hilbert 定理证明。
-    const R = 1.3;
-    const THETA = 1.1;
-    const PHI = 0.5;
+    const R = 1;
+    const THETA = Math.PI / 4;
+    const PHI = Math.PI / 4;
 
     sceneB.begin();
     // 球面的局部片只展示正曲率模型，不代表一般完备曲面。
@@ -130,13 +130,13 @@ export function createViz() {
         width: 2.4,
         opacity: qAlpha,
       });
-      sceneB.label([q[0] + n[0] * 0.62, q[1] + n[1] * 0.62, q[2] + n[2] * 0.62], '球面局部：K>0', {
+      sceneB.label([q[0] + n[0] * 0.62, q[1] + n[1] * 0.62, q[2] + n[2] * 0.62], '球面局部：K=1>0', {
         color: PALETTE.strong,
+        size: 12,
       });
     }
 
     sceneB.end();
-    readsB?.status.set(index === 0 ? '局部相切示意，不构成全局证明' : '此球面模型 K=1/R²>0');
   };
 
   // ── 第三节：结论 ─────────────────────────────────────
@@ -187,22 +187,22 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '伪球面',
-          body: '由曳物线旋转而成，是 $K\\equiv -1$ 的旋转曲面。',
-          formula: 'K=-1\\quad\\text{但}\\ u\\to0\\ \\text{处是尖脊}',
+          body: '由曳物线旋转而成。',
+          formula: 'K\\equiv-1',
         });
-        hint(host, '它在 $u\\to\\infty$ 方向完备，却在脊上停住 —— 离「完备」只差这一步。');
+        hint(host, '拖进度看边界圆逼近脊——圆停住处，曲面无法再延拓。');
       },
       update(_t, phase) {
         drawA(phase);
       },
     },
     {
-      title: '完备曲面必有 K>0 的点',
+      title: '局部示意：球面 K>0',
       intro: '局部相切比较可以约束曲率符号，但 Hilbert 定理需要全局论证。',
       seconds: [4.0, 3.6],
       captions: [
-        '先看球面局部片：这里 $K=1/R^2>0$，仅作曲率符号示意。',
-        '这幅图不证明一般曲面的曲率结论；Hilbert 定理的核心是双曲平面不存在完备等距浸入。',
+        '先看球面局部片：这里 $K=1>0$，仅作曲率符号示意。',
+        '法箭头标出这一点：这张局部片不证明一般曲面的结论。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -214,15 +214,11 @@ export function createViz() {
         return built.destroy;
       },
       mountPanel(host) {
-        readsB = {
-          status: readout(host, { label: '说明' }),
-        };
         card(host, {
-          title: '局部示意与全局定理',
-          body: '图中球面局部片满足 $K=1/R^2>0$。Hilbert 定理并非由这张图直接推出。',
-          formula: '\\text{双曲平面不存在完备等距浸入 }\\mathbb R^3',
+          title: '局部示意',
+          body: '球面局部片 $K>0$，只示意曲率符号。',
         });
-        hint(host, '伪球面是常负曲率的局部模型；其有限边界本身不证明一般曲面必不完备。');
+        hint(host, '拖视角看局部片与法向——只看 $K>0$ 的样子。');
       },
       update(_t, phase) {
         drawB(phase);
@@ -243,9 +239,7 @@ export function createViz() {
         overlay.style.opacity = '0';
         overlay.style.visibility = 'hidden';
         const cards: readonly [string, string, string][] = [
-          ['常负曲率', '伪球面是 $K\\equiv-1$ 的局部模型', 'K=-1'],
-          ['全局障碍', '不能把局部模型直接延拓为完备嵌入', 'H^2\\not\\hookrightarrow_{\\mathrm{isom}}\\mathbb R^3'],
-          ['定理', '双曲平面不存在完备等距浸入三维欧氏空间', 'Hilbert'],
+          ['Hilbert 定理', '局部模型 $K\\equiv-1$ 也无法延拓为完备曲面。', 'H^2\\not\\hookrightarrow_{\\mathrm{isom}}\\mathbb R^3'],
         ];
         for (const [title, body, formula] of cards) {
           const item = document.createElement('div');

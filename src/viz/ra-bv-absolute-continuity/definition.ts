@@ -55,8 +55,8 @@ export function createViz() {
       p.segment([x, 0], [x, value], { color: 'var(--bm-chart-outline)', width: 1, dash: '3 4' });
       prev = value;
     }
-    vRead?.set(variation(monotone, n).toFixed(4));
-    totalRead?.set(MONO_TOTAL.toFixed(4));
+    vRead?.set(`V ≈ ${variation(monotone, n).toFixed(2)}`);
+    totalRead?.set(`F(1)−F(0) ≈ ${MONO_TOTAL.toFixed(2)}`);
   };
 
   const drawDecomp = (): void => {
@@ -67,9 +67,9 @@ export function createViz() {
     p.curve(zigzag, { from: 0, to: 1, color: 'var(--bm-chart-line)', width: 3 });
     p.curve(positivePart, { from: 0, to: 1, color: 'var(--bm-chart-outline)', width: 1.8 });
     p.curve(negativePart, { from: 0, to: 1, color: 'var(--bm-chart-outline)', width: 1.8, dash: '6 5' });
-    p.textAt(8, 18, 'F = P − N，P、N 都单调增', { size: 12, color: 'var(--bm-fg-muted)' });
-    vRead?.set(`V(1) = ${V_TOTAL.toFixed(3)}`);
-    totalRead?.set(`P(1) = ${positivePart(1).toFixed(3)}`);
+    p.textAt(8, 18, 'F = P − N', { size: 12, color: 'var(--bm-fg-muted)' });
+    vRead?.set(`V(1) ≈ ${V_TOTAL.toFixed(2)}`);
+    totalRead?.set(`P(1) ≈ ${positivePart(1).toFixed(2)}`);
   };
 
   const drawCantor = (): void => {
@@ -82,7 +82,7 @@ export function createViz() {
       return [x, cantor(x)] as const;
     });
     p.curve(pts, { color: 'var(--bm-chart-line)', width: 2.6 });
-    p.textAt(10, 20, 'C 连续、单调、BV；C′ = 0 a.e.', { size: 12, color: 'var(--bm-fg-muted)' });
+    p.textAt(10, 20, 'C′ = 0 a.e.，但 C(1) = 1', { size: 12, color: 'var(--bm-fg-muted)' });
     vRead?.set('C(1) − C(0) = 1');
     totalRead?.set('∫ C′ = 0');
   };
@@ -113,19 +113,19 @@ export function createViz() {
       prev = value;
     }
     const v = variation(zigzag, n);
-    fineRead?.set(v.toFixed(4));
-    gapRead?.set((V_TOTAL - v).toFixed(4));
+    fineRead?.set(`V${n} ≈ ${v.toFixed(2)}`);
+    gapRead?.set(`≈ ${(V_TOTAL - v).toFixed(2)}`);
   };
 
   return lesson(
     {
       title: '变差：一共走了多远',
-      intro: '单调函数的变差就是总增量。非单调的就要多绕一段路。',
+      intro: '变差量的是一共走了多远。单调时就是总增量，非单调要多绕一段。',
       seconds: [3.4, 5.0, 4.4],
       captions: [
-        '分点越密，折线的总长不会变——单调时它就是 $F(1)-F(0)$。',
-        '锯齿函数要来回走：变差曲线 $V(x)$ 一直上涨，$F=P-N$ 拆成两个增函数。',
-        'Cantor 函数连续、有界变差，$C\'=0$ a.e.，却长了 $1$：它不绝对连续。',
+        '单调函数 F：分点再密，折线总长不变，就是 $F(1)-F(0)$。',
+        '锯齿函数要来回走：变差曲线 $V(x)$ 一直上涨。',
+        'Cantor 函数 $C$ 连续、有界变差，却不绝对连续：$C\'=0$ a.e. 还长了 $1$。',
       ],
       pauseAtSegments: [0, 1],
       columns: 1,
@@ -141,12 +141,12 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '有界变差',
-          body: '分点变差有上界，就叫有界变差；$F=P-N$，两个增函数之差。',
+          body: '分点变差有上界，就叫有界变差。',
           formula: 'V_a^b(f)=\\sup\\sum_i|f(x_i)-f(x_{i-1})|',
         });
         vRead = readout(host, { label: '分点变差 V' });
-        totalRead = readout(host, { label: '参照量' });
-        hint(host, '绝对连续 $\\Rightarrow$ 有界变差，反过来不成立。');
+        totalRead = readout(host, { label: '对照（随幕切换）' });
+        hint(host, '顺着三幕看：单调 → 拆成两个增函数 → Cantor 反例。');
         draw(0);
       },
       update(t) {
@@ -155,7 +155,7 @@ export function createViz() {
     },
     {
       title: '分割越细，逼近总变差',
-      captions: ['上确界随分点加细单调不减；均匀网格的 Vₙ 逐次逼近总变差。'],
+      captions: ['拖分割数 n：$V_n$ 往上确界（总变差）靠近。'],
       columns: 1,
       mountFigure(host) {
         finePlot = new Plot(host, {
@@ -168,7 +168,7 @@ export function createViz() {
       },
       mountPanel(host) {
         fineRead = readout(host, { label: '当前变差 V_n' });
-        gapRead = readout(host, { label: '距总变差', hint: `总变差 ≈ ${V_TOTAL.toFixed(3)}` });
+        gapRead = readout(host, { label: '距总变差', hint: `总变差 ≈ ${V_TOTAL.toFixed(2)}` });
         slider(host, {
           label: '分割数 n',
           min: 2,
@@ -177,7 +177,7 @@ export function createViz() {
           value: 4,
           onInput: drawFine,
         });
-        hint(host, '单调函数的分点变差恒等于总增量；非单调时 Vₙ 逼近上确界。');
+        hint(host, '拖 n，看 Vₙ 往总变差靠拢。');
         drawFine(4);
       },
     },

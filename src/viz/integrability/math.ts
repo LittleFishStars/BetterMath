@@ -195,11 +195,13 @@ export function unboundedLowerSum(n: number): number {
 // ── 格式化 ──
 
 /** 面积与差值统一保留三位小数 */
+/** 面积与差值：整数就直接写整数（1 而不是 1.00），否则两位小数加「≈」 */
 export function fmt(value: number): string {
-  return value.toFixed(3);
+  const rounded = Math.abs(value) < 0.005 ? 0 : Math.round(value * 100) / 100;
+  if (Math.abs(rounded - Math.round(rounded)) < 1e-9) return String(Math.round(rounded));
+  return `≈${rounded.toFixed(2)}`;
 }
-
 /** 无穷大要单独处理，toFixed 会给出 "Infinity" 而不是符号 */
 export function fmtBound(value: number): string {
-  return Number.isFinite(value) ? value.toFixed(2) : '∞';
+  return Number.isFinite(value) ? fmt(value) : '∞';
 }

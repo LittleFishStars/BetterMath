@@ -14,7 +14,6 @@ import { Plot } from '../kit/plot';
 import { card, hint, readout, slider } from '../kit/panel';
 import {
   F_CONV_LIMIT,
-  G_CONV_LIMIT,
   fConv,
   fConvPartial,
   fDiv,
@@ -47,7 +46,6 @@ export function createViz() {
   let plotA: Plot | null = null;
   let readEpsA: ReturnType<typeof readout> | null = null;
   let readAreaA: ReturnType<typeof readout> | null = null;
-  let readLimA: ReturnType<typeof readout> | null = null;
 
   const drawA = (t: number): void => {
     const plot = plotA;
@@ -89,8 +87,7 @@ export function createViz() {
         width: 2,
         dash: '7 5',
       });
-      // 标的是**当前 ε 处的面积**，不是收敛值（p=0.9 的收敛值才是 10）
-      plot.text(0.42, 3.2, `p = 0.9：积到 ε 处 ${fmt(singularIntegral(ghost, eps), 2)}`, {
+      plot.text(0.42, 3.2, `p = 0.9：积到 ε 处 ${fmt(singularIntegral(ghost, eps), 2)} ≈ ${fmt(10, 2)}`, {
         size: 12,
         color: 'var(--bm-fg-default)',
       });
@@ -114,7 +111,7 @@ export function createViz() {
     }
 
     const area = singularIntegral(p, eps);
-    plot.textAt(plot.width - 34, 30, `∫_ε^1 x^{-p} dx = ${fmt(area, 3)}`, {
+    plot.textAt(plot.width - 34, 30, `∫_ε^1 x^{-p} dx = ${fmt(area, 2)} ≈ ${fmt(limitValue(p), 2)}`, {
       anchor: 'end',
       size: 14,
       color: 'var(--bm-accent)',
@@ -126,15 +123,13 @@ export function createViz() {
     });
 
     readEpsA?.set(eps.toExponential(1));
-    readAreaA?.set(fmt(area, 3));
-    readLimA?.set(p < 0.9999 ? fmt(limitValue(p), 3) : '发散');
+    readAreaA?.set(`${fmt(area, 2)} ≈ ${fmt(limitValue(p), 2)}`);
   };
 
   // ── 二、比较判别法：面积夹逼 ───────────────────────────
   let plotB: Plot | null = null;
   let lastTB = 0;
   let k = 3;
-  let readEpsB: ReturnType<typeof readout> | null = null;
   let readFB: ReturnType<typeof readout> | null = null;
   let readGB: ReturnType<typeof readout> | null = null;
 
@@ -176,14 +171,14 @@ export function createViz() {
 
       plot.text(0.46, 6.4, 'g = x^{-0.8}（上界）', { size: 12, color: 'var(--bm-fg-default)' });
       plot.text(0.46, 5.5, 'f = 1/(x^{0.8}+x^{0.3})', { size: 12, color: 'var(--bm-accent)' });
-      plot.textAt(plot.width - 34, 30, `∫f = ${fmt(fConvPartial(eps), 3)} ≤ 5`, {
+      plot.textAt(plot.width - 34, 30, `∫f = ${fmt(fConvPartial(eps), 2)} ≈ ${fmt(F_CONV_LIMIT, 2)}`, {
         anchor: 'end',
         size: 14,
         color: 'var(--bm-accent)',
       });
 
-      readFB?.set(fmt(fConvPartial(eps), 4));
-      readGB?.set(fmt(gConvPartial(eps), 4));
+      readFB?.set(fmt(fConvPartial(eps), 2));
+      readGB?.set(fmt(gConvPartial(eps), 2));
     } else {
       // 发散：f ≥ g，g 的面积没有上界
       const gStart = Math.max(eps, 1 / 18.8);
@@ -212,17 +207,15 @@ export function createViz() {
 
       plot.text(0.46, 6.4, 'f = 1/(x+x²)', { size: 12, color: 'var(--bm-accent)' });
       plot.text(0.46, 5.5, 'g = 1/(2x)（下界）', { size: 12, color: 'var(--bm-fg-default)' });
-      plot.textAt(plot.width - 34, 30, `∫f = ${fmt(fDivPartial(eps), 3)} → ∞`, {
+      plot.textAt(plot.width - 34, 30, `∫f = ${fmt(fDivPartial(eps), 2)} → ∞`, {
         anchor: 'end',
         size: 14,
         color: 'var(--bm-status-warning)',
       });
 
-      readFB?.set(fmt(fDivPartial(eps), 3));
-      readGB?.set(fmt(gDivPartial(eps), 3));
+      readFB?.set(fmt(fDivPartial(eps), 2));
+      readGB?.set(fmt(gDivPartial(eps), 2));
     }
-
-    readEpsB?.set(eps.toExponential(0));
   };
 
   return lesson(
@@ -231,7 +224,7 @@ export function createViz() {
       intro: '被积函数在端点冲到无穷，积分还可能存在 —— 只要它爆得够快。',
       seconds: SECONDS_1,
       captions: [
-        '$1/\\sqrt{x}$ 在 0 处冲到无穷，可面积只有 2。',
+        '曲线在 0 处冲到无穷，可 $1/\sqrt{x}$ 的面积只有 2。',
         '指数一到 1，面积就涨不停 —— 这就是发散。',
         '只差 0.1：$p=0.9$ 收敛到 10，$p=1.1$ 发散。',
       ],
@@ -251,13 +244,12 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '瑕积分',
-          body: '先积到 $\\varepsilon$，再让 $\\varepsilon\\to0^+$。$\\int_0^1x^{-p}\\,dx$ 在 $p<1$ 时收敛到 $\\dfrac{1}{1-p}$。',
-          formula: '\\int_0^1\\frac{\\mathrm{d}x}{x^{p}}=\\frac{1}{1-p}\\;(p<1)',
+          body: '先积到 $\varepsilon$，再让 $\varepsilon\to0^+$：$p<1$ 时面积停在有限值，$p\ge1$ 时涨不停。',
+          formula: '\int_0^1\frac{\mathrm{d}x}{x^{p}}=\frac{1}{1-p}\;(p<1)',
         });
         readEpsA = readout(host, { label: '当前 ε', value: '—' });
         readAreaA = readout(host, { label: '积到 ε 为止的面积', value: '—' });
-        readLimA = readout(host, { label: '极限（收敛值）', value: '—' });
-        hint(host, '曲线冲出画面顶端的那一截照样算面积 —— 只是画不下。');
+        hint(host, '看面积读数怎么随 ε 逼近 0 而停住。');
         drawA(0);
       },
       update(t) {
@@ -269,8 +261,8 @@ export function createViz() {
       intro: '不知道一个函数可不可积？找一条已知的曲线把它夹住。',
       seconds: SECONDS_2,
       captions: [
-        '$f\\le g$ 且 $g$ 可积，所以 $f$ 也可积 —— 面积被压住。',
-        '反过来：$f\\ge g$ 且 $g$ 发散，$f$ 只能跟着发散。',
+        '$f$ 被已知的 $g$ 压住，面积有界，所以 $f$ 也收敛。',
+        '反过来，$f$ 盖过发散的 $g$，面积只能涨不停。',
       ],
       pauseAtSegments: [0],
       columns: 1,
@@ -288,8 +280,8 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '比较判别法',
-          body: '$0\\le f\\le g$：$g$ 可积则 $f$ 可积；$0\\le g\\le f$：$g$ 发散则 $f$ 发散。',
-          formula: '0\\le f\\le g\\;\\Rightarrow\\;\\int f\\le\\int g',
+          body: '用已知曲线把未知的夹住：$g$ 可积则 $f$ 可积，$g$ 发散则 $f$ 发散。',
+          formula: '0\le f\le g\;\Rightarrow\;\int f\le\int g',
         });
         slider(host, {
           label: 'ε = 10⁻ᵏ（k）',
@@ -303,13 +295,9 @@ export function createViz() {
             drawB(lastTB);
           },
         });
-        readEpsB = readout(host, { label: '当前 ε', value: '1e-3' });
         readFB = readout(host, { label: 'f 的面积 ∫_ε^1', value: '—' });
         readGB = readout(host, { label: '参照函数 g 的面积', value: '—' });
-        hint(
-          host,
-          `收敛例里 $g$ 的面积趋于 ${fmt(G_CONV_LIMIT, 0)}，$f$ 只有 ${fmt(F_CONV_LIMIT, 3)}。`,
-        );
+        hint(host, '拖 $k$，看两条面积谁先停住。');
         drawB(0);
       },
       update(t) {

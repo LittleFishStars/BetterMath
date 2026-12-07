@@ -172,9 +172,9 @@ function drawTerms(
     const y = y0 + i * step;
     const sign = term.sign > 0 ? '+' : '−';
     const product = term.product === 0 ? '0' : `${term.product}`;
-    text(g, x0, y, sign, { size: 17, fill: 'var(--bm-accent)', opacity: a, weight: 500 });
+    text(g, x0, y, sign, { size: 16, fill: 'var(--bm-accent)', opacity: a, weight: 500 });
     text(g, x0 + 20, y, `${productLabel(term.perm)} = ${product}`, {
-      size: 15,
+      size: 14,
       fill: 'var(--bm-fg-strong)',
       opacity: a,
     });
@@ -230,7 +230,7 @@ export function createViz(): VizDefinition {
       const seqY = MY + 3 * CH + 66;
       term.perm.forEach((value, k) => {
         text(g, MX + CW / 2 + k * CW, seqY, String(value), {
-          size: 18,
+          size: 20,
           weight: 500,
           anchor: 'middle',
           fill: 'var(--bm-fg-strong)',
@@ -269,7 +269,7 @@ export function createViz(): VizDefinition {
         fill: 'var(--bm-accent)',
       });
       text(g, MX + 3 * CW + 34, seqY + 28, `sgn = ${n % 2 === 0 ? '+' : '−'}1`, {
-        size: 13,
+        size: 12,
         fill: 'var(--bm-fg-muted)',
       });
       detOut?.set('-2');
@@ -292,13 +292,13 @@ export function createViz(): VizDefinition {
 
     const detY = MY + 3 * CH + 56;
     text(g, MX + 12, detY, 'det A = −2', {
-      size: 18,
+      size: 20,
       weight: 500,
       fill: 'var(--bm-fg-strong)',
       opacity: oldAlpha,
     });
     text(g, MX + 12, detY, 'det A′ = +2', {
-      size: 18,
+      size: 20,
       weight: 500,
       fill: 'var(--bm-accent)',
       opacity: newAlpha,
@@ -330,7 +330,7 @@ export function createViz(): VizDefinition {
     drawTerms(g, permutationTerms(rows));
 
     text(g, MX + 12, MY + 3 * CH + 52, `交换 ${swaps} 次`, {
-      size: 13,
+      size: 12,
       fill: 'var(--bm-fg-muted)',
     });
     text(g, MX + 12, MY + 3 * CH + 82, `det = ${det > 0 ? '+' : '−'}2`, {
@@ -373,10 +373,9 @@ export function createViz(): VizDefinition {
         card(host, {
           title: '这个矩阵',
           body: '第 1、2 行交换后，六项只是重新配对，每一项都变号。',
-          formula: 'A=\\begin{pmatrix}1&2&3\\\\0&1&4\\\\2&3&0\\end{pmatrix}',
         });
         detOut = readout(host, { label: '当前累加 / det', value: '0' });
-        hint(host, '排列定义：$\\det A=\\sum_{\\sigma}\\operatorname{sgn}(\\sigma)\\,a_{1\\sigma(1)}a_{2\\sigma(2)}a_{3\\sigma(3)}$');
+        hint(host, '看左侧高亮：它沿一个排列，在每行每列各取一个数。');
       },
       update(t) {
         drawPartOne(t);
@@ -384,7 +383,7 @@ export function createViz(): VizDefinition {
     },
     {
       title: '二、每交换一次，符号翻一次',
-      captions: ['拖动交换次数 $k$：行列式只差一个因子 $(-1)^k$。'],
+      captions: ['交换 k 次，行列式只差一个因子 $(-1)^k$。'],
       columns: 1,
       mountFigure(host) {
         const svg = el('svg', {
@@ -412,7 +411,7 @@ export function createViz(): VizDefinition {
           },
         });
         swapDet = readout(host, { label: 'det', value: '-2' });
-        hint(host, '三次交换分别是：换前两行、换前两列、换后两行。');
+        hint(host, '拖动 k：换前两行、换前两列、换后两行，看 det 逐次翻号。');
       },
       update() {
         // 无时间轴：滑杆驱动

@@ -59,7 +59,7 @@ function label(plot: Plot, x: number, y: number, text: string, options: LabelOpt
     x: plot.sx(x),
     y: plot.sy(y),
     'text-anchor': options.anchor ?? 'middle',
-    'font-size': options.size ?? 15,
+    'font-size': options.size ?? 14,
     fill: options.color ?? 'var(--bm-fg-default)',
     opacity: options.opacity ?? 1,
   });
@@ -180,9 +180,9 @@ export function createViz() {
       dash: '5 5',
     });
     pf.dot(s.xEnd, yEnd, { r: 5, fill: 'var(--bm-chart-dot)' });
-    label(pf, s.xEnd, -0.15, 'x', { size: 16, color: 'var(--bm-fg-strong)' });
+    label(pf, s.xEnd, -0.15, 'x', { size: 14, color: 'var(--bm-fg-strong)' });
     label(pf, 0.08, 1.94, '曲线下的面积就是 F(x)', {
-      size: 13,
+      size: 12,
       anchor: 'start',
       color: 'var(--bm-fg-muted)',
       opacity: s.index === 0 ? 1 : 0.55,
@@ -199,7 +199,7 @@ export function createViz() {
       dash: '5 5',
     });
     pg.dot(s.xEnd, area, { r: 5.5, fill: 'var(--bm-chart-dot)' });
-    label(pg, s.xEnd, -0.34, 'x', { size: 16, color: 'var(--bm-fg-strong)' });
+    label(pg, s.xEnd, -0.34, 'x', { size: 14, color: 'var(--bm-fg-strong)' });
 
     // 切线：第二幕末淡入、第四幕淡出
     const tanIn =
@@ -228,7 +228,7 @@ export function createViz() {
         opacity: tanIn,
       });
       label(pg, X0 + 0.5, fy - 0.16, '1', {
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
         opacity: tanIn,
       });
@@ -253,7 +253,7 @@ export function createViz() {
       });
       pg.textAt(WIDTH - 40, 30, `F(b) − F(a) = ${fmt(top, 3)}`, {
         anchor: 'end',
-        size: 15,
+        size: 14,
         color: 'var(--bm-accent)',
       });
       label(pg, B - 0.1, top + 0.16, 'F(b)', {
@@ -332,7 +332,7 @@ export function createViz() {
     });
     pg.segment([x, 0], [x, area], { color: 'var(--bm-chart-tick)', width: 1.2, dash: '4 4' });
     pg.dot(x, area, { r: 6, fill: 'var(--bm-chart-dot)' });
-    label(pg, x + 0.5, area - 0.2, '1', { size: 13, color: 'var(--bm-fg-muted)' });
+    label(pg, x + 0.5, area - 0.2, '1', { size: 12, color: 'var(--bm-fg-muted)' });
     label(pg, x + 1.06, area + slope / 2, `升 ${fmt(slope, 2)}`, {
       size: 14,
       anchor: 'start',
@@ -380,7 +380,7 @@ export function createViz() {
         readArea = readout(host, { label: '面积 F(x)', value: '—' });
         readQuotient = readout(host, { label: '差商 ΔF/h', value: '—' });
         readF = readout(host, { label: '被积函数 f(x)', value: '—' });
-        hint(host, '暖色那块是 $f(x)h$ 与真实增量的差：$h$ 越小，它越快消失。');
+        hint(host, '停在段边界，看暖色误差块随 $h$ 收窄而消失。');
         drawStory(0);
       },
       update(t) {
@@ -412,7 +412,7 @@ export function createViz() {
         readProbeX = readout(host, { label: '上限 x', value: fmt(probeX, 2) });
         readProbeArea = readout(host, { label: '面积 F(x)', value: fmt(F(probeX), 3) });
         readProbeF = readout(host, { label: 'f(x) = F′(x)', value: fmt(f(probeX), 3) });
-        hint(host, '上面三角形竖边的高，就是下面那条切线的斜率。');
+      hint(host, '拖「上限 x」，看上图高度 $f(x)$ 与下图切线斜率同步变化。');
         drawProbe();
       },
     },

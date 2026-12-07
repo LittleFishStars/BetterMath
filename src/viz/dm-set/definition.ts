@@ -44,32 +44,21 @@ function vennSection() {
     // 两个圆：A 用深蓝，B 用浅蓝，交叠区用暖色（表达重复计算）
     root.append(el('circle', { cx: cx1, cy, r, fill: PALETTE.area, opacity: 0.9 }));
     root.append(el('circle', { cx: cx2, cy, r, fill: PALETTE.area, opacity: 0.7 }));
-    root.append(el('line', { x1: cx1, y1: cy - 30, x2: cx1, y2: cy + 30, stroke: PALETTE.accent, 'stroke-width': 0 }));
     root.append(el('circle', { cx: cx1, cy, r, fill: 'none', stroke: PALETTE.line, 'stroke-width': 3 }));
     root.append(el('circle', { cx: cx2, cy, r, fill: 'none', stroke: PALETTE.accentSoft, 'stroke-width': 3 }));
 
     // 标签
-    root.append(text(cx1 - 90, cy, 'A', { 'font-size': 22, fill: PALETTE.strong, 'font-weight': 700 }));
-    root.append(text(cx2 + 90, cy, 'B', { 'font-size': 22, fill: PALETTE.strong, 'font-weight': 700 }));
+    root.append(text(cx1 - 90, cy, 'A', { 'font-size': 16, fill: PALETTE.strong, 'font-weight': 700 }));
+    root.append(text(cx2 + 90, cy, 'B', { 'font-size': 16, fill: PALETTE.strong, 'font-weight': 700 }));
 
     // 三个数字：仅 A、交集、仅 B
     const aOnly = a - ab;
     const bOnly = b - ab;
-    root.append(text(cx1 - 60, cy, String(aOnly), { 'font-size': 22, fill: PALETTE.strong, 'font-weight': 700 }));
-    root.append(text((cx1 + cx2) / 2, cy, String(ab), { 'font-size': 22, fill: PALETTE.strong, 'font-weight': 700 }));
-    root.append(text(cx2 + 60, cy, String(bOnly), { 'font-size': 22, fill: PALETTE.strong, 'font-weight': 700 }));
+    root.append(text(cx1 - 60, cy, String(aOnly), { 'font-size': 16, fill: PALETTE.strong, 'font-weight': 700 }));
+    root.append(text((cx1 + cx2) / 2, cy, String(ab), { 'font-size': 16, fill: PALETTE.strong, 'font-weight': 700 }));
+    root.append(text(cx2 + 60, cy, String(bOnly), { 'font-size': 16, fill: PALETTE.strong, 'font-weight': 700 }));
 
-    // 下方读数字：|A| + |B| 与并集实际值
-    // 并集数字由面板读数实时更新
-    root.append(
-      text(W / 2, 320, `|A|=${a}，|B|=${b}，|A∩B|=${ab}`, { 'font-size': 17, fill: PALETTE.muted, 'font-weight': 500 }),
-    );
-    root.append(
-      text(W / 2, 356, `|A|+|B|=${a + b}　→　|A∪B|=${a + b - ab}  (减一次交集)`, {
-        'font-size': 18, fill: PALETTE.strong, 'font-weight': 700,
-      }),
-    );
-    // 并集读数在面板里由 readout 更新，图上不再重复
+    // 并集读数在面板里由 readout 更新，图上只画区域
   };
 
   return part({
@@ -169,15 +158,15 @@ function threeSection() {
     }
 
     // 标数字：简单布局 —— A、B 上各一数，交叠处给 ab、bc、ac
-    fig.append(text(cx1 - 78, cy1 - 10, String(terms.a), { 'font-size': 22, fill: PALETTE.strong, 'font-weight': 700 }));
-    fig.append(text(cx2 + 78, cy2 - 10, String(terms.b), { 'font-size': 22, fill: PALETTE.strong, 'font-weight': 700 }));
+    fig.append(text(cx1 - 78, cy1 - 10, String(terms.a), { 'font-size': 16, fill: PALETTE.strong, 'font-weight': 700 }));
+    fig.append(text(cx2 + 78, cy2 - 10, String(terms.b), { 'font-size': 16, fill: PALETTE.strong, 'font-weight': 700 }));
     if (showThird) {
-      fig.append(text(cx3 + 80, cy3 + 6, String(terms.c), { 'font-size': 22, fill: PALETTE.strong, 'font-weight': 700 }));
+      fig.append(text(cx3 + 80, cy3 + 6, String(terms.c), { 'font-size': 16, fill: PALETTE.strong, 'font-weight': 700 }));
     }
-    fig.append(text((cx1 + cx2) / 2, cy1 - 8, String(terms.ab), { 'font-size': 20, fill: PALETTE.muted, 'font-weight': 600 }));
+    fig.append(text((cx1 + cx2) / 2, cy1 - 8, String(terms.ab), { 'font-size': 14, fill: PALETTE.muted, 'font-weight': 600 }));
     if (showThird) {
-      fig.append(text((cx1 + cx3) / 2, (cy1 + cy3) / 2, String(terms.ac), { 'font-size': 20, fill: PALETTE.muted, 'font-weight': 600 }));
-      fig.append(text((cx2 + cx3) / 2, (cy2 + cy3) / 2, String(terms.bc), { 'font-size': 20, fill: PALETTE.muted, 'font-weight': 600 }));
+      fig.append(text((cx1 + cx3) / 2, (cy1 + cy3) / 2, String(terms.ac), { 'font-size': 14, fill: PALETTE.muted, 'font-weight': 600 }));
+      fig.append(text((cx2 + cx3) / 2, (cy2 + cy3) / 2, String(terms.bc), { 'font-size': 14, fill: PALETTE.muted, 'font-weight': 600 }));
     }
 
     // 中三重交区域
@@ -185,17 +174,16 @@ function threeSection() {
     const abcY = (cy1 + cy2 + cy3) / 3;
     if (showThird) {
       fig.append(el('circle', { cx: abcX, cy: abcY, r: 26, fill: PALETTE.fill, opacity: 0.85 }));
-      fig.append(text(abcX, abcY - 12, 'A∩B', { 'font-size': 13, fill: '#fff', 'font-weight': 600 }));
-      fig.append(text(abcX, abcY + 8, '∩C', { 'font-size': 12, fill: '#fff', 'font-weight': 600 }));
+      fig.append(text(abcX, abcY, 'A∩B∩C', { 'font-size': 12, fill: '#fff', 'font-weight': 600 }));
     }
 
     // 结论式
     if (showFormula) {
       const res = inclusionExclusionThree(terms);
-      fig.append(text(W / 2, 380, '|A∪B∪C| 的容斥公式：', { 'font-size': 17, fill: PALETTE.strong, 'font-weight': 700 }));
+      fig.append(text(W / 2, 380, '|A∪B∪C| 的容斥公式：', { 'font-size': 16, fill: PALETTE.strong, 'font-weight': 700 }));
       fig.append(
         text(W / 2, 420, `= ${terms.a}+${terms.b}+${terms.c} − (${terms.ab}+${terms.ac}+${terms.bc}) + ${terms.abc} = ${res.total}`, {
-          'font-size': 18, fill: PALETTE.strong, 'font-weight': 600,
+          'font-size': 16, fill: PALETTE.strong, 'font-weight': 600,
         }),
       );
     }

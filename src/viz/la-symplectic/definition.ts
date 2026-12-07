@@ -215,7 +215,7 @@ export function createViz(): VizDefinition {
       seconds: A_SECONDS,
       captions: [
         '两个向量张成一个平行四边形，它的有向面积就是辛形式 $\\omega(u,v)$。',
-        '$\\omega(u,v)=u_1v_2-u_2v_1$；旋转 $u$ 一个直角得到 $Ju$，它垂直于 $u$。',
+        '旋转 $u$ 一个直角得到 $Ju$，它正好垂直于 $u$。',
         '交换两个向量面积变号：$\\omega(v,u)=-\\omega(u,v)$，所以 $\\omega(u,u)=0$。',
       ],
       pauseAtSegments: [1],
@@ -238,7 +238,7 @@ export function createViz(): VizDefinition {
           formula: '\\omega(u,v)=u_1v_2-u_2v_1=\\det(u,\\;v)',
         });
         readout(host, { label: 'ω(u, v)', value: '2.14' });
-        hint(host, '有向面积：正数表示从 $u$ 到 $v$ 逆时针转，负数表示顺时针。');
+        hint(host, '看蓝色平行四边形：中间读数就是有向面积 $\\omega(u,v)$。');
       },
       update(t) {
         drawA(t);
@@ -247,7 +247,7 @@ export function createViz(): VizDefinition {
     {
       title: '二、拖动向量与保面积',
       intro: '拖动 u、v 看有向面积；旋转是辛变换，因为它保持面积。',
-      captions: ['拖 u、v 的端点，旋转整幅图：有向面积 $\omega$ 保持不变。'],
+      captions: ['有向面积 $\\omega$ 随端点拖动而变；旋转后它保持不变。'],
       columns: 1,
       mountFigure(host) {
         plotB = new Plot(host, {
@@ -287,7 +287,7 @@ export function createViz(): VizDefinition {
           self: readout(host, { label: 'ω(u, u)' }),
           rot: readout(host, { label: '旋转后 ω' }),
         };
-        hint(host, '拖动向量后 $\omega(u,u)$ 恒为 0；旋转不改变面积 —— 这就是辛结构。');
+        hint(host, '拖 u、v 的端点，看面积读数变化；$\\omega(u,u)$ 始终停在 0。');
         drawB();
       },
       update() {

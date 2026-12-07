@@ -278,7 +278,7 @@ export function createViz() {
       },
       mountPanel(host) {
         readSum.node = readout(host, { label: '部分和 Σ' });
-        hint(host, '每段的贡献是 $f(\\zeta_k)\\,\\Delta z_k$，箭头画在起点上，长度就是它。');
+        hint(host, '拖动圆：靠近圆周改半径，拖圆心平移；看部分和箭头停在哪。');
         card(host, {
           title: '定义',
           body: '沿曲线取点、求和、取极限。参数化之后就是普通的定积分。',

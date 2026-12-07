@@ -26,7 +26,7 @@ export function createViz() {
     const y = Math.pow(x0, k);
     p.dot(x0, Math.min(y, 6), { r:6, fill:'var(--bm-chart-dot)' });
     readK?.set(String(k));
-    readVal?.set(fmt(Math.pow(x0,k), 3));
+    readVal?.set(fmt(Math.pow(x0,k), 2));
   };
 
   return lesson({
@@ -41,10 +41,10 @@ export function createViz() {
     mountPanel(host) {
       card(host, { title:'幂函数', body:'$k>0$ 过原点且递增；$k<0$ 在 $x=0$ 发散；$k=1$ 是直线，$k=2$ 是抛物线。', formula:'y=x^k' });
       readK = readout(host, { label:'当前指数 k', value:'2' });
-      readVal = readout(host, { label:'x=1.5 处的值', value:'—' });
+    readVal = readout(host, { label:'当前 x 处的取值', value:'—' });
       slider(host, { label:'指数 k', min:-2, max:3, step:0.5, value:k, format:(v)=>v.toFixed(1), onInput:(v)=>{k=v;draw();} });
       slider(host, { label:'考察点 x', min:0.2, max:3, step:0.1, value:x0, format:(v)=>v.toFixed(1), onInput:(v)=>{x0=v;draw();} });
-      hint(host, '$k$ 越大，$x>1$ 时增长越快，$0<x<1$ 时越贴近横轴。');
+      hint(host, '拖 $k$ 换曲线，拖考察点 $x$ 看取值。');
       draw();
     },
     update() { /* 交互驱动 */ },

@@ -60,7 +60,7 @@ export function createViz() {
       p.rect(0, acc, N_MAX + 1, 1 - acc, { fill: 'var(--bm-chart-gap)' });
     }
 
-    p.text(1, 1.1, '1/[k(k+1)] = 1/k − 1/(k+1)，中间项两两抵消', {
+    p.text(1, 1.1, '裂项：相邻两项首尾相消', {
       size: 12,
       color: 'var(--bm-fg-muted)',
       anchor: 'start',
@@ -113,7 +113,7 @@ export function createViz() {
   return lesson(
     {
       title: '一、裂项：中间项两两抵消',
-      intro: '1/[k(k+1)] 拆成 1/k − 1/(k+1)：前一项的尾巴和后一项的开头相等，正好抵消，只剩两端。',
+      intro: '把 $\\frac{1}{k(k+1)}$ 拆成两项之差：前一项的尾巴和后一项的开头相等，正好抵消，只剩两端。',
       captions: ['拖 N：项数再多，也只留下 1 和末尾的 1/(N+1)。'],
       columns: 1,
       mountFigure(host) {
@@ -135,7 +135,7 @@ export function createViz() {
         });
         outSum = readout(host, { label: '前 N 项和 = 1 − 1/(N+1)' });
         outRem = readout(host, { label: '剩下的尾巴' });
-        hint(host, '裂项的关键是拆成两项之差，让相邻项共享同一个数。');
+        hint(host, '拖 N：看中间项怎么两两抵消，只剩两端。');
         drawOne();
       },
       update() {
@@ -159,7 +159,7 @@ export function createViz() {
           const row = h('div', { class: 'sum-ledger__row', style: 'display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:16px;background:var(--bm-bg-surface);' });
           const label = h('span', { class: 'sum-ledger__label', style: 'flex:0 0 76px;font-size:12px;color:var(--bm-fg-muted);' });
           label.textContent = spec.label;
-          const formula = h('div', { class: 'sum-ledger__formula', style: 'flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;font-size:15px;' });
+          const formula = h('div', { class: 'sum-ledger__formula', style: 'flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;font-size:14px;' });
           row.append(label, formula);
           ledger.append(row);
           rows.push({ el: formula, tex: spec.tex });
@@ -170,7 +170,7 @@ export function createViz() {
       },
       mountPanel(host) {
         outCheck = readout(host, { label: 'n=3 核对：逐项 / 闭式' });
-        hint(host, '乘公比错位后，等差部分被消去，只剩一个等比数列。');
+        hint(host, '播放，看每一步新点亮的那一行。');
         drawLedger(0);
       },
       update(t) {

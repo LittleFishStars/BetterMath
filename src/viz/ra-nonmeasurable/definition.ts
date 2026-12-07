@@ -83,7 +83,7 @@ function drawClasses(g: SVGGElement, rowP: number, repP: number): void {
   const top = 78;
   const dots = classLayout(CLASSES, PER_CLASS);
 
-  text(g, LEFT, 34, '按 x − y ∈ ℚ 分堆：每一堆都可数，却都稠密地散在整条线上（示意）', {
+  text(g, LEFT, 34, '按 x − y ∈ ℚ 分堆（每行一堆，示意）', {
     size: 12,
     color: 'var(--bm-fg-default)',
   });
@@ -143,11 +143,6 @@ function drawClasses(g: SVGGElement, rowP: number, repP: number): void {
       weight: 600,
       opacity: repP,
     });
-    text(g, RIGHT, 378, '它们凑成 V：碰得到每个区间，却没有长度', {
-      anchor: 'end',
-      size: 12,
-      color: 'var(--bm-fg-default)',
-    });
   }
 }
 
@@ -205,13 +200,9 @@ function drawRing(g: SVGGElement, a: number, n: number, withCaption: boolean): v
 
   text(g, CX, CY - 4, `N · a = ${total.toFixed(2)}`, {
     anchor: 'middle',
-    size: 28,
+    size: 14,
     color: state === 'over' ? 'var(--bm-status-warning)' : 'var(--bm-fg-strong)',
     weight: 600,
-  });
-  text(g, CX, CY + 20, `N = ${count}，a = ${a.toFixed(2)}，周长 1`, {
-    anchor: 'middle',
-    size: 12,
   });
 
   if (withCaption) {
@@ -262,13 +253,6 @@ export function createViz() {
     drawRing(ring1, a, n, true);
     readFill?.set(Math.min(1, coveredLength(a, n)).toFixed(2));
 
-    if (index === 2) {
-      text(ring1, CX, 40, 'a 再小也没用：取 N = ⌈1/a⌉ + 1 就一定溢出', {
-        anchor: 'middle',
-        size: 12,
-        color: 'var(--bm-fg-default)',
-      });
-    }
   };
 
   const paintTune = (): void => {
@@ -309,7 +293,7 @@ export function createViz() {
           body: '每个等价类（可数、稠密）里挑一个代表凑成 $V$；$V$ 的有理平移（模 1）互不相交并铺满整圆。',
           formula: 'V\subset[0,1),\qquad [0,1)=\bigsqcup_{q\in\mathbb{Q}\ (\mathrm{mod}\,1)}(V+q)',
         });
-        hint(host, '示意：真实的堆是可数无穷多、且在整条线上稠密；画面上每行代表一堆。');
+        hint(host, '看深色点：每行只有一个代表。');
       },
       update(t) {
         renderClasses(t);
@@ -345,7 +329,7 @@ export function createViz() {
           formula: 'N a \\le 1 \\quad (\\forall N)',
         });
         readFill = readout(host, { label: '已覆盖 / 周长 1', value: '0.05' });
-        hint(host, '副本从 0 处一个挨一个放上去；放满一周之后就得压到别人身上。');
+        hint(host, '看副本挨个放上去：放满后再放就压到别人身上。');
       },
       update(t) {
         renderRing(t);
@@ -397,7 +381,7 @@ export function createViz() {
             paintTune();
           },
         });
-        hint(host, '“刚好”只发生在 $Na=1$ 上；换一个 $N$，这个 $a$ 就不再合适。');
+        hint(host, '拖 $N$ 与 $a$，找 $Na=1$ 的那条线。');
       },
       update() {
         paintTune();

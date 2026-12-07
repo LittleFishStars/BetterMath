@@ -226,7 +226,7 @@ export function createViz() {
         readA = readout(host, { label: '组间 + 组内 = 总' });
         readF = readout(host, { label: 'F 与 p' });
         badgeA = badge(host, 'warm');
-        hint(host, '$F=\\dfrac{\\mathrm{SSA}/(k-1)}{\\mathrm{SSE}/(N-k)}$，自由度 2 与 9。');
+        hint(host, '看图：蓝色段（组间）越长，$F$ 与显著性越高；$F$ 为除自由度后的组间/组内均方比。');
         drawA(ENDS[1]);
       },
       update(t) {
@@ -271,7 +271,7 @@ export function createViz() {
           drawB();
         });
         host.append(resetBtn);
-        hint(host, '三组都同向平移时，SSA 不变 —— 组间看的是「彼此之差」。');
+        hint(host, '三组同向平移看 SSA 不变——只差彼此之差。');
         drawB();
       },
       update() {

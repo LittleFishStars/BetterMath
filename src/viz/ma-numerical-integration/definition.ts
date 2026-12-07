@@ -118,16 +118,6 @@ export function createViz() {
       plot.dot(x, integrand(x), { r: 3.2, fill: 'var(--bm-chart-dot)', opacity: 0.9 });
     }
 
-    plot.textAt(plot.width - 34, 30, `${parabolic ? 'S' : 'T'}ₙ = ${fmt(value, 6)}`, {
-      anchor: 'end',
-      size: 14,
-      color: 'var(--bm-accent)',
-    });
-    plot.textAt(plot.width - 34, 52, `误差 ${error.toExponential(1)}`, {
-      anchor: 'end',
-      size: 12,
-      color: 'var(--bm-status-warning)',
-    });
 
     readNA?.set(String(n));
     readValA?.set(fmt(value, 6));
@@ -238,7 +228,7 @@ export function createViz() {
       plot.segment([xb, ya], [xb, yb], { color: 'var(--bm-chart-gap)', width: 1.4, opacity: slopeIn });
       if (slopeIn > 0.55) {
         plot.text((xa + xb) / 2, ya + 0.22, '误差 ÷ 64', {
-          size: 13,
+          size: 12,
           color: 'var(--bm-status-warning)',
         });
       }
@@ -266,7 +256,7 @@ export function createViz() {
       intro: '算不出原函数时，就用一串小梯形把面积盖住 —— 先看它有多不准。',
       seconds: SECONDS_1,
       captions: [
-        '整段只用一个梯形：$T_1=0.785$，比真值少了 21%。',
+        '整段只用一个梯形：$T_1=\\pi/4\\approx0.785$，比真值少了 $1-\\pi/4\\approx21\\%$。',
         '段数一路加密，暖色缝按 $1/n^2$ 缩下去。',
         '改成每两段一条抛物线：误差直接掉到 $10^{-6}$。',
       ],

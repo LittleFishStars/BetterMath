@@ -77,7 +77,7 @@ export function createViz() {
           rx: 12,
         });
         plot.text(x0 + CELL / 2, yBottom + CELL * 0.56, signed(value), {
-          size: 21,
+          size: 14,
           color: 'var(--bm-fg-strong)',
         });
         plot.text(x0 + CELL / 2, yBottom + CELL * 0.2, BASIS[i * 2 + j], {
@@ -90,27 +90,27 @@ export function createViz() {
     // 行标：v 的两个分量；列标：w 的两个分量
     plot.text(TABLE_X - CELL - 0.18, CELL - CELL / 2, `a=${signed(v[0]).replace('0.', '.')}`, {
       anchor: 'end',
-      size: 13,
+      size: 12,
       color: 'var(--bm-accent)',
     });
     plot.text(TABLE_X - CELL - 0.18, -CELL / 2, `b=${signed(v[1]).replace('0.', '.')}`, {
       anchor: 'end',
-      size: 13,
+      size: 12,
       color: 'var(--bm-accent)',
     });
     plot.text(TABLE_X - CELL / 2, CELL + 0.3, `c=${signed(w[0]).replace('0.', '.')}`, {
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-muted)',
     });
     plot.text(TABLE_X + CELL / 2, CELL + 0.3, `d=${signed(w[1]).replace('0.', '.')}`, {
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-muted)',
     });
 
     // 行列式：纯张量时恒为 0
     const determinant = det(tensor);
     plot.text(TABLE_X, -CELL - 0.55, `det = ${signed(determinant)}`, {
-      size: 20,
+      size: 14,
       color: Math.abs(determinant) < 1e-3 ? 'var(--bm-fg-muted)' : 'var(--bm-accent)',
     });
     if (Math.abs(determinant) < 1e-3) {
@@ -141,11 +141,11 @@ export function createViz() {
       width: 2.4,
     });
     plot.text(CIRCLE_X + v[0] * CIRCLE_R * 1.16, CIRCLE_Y + v[1] * CIRCLE_R * 1.16, 'v', {
-      size: 15,
+      size: 14,
       color: 'var(--bm-accent)',
     });
     plot.text(CIRCLE_X + w[0] * CIRCLE_R * 1.16, CIRCLE_Y + w[1] * CIRCLE_R * 1.16, 'w', {
-      size: 15,
+      size: 14,
       color: 'var(--bm-fg-muted)',
     });
     plot.text(CIRCLE_X, CIRCLE_Y - CIRCLE_R - 1.5, 'v⊗w：把四个乘积铺进格子', {
@@ -156,11 +156,11 @@ export function createViz() {
     // 第三幕：两项相加
     if (index === 2) {
       plot.text(CIRCLE_X, CIRCLE_Y - CIRCLE_R - 0.55, `T = (1−λ)·v⊗w + λ·w⊗v`, {
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
       plot.text(CIRCLE_X, CIRCLE_Y - CIRCLE_R - 1.0, `λ = ${lambda.toFixed(2)}`, {
-        size: 15,
+        size: 14,
         color: 'var(--bm-accent)',
       });
     }
@@ -185,7 +185,7 @@ export function createViz() {
 
     const box = (x: number, width: number, label: string): void => {
       plot.rect(x, 0.42, width, 1.0, { fill: PALETTE.accent, opacity: 0.12, rx: 16 });
-      plot.text(x + width / 2, 0.92, label, { size: 19, color: 'var(--bm-fg-strong)' });
+      plot.text(x + width / 2, 0.92, label, { size: 14, color: 'var(--bm-fg-strong)' });
     };
     box(-5.3, 2.2, 'V × W');
     box(-1.05, 2.1, 'V ⊗ W');
@@ -210,7 +210,7 @@ export function createViz() {
       });
     }
     plot.text(0.1, -1.75, 'B：双线性', {
-      size: 15,
+      size: 14,
       color: rgba(PALETTE.muted, arcFade),
     });
 
@@ -224,7 +224,7 @@ export function createViz() {
         opacity: facGrow,
       });
       plot.text(-2.1, 1.35, '⊗', {
-        size: 18,
+        size: 14,
         color: rgba(PALETTE.accent, facGrow),
       });
 
@@ -236,16 +236,16 @@ export function createViz() {
         opacity: facGrow,
       });
       plot.text(2.2, 1.35, 'f：线性', {
-        size: 15,
+        size: 14,
         color: rgba(PALETTE.accent, facGrow),
       });
 
       plot.text(0.1, -2.25, 'B(v, w) = f(v ⊗ w)，且 M_ij = f(e_i ⊗ f_j)', {
-        size: 15,
+        size: 14,
         color: rgba(PALETTE.default, facGrow),
       });
       plot.text(0.1, -2.68, '双线性的 4 个系数 = 线性函数 f 的 4 个分量 = dim(V⊗W)', {
-        size: 13,
+        size: 12,
         color: rgba(PALETTE.muted, facGrow),
       });
     }
@@ -281,7 +281,7 @@ export function createViz() {
           body: 'V⊗W 的基是 4 个 e_i⊗f_j，所以 4 个分量互不相关，维数 2×2 = 4。',
           formula: 'v\\otimes w=\\sum_{i,j}(v_iw_j)\\,e_i\\otimes f_j',
         });
-        tableRead = readout(host, { label: 'det T', hint: '为 0 就是纯张量（秩 1）' });
+        tableRead = readout(host, { label: 'det T' });
         slider(host, {
           label: 'v 的方向 α',
           min: 0,
@@ -306,7 +306,7 @@ export function createViz() {
             drawTable(lastTableT);
           },
         });
-        hint(host, '纯张量满足一个方程 $\\det=0$，所以只占 3 维；补上第 4 维只能靠相加。');
+        hint(host, '拖 $\\alpha,\\beta$ 调整 $v,w$；第三幕拖 $\\lambda$ 把两项相加。');
         drawTable(0);
       },
       update(t) {

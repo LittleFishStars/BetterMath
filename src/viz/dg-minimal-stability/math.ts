@@ -53,7 +53,6 @@ export function baseArea(half: number): number {
 }
 
 /** 第二变分（K=0 平面）：δ²A = ∫∫|∇φ|² dx dy */
-/** 第二变分（K=0 平面）：δ²A = ∫∫|∇φ|² dx dy */
 export function secondVariation(sigma: number, half: number, n = 220): number {
   const h = (2 * half) / n;
   let sum = 0;

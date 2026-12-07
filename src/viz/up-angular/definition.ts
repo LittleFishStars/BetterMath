@@ -83,7 +83,7 @@ export function createViz(): VizDefinition {
 
     // 幕1：力矩标注（矢量积）
     if (t < 0.66) {
-      p.text(-RV - 0.5, RV + 0.7, `τ = r×F = ${fmt(tau, 2)} N·m`, {
+      p.text(-RV - 0.5, RV + 0.7, 'τ = r×F', {
         anchor: 'start',
         size: 14,
         color: 'var(--bm-fg-strong)',
@@ -99,15 +99,10 @@ export function createViz(): VizDefinition {
         arcPts.push([ar * Math.cos(a), ar * Math.sin(a)]);
       }
       p.curve(arcPts, { color: 'var(--bm-accent)', width: 2.2, steps: 24 });
-      p.text(-RV - 0.5, -RV - 0.8, `ω=${fmt(omega, 2)} rad/s · L=${fmt(L, 2)} kg·m²/s`, {
-        anchor: 'start',
-        size: 12,
-        color: 'var(--bm-fg-strong)',
-      });
     }
 
     outTau?.set(`${fmt(tau, 2)} N·m`);
-    outI?.set(`${fmt(I, 3)} kg·m²`);
+    outI?.set(`${fmt(I, 2)} kg·m²`);
     outAlpha?.set(`${fmt(alpha, 2)} rad/s²`);
     outOmega?.set(`${fmt(omega, 2)} rad/s`);
     outL?.set(`${fmt(L, 2)} kg·m²/s`);
@@ -176,7 +171,7 @@ export function createViz(): VizDefinition {
       outAlpha = readout(host, { label: '角加速度 α' });
       outOmega = readout(host, { label: '角速度 ω' });
       outL = readout(host, { label: '角动量 L' });
-      hint(host, 'm=2、R=0.5 → I=0.25；F=4、r=0.4 → τ=1.6、α=6.4 rad/s²。');
+      hint(host, '拖 F、力臂 r 与质量 m，看力矩 τ、角加速度 α 和角速度 ω 谁先变；R 固定为 0.5 m。');
       card(host, { title: '转动定律', formula: '\\tau=I\\alpha \\qquad L=I\\omega' });
       draw(ctx.progress);
     },

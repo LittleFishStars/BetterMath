@@ -13,13 +13,11 @@ import { card, hint, readout, slider } from '../kit/panel';
 import { Scene3D } from '../kit/three';
 import { PALETTE } from '../kit/tokens';
 import {
-  DEG,
   RAD,
   TAU,
   angleExcess,
   circleLength,
   estimatedK,
-  flatLength,
   geodesicArc,
   geodesicCircle,
   meridian,
@@ -66,7 +64,6 @@ export function createViz() {
   let readsA: {
     r: ReturnType<typeof readout>;
     circle: ReturnType<typeof readout>;
-    flat: ReturnType<typeof readout>;
     k: ReturnType<typeof readout>;
   } | null = null;
 
@@ -107,17 +104,14 @@ export function createViz() {
     sceneA.end();
 
     readsA?.r.set(r.toFixed(2));
-    readsA?.circle.set(circleLength(r).toFixed(3));
-    readsA?.flat.set(flatLength(r).toFixed(3));
-    readsA?.k.set(estimatedK(r).toFixed(2));
+    readsA?.circle.set(circleLength(r).toFixed(2));
+        readsA?.k.set(estimatedK(r).toFixed(2));
   };
 
   // ── 第二节：测地三角形的角盈（交互，无时间轴）──────────
   const params = { rDeg: 40 };
   let sceneB: Scene3D | null = null;
   let readsB: {
-    angle: ReturnType<typeof readout>;
-    sum: ReturnType<typeof readout>;
     excess: ReturnType<typeof readout>;
     area: ReturnType<typeof readout>;
   } | null = null;
@@ -126,7 +120,7 @@ export function createViz() {
     if (!sceneB) return;
     const r = params.rDeg * RAD;
     const [a, b, c] = triangleVertices(r);
-    const ang = triangleAngle(r);
+    void triangleAngle(r);
     const excess = angleExcess(r);
     const area = sphericalTriangleArea(a, b, c);
 
@@ -150,17 +144,11 @@ export function createViz() {
     // 三个顶点与内角
     for (const v of [a, b, c] as const) {
       sceneB.point(v, { color: PALETTE.strong, radius: 4 });
-      sceneB.label([v[0] * 1.1, v[1] * 1.1, v[2] * 1.1], `${(ang * DEG).toFixed(0)}°`, {
-        color: PALETTE.default,
-        size: 12,
-      });
     }
     sceneB.end();
 
-    readsB?.angle.set(`${(ang * DEG).toFixed(1)}°`);
-    readsB?.sum.set(`${(3 * ang * DEG).toFixed(1)}°`);
-    readsB?.excess.set(`${(excess * DEG).toFixed(1)}°`);
-    readsB?.area.set(area.toFixed(3));
+    readsB?.excess.set(excess.toFixed(2));
+    readsB?.area.set(area.toFixed(2));
   };
 
   return lesson(
@@ -190,9 +178,8 @@ export function createViz() {
         });
         readsA = {
           r: readout(host, { label: '半径 r' }),
-          circle: readout(host, { label: '测地圆周长 C(r)', value: '5.111' }),
-          flat: readout(host, { label: '平面的 2πr', value: '5.969' }),
-          k: readout(host, { label: '由周长差反推 K', value: '0.96' }),
+          circle: readout(host, { label: '测地圆周长 C(r)', value: '5.11' }),
+          k: readout(host, { label: '由周长差反推 K', value: '1.00' }),
         };
         hint(host, '$C(r)=2\\pi r\\left(1-\\frac{K r^2}{6}+\\cdots\\right)$，所以 $K\\approx 6(2\\pi r-C)/(2\\pi r^3)$；$r$ 越小越准。');
         drawA(stateA.index, stateA.local);
@@ -215,7 +202,7 @@ export function createViz() {
     {
       title: '角盈就是面积',
       intro: '在球面上画测地三角形：三个角加起来总是比 π 大一点。',
-      captions: ['多出来的那一块角，正好等于三角形围住的面积 —— 这就是局部 Gauss–Bonnet。'],
+      captions: ['球面测地三角形多出来的那一块角，正好等于它围住的面积 —— 这就是局部 Gauss–Bonnet。'],
       columns: 1,
       mountFigure(host) {
         const built = stage(host, '球面上的测地三角形：内角和与面积', 0.52);
@@ -226,9 +213,7 @@ export function createViz() {
       },
       mountPanel(host) {
         readsB = {
-          angle: readout(host, { label: '每个内角（对称）' }),
-          sum: readout(host, { label: '内角和' }),
-          excess: readout(host, { label: '内角和 − π', hint: '角盈' }),
+          excess: readout(host, { label: '内角和 − π（角盈）' }),
           area: readout(host, { label: '面积（立体角公式）' }),
         };
         slider(host, {
@@ -243,7 +228,7 @@ export function createViz() {
             drawB();
           },
         });
-        hint(host, '两条读数来自完全不同的算法：一条是三角求和，一条是立体角 —— 它们必须相等。');
+        hint(host, '拖动 r，看「内角和 − π」与面积两个读数始终相等。');
         drawB();
       },
     },

@@ -426,7 +426,7 @@ export function createConditionalViz(): VizPart {
         [
           col2,
           '② 取切片',
-          'g(x)=f_{X,Y}(x,y_0)',
+          'f_{X,Y}(x,y_0)',
           '这一刀只沿 $x$ 展开，面积是边缘密度 $f_{Y}(y_0)=\\int_{-\\infty}^{\\infty} f_{X,Y}(x,y_0)\\,\\mathrm{d}x$。',
         ],
         [
@@ -461,9 +461,9 @@ export function createConditionalViz(): VizPart {
       toggle.setAttribute('aria-expanded', 'false');
       toggle.textContent = '显示推导';
       toggle.addEventListener('click', () => {
-        const open = root.classList.toggle('cond--formulas-off');
-        toggle.textContent = open ? '显示推导' : '收起推导';
-        toggle.setAttribute('aria-expanded', String(!open));
+      const hidden = root.classList.toggle('cond--formulas-off');
+      toggle.textContent = hidden ? '显示推导' : '收起推导';
+      toggle.setAttribute('aria-expanded', String(!hidden));
       });
 
       const intro = h('p', { class: 'cond__intro' });

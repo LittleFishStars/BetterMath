@@ -93,7 +93,7 @@ export function createViz(): VizDefinition {
     intro: '把「变速」写成一条抛物线：位置变了多少、变化得多快、变化率动不动。',
     seconds: [2.8, 3.2, 3.0],
     captions: [
-      '位置 $x(t)=x_0+v_0t+\\tfrac12 at^2$，质点沿抛物线前进。',
+      '质点沿抛物线前进：位置随时间按二次式增长。',
       '速度 $v=\\tfrac{dx}{dt}$ 是曲线的切线斜率：切线越陡，此刻越快。',
       '加速度 $a=\\tfrac{dv}{dt}$ 是斜率的斜率：$a<0$ 抛物线向下弯。',
     ],
@@ -132,7 +132,7 @@ export function createViz(): VizDefinition {
       outX = readout(host, { label: '位置 x' });
       outV = readout(host, { label: '速度 v' });
       outA = readout(host, { label: '加速度 a' });
-      hint(host, 'v0=4、a=−1 时：t=4 速度减到 0，t=6 掉头回到 x=7。');
+      hint(host, '拖初速度 v₀ 与加速度 a，看抛物线弯向和切线斜率怎么变。');
       card(host, {
         title: '匀变速公式',
         formula: 'x=x_0+v_0t+\\tfrac12at^2 \\qquad v=v_0+at',

@@ -3,7 +3,7 @@
  *
  * 三幕，一条因果链：
  *   ① 联合密度是一座曲面 —— 在 y 上等距切几刀，高亮出几片截面
- *   ② 每一片的面积就是 $f_Y(y_i)$：把截面曲线「拉直」成一条等长的线，
+ *   ② 每一片的面积就是 $f_Y(y_i)$：把截面曲线「拉直」成一条竖线，
  *      立到 x < 0 那个平行于 yOz 的平面上（面上一排线，长度正比于面积）
  *   ③ 把这些线的顶点连起来，得到边缘密度 $f_Y(y)$ 的曲线
  *
@@ -579,7 +579,7 @@ export function createMarginalViz(): VizPart {
       return '联合密度是一座曲面。在 $y$ 上等距切几刀，取下几片截面 —— 每片的面积都不一样。';
     }
     if (t <= T_S2 + 1e-9) {
-      return '每片的面积是 $\\int f_{X,Y}(x,y_i)\\,\\mathrm{d}x=f_Y(y_i)$，把曲线拉成等长的线立在左侧，长度就代表这个面积。';
+    return '每片的面积是 $\\int f_{X,Y}(x,y_i)\\,\\mathrm{d}x=f_Y(y_i)$，把曲线拉直成一条竖线立在左侧，线长就代表这个面积。';
     }
     return '这些线的顶点连成一条曲线 —— 这就是边缘密度 $f_Y(y)$：联合分布里「只管 $y$」时的答案。';
   };
@@ -666,7 +666,7 @@ export function createMarginalViz(): VizPart {
       panelEl.setAttribute('aria-live', 'polite');
 
       const panelTitle = '切片面积 $f_Y(y_i)$';
-      const panelHint = '线长 $\\propto$ 面积；拖动图可以旋转视角，方向键也行。';
+      const panelHint = '拖动图旋转视角（方向键也行）；拖「切片数」看线长变化。';
 
       const title = h('p', { class: 'marg__panel-title' });
       title.innerHTML = renderMathText(panelTitle);

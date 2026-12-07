@@ -213,7 +213,7 @@ export function createViz() {
         arcRead = readout(host, { label: '已走过的弧长 s', value: '0.00' });
         speedRead = readout(host, { label: '速率 |r′(t)|' });
         readout(host, { label: '曲线总弧长', value: CURVE_TOTAL.toFixed(2) });
-        hint(host, '曲线是 $r(t)=(2.1\\cos t,\\;0.78\\sin t,\\;0.42t)$：长短轴让速率一头慢一头快。');
+        hint(host, '拖进度条看弧长 $s$ 与速率：速率大的地方，等参数点明显更稀。');
       },
       update(t, phase) {
         void t;
@@ -252,7 +252,7 @@ export function createViz() {
             ctx.setProgress(value);
           },
         });
-        hint(host, '螺旋线的速率恒为 $\\sqrt{a^2+b^2}$，所以参数 $u$ 与弧长只差一个常数因子。');
+        hint(host, '拖位置滑杆，看 T、N、B 三个箭头怎么跟着点在螺旋线上转。');
       },
       update(t, phase) {
         frameT = t;

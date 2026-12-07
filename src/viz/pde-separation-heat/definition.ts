@@ -36,7 +36,7 @@ function modeColor(n: number): string {
   return shade(PALETTE.accent, 0.12 + depth * 0.42);
 }
 
-const fmt = (v: number, d = 3): string => (Math.abs(v) < 5e-4 ? '0.000' : v.toFixed(d));
+const fmt = (v: number, d = 3): string => (Math.abs(v) < 5e-4 ? (0).toFixed(d) : v.toFixed(d));
 
 export function createViz() {
   let plot: Plot | null = null;
@@ -47,7 +47,6 @@ export function createViz() {
   let userTime = 0;
   let timeSlider: ReturnType<typeof slider> | null = null;
 
-  let readT: ReturnType<typeof readout> | null = null;
   let readMode1: ReturnType<typeof readout> | null = null;
   let readMode3: ReturnType<typeof readout> | null = null;
 
@@ -151,16 +150,15 @@ export function createViz() {
       }
     }
     plotRef.dot(peakX, peak, { r: 4.5, fill: 'var(--bm-chart-dot)' });
-    plotRef.textAt(plotRef.sx(peakX) + 10, plotRef.sy(peak) - 8, `峰 ${fmt(peak)}`, {
+    plotRef.textAt(plotRef.sx(peakX) + 10, plotRef.sy(peak) - 8, `峰 ${fmt(peak, 2)}`, {
       anchor: 'start',
       size: 11,
       color: 'var(--bm-fg-muted)',
     });
 
     // 读数同步
-    readT?.set(fmt(p.t, 2));
-    readMode1?.set(`${fmt(decayFactor(1, p), 3)}`);
-    readMode3?.set(`${fmt(decayFactor(3, p), 3)}`);
+    readMode1?.set(`${fmt(decayFactor(1, p), 2)}`);
+    readMode3?.set(`${fmt(decayFactor(3, p), 2)}`);
     timeSlider?.set(p.t);
   };
 
@@ -170,8 +168,8 @@ export function createViz() {
     seconds: [3.0, 4.4, 5.6],
     captions: [
       '初值 $u(x,0)=x$：两端恒温为 0，中间线性升温，它本身不是方程的振型。',
-      '分离变量给出 $u=\\sum b_n\\sin(n\\pi x)e^{-kn^2\\pi^2t}$：每一条正弦都是一个振型。',
-      '拖时间：高次项 $e^{-kn^2\\pi^2t}$ 衰减更快，$t$ 稍大就只剩 $\\sin\\pi x$。',
+      '把初值拆成正弦振型的叠加：每一条正弦都是方程的一个振型，系数由初值定。',
+      '拖时间 $t$：高次项先消失，$t$ 稍大就只剩第一条正弦。',
     ],
     pauseAtSegments: [1, 2],
     columns: 1,
@@ -198,7 +196,7 @@ export function createViz() {
         max: T_PHYS_MAX,
         step: 0.005,
         value: userTime,
-        format: (v) => v.toFixed(2),
+        format: (v) => String(Number(v.toFixed(2))),
         onInput: (v) => {
           userTime = v;
           // 滑杆只在第三幕有意义：把进度推过去
@@ -207,11 +205,10 @@ export function createViz() {
         },
       });
 
-      readT = readout(host, { label: '当前 t', value: '0.00' });
-      readMode1 = readout(host, { label: '首项 e^{−kπ²t}', value: '1.000' });
-      readMode3 = readout(host, { label: '三次项 e^{−9kπ²t}', value: '1.000' });
+      readMode1 = readout(host, { label: 'n=1 衰减因子', value: '1.00' });
+      readMode3 = readout(host, { label: 'n=3 衰减因子', value: '1.00' });
 
-      hint(host, '衰减因子 $e^{-k n^2\\pi^2 t/L^2}$ 里的 $n^2$ 让高次项「先走一步」。');
+      hint(host, '拖时间滑杆，看各模式衰减的快慢。');
     },
     update(t) {
       lastT = t;

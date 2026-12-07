@@ -72,11 +72,11 @@ export function createViz() {
       plot.segment([x, 0], [x, fx], { color: 'var(--bm-chart-line)', width: 1.4, opacity: 0.6 });
       plot.segment([x, 0], [x, gx], { color: 'var(--bm-chart-outline)', width: 1.4, opacity: 0.6, dash: '4 3' });
 
-      ratioRead?.set(Number.isFinite(r) ? r.toFixed(4) : '仍是 0/0');
+      ratioRead?.set(Number.isFinite(r) ? r.toFixed(2) : '仍是 0/0');
       // 一阶导之比；分母导数为 0 时（二阶不定式）要给的是该例真正的极限值
       const ratio0 = Math.abs(c.dg(0)) > 1e-9 ? c.df(0) / c.dg(0) : Number.NaN;
       slopeRead?.set(
-        Number.isFinite(ratio0) ? ratio0.toFixed(4) : `${c.limit.toFixed(4)}（二阶）`,
+        Number.isFinite(ratio0) ? ratio0.toFixed(2) : `${c.limit.toFixed(2)}（二阶）`,
       );
     }
   };
@@ -86,9 +86,9 @@ export function createViz() {
     intro: '直接代入，分子分母都是 0，得到一个「0/0」——它没有意义。',
     seconds: [2.6, 3.4, 4.4],
     captions: [
-      '$x\\to 0$ 时 $\\sin x$ 和 $x$ 同时趋于 0，比值成了 $0/0$。',
-      '在 0 处各作一条切线，两条切线斜率之比就是极限的线索。',
-      '拖动 $x$ 逼近 0，看比值 $f/g$ 稳定到 $\\cos 0/1=1$。',
+      '$x\\to 0$ 时，$\\sin x$ 与 $x$ 同时趋于 $0$ —— 比值成了没有意义的 $0/0$。',
+      '在 $0$ 处给分子、分母各画一条切线：两条斜率之比就是极限的线索。',
+      '拖动探测点 $x$ 逼近 $0$，看比值 $f/g$ 稳定到那个极限。',
     ],
     pauseAtSegments: [2],
     columns: 1,
@@ -132,7 +132,7 @@ export function createViz() {
         },
       });
 
-      hint(host, '洛必达法则：$\\lim\\dfrac{f}{g}=\\lim\\dfrac{f\'}{g\'}$（当 $0/0$ 且导数比存在时）。');
+      hint(host, '拖「探测点 $x$」靠近 $0$，看「$f(x)/g(x)$」何时不再变化。');
     },
     update(t) {
       lastT = t;

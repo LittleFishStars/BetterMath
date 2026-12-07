@@ -56,7 +56,7 @@ export function createViz(): VizDefinition {
         color: 'var(--bm-chart-outline)', width: 3, opacity: 0.9,
       });
       p.dot(event.x, event.ct, { r: 6, fill: 'var(--bm-accent)' });
-      p.text(event.x, event.ct + 0.38, name, { size: 13, color: 'var(--bm-fg-strong)' });
+      p.text(event.x, event.ct + 0.38, name, { size: 12, color: 'var(--bm-fg-strong)' });
     }
 
     // 扫描中的「现在」：随 t 平移，切换参考系就换一族直线
@@ -78,7 +78,7 @@ export function createViz(): VizDefinition {
     }
 
     outGap?.set(`${fmt(timeGap(beta, L), 2)} s`);
-    outGamma?.set(fmt(gamma(beta), 3));
+    outGamma?.set(fmt(gamma(beta), 2));
   };
 
   return lesson({
@@ -86,7 +86,7 @@ export function createViz(): VizDefinition {
     intro: '车头与车尾同时闪光；换个参考系，这两个事件就分了先后。',
     seconds: [2.8, 3.6, 3.0],
     captions: [
-      '车厢系中两道闪光同时：$t\'_{\\rm 前}=t\'_{\\rm 后}=0$。',
+      '车厢系中两道闪光同时发生，地面系却分出先后。',
       '地面系 $t=\\gamma(t\'+\\beta x\'/c)$：车头更晚。',
       '同时性是相对的：$\\Delta t=\\gamma\\beta L\'/c$。',
     ],
@@ -119,7 +119,7 @@ export function createViz(): VizDefinition {
       });
       outGap = readout(host, { label: '地面系时间差 Δt' });
       outGamma = readout(host, { label: '洛伦兹因子 γ' });
-      hint(host, '深色竖线是两事件在地面系的时间差；β=0.6、L′=4 光秒时为 3 s。');
+      hint(host, '拖 β、切换参考系，看两道闪光在「现在」线上的先后。');
       card(host, {
         title: '洛伦兹变换',
         formula: "t=\\gamma\\left(t'+\\frac{\\beta x'}{c}\\right),\\quad \\gamma=\\frac{1}{\\sqrt{1-\\beta^2}}",

@@ -145,7 +145,7 @@ export function createViz() {
         const tip = rotate({ x: u.x * 4.15, y: u.y * 4.15 }, spin);
         plot.text(tip.x, tip.y, name, {
           anchor: 'middle',
-          size: 14,
+          size: 12,
           color: 'var(--bm-fg-strong)',
         });
       }
@@ -170,8 +170,8 @@ export function createViz() {
 
     // 第三幕的伸缩倍数
     if (index === 2 && turn > 0.6) {
-      plot.text(3.45, 0.34, 'λ₁ = 4', { anchor: 'start', size: 15, color: 'var(--bm-fg-strong)' });
-      plot.text(0.16, 1.62, 'λ₂ = 2', { anchor: 'start', size: 15, color: 'var(--bm-fg-strong)' });
+      plot.text(3.45, 0.34, 'λ₁ = 4', { anchor: 'start', size: 16, color: 'var(--bm-fg-strong)' });
+      plot.text(0.16, 1.62, 'λ₂ = 2', { anchor: 'start', size: 16, color: 'var(--bm-fg-strong)' });
       plot.text(-4.35, 4.15, 'P⁻¹AP = diag(4, 2)', {
         anchor: 'start',
         size: 14,
@@ -248,7 +248,7 @@ export function createViz() {
     });
     plot.text(3.15, 0.22, '不变方向', {
       anchor: 'end',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-muted)',
     });
 
@@ -303,7 +303,7 @@ export function createViz() {
       if (info.reason === 'scalar') {
         plot.text(-2.8, 2.45, '每个方向都是特征方向', {
           anchor: 'start',
-          size: 13,
+          size: 12,
           color: 'var(--bm-fg-muted)',
         });
       }
@@ -363,10 +363,10 @@ export function createViz() {
           body: '实对称矩阵的特征方向互相垂直，所以可以选一组正交基。',
           formula: 'A=\\begin{pmatrix}3 & 1\\\\ 1 & 3\\end{pmatrix}',
         });
-        readout(host, { label: 'λ₁（沿 u₁）', value: '4.00' });
-        readout(host, { label: 'λ₂（沿 u₂）', value: '2.00' });
-        readout(host, { label: 'det A', value: '8.00' });
-        hint(host, '$u_1=\\frac{1}{\\sqrt2}(1,1)$，$u_2=\\frac{1}{\\sqrt2}(1,-1)$；$P^{-1}AP=\\operatorname{diag}(4,2)$。');
+        readout(host, { label: 'λ₁（沿 u₁）', value: '4' });
+        readout(host, { label: 'λ₂（沿 u₂）', value: '2' });
+        readout(host, { label: 'det A', value: '8' });
+        hint(host, '盯住两条虚线 $u_1$、$u_2$：画面转动后它们与坐标轴重合。');
       },
       update(t) {
         drawBasis(t);
@@ -398,7 +398,7 @@ export function createViz() {
         card(host, {
           title: '剪切矩阵',
           body: '特征值 1 是二重的，但特征空间只有一维。',
-          formula: 'A=\\begin{pmatrix}1 & 1\\\\ 0 & 1\\end{pmatrix},\\quad A^n=\\begin{pmatrix}1 & n\\\\ 0 & 1\\end{pmatrix}',
+          formula: 'A=\\begin{pmatrix}1 & 1\\\\ 0 & 1\\end{pmatrix}',
         });
         shearRead = readout(host, { label: '幂次 n' });
         shearMatrix = readout(host, { label: 'Aⁿ' });
@@ -414,7 +414,7 @@ export function createViz() {
             shearCtx?.setProgress(T_SHEAR_ACT2 + p * (T_SHEAR_END - T_SHEAR_ACT2));
           },
         });
-        hint(host, '几何重数 1 < 代数重数 2，所以不能在 R 上对角化。');
+        hint(host, '拖 $n$ 加大幂次，看正方形越推越斜、再也回不来。');
         drawShear(0);
       },
       update(t) {
@@ -424,7 +424,7 @@ export function createViz() {
     {
       title: '判别式说了算',
       intro: '拖动四个矩阵元：判别式的符号决定有几个实特征方向。',
-      captions: ['Δ > 0 两个方向，Δ = 0 一个方向，Δ < 0 没有实方向。'],
+      captions: ['单位圆被 $A$ 拉成椭圆：$\\Delta>0$ 两个方向，$\\Delta=0$ 一个，$\\Delta<0$ 没有实方向。'],
       columns: 1,
       mountFigure(host) {
         freePlot = new Plot(host, {
@@ -451,7 +451,7 @@ export function createViz() {
         slider(host, { label: 'b', min: -2, max: 2, step: 0.01, value: free.b, onInput: bind('b') });
         slider(host, { label: 'c', min: -2, max: 2, step: 0.01, value: free.c, onInput: bind('c') });
         slider(host, { label: 'd', min: -2, max: 2, step: 0.01, value: free.d, onInput: bind('d') });
-        hint(host, 'Δ = (a − d)² + 4bc；Δ > 0 时两个实特征值一定给出两个线性无关的特征向量。');
+        hint(host, '拖 $a,b,c,d$，看判别式符号如何改变特征方向个数。');
         drawFree();
       },
       update() {

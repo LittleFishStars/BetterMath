@@ -153,11 +153,8 @@ export function createDualSpaceViz() {
         size: 12,
         color: 'var(--bm-fg-muted)',
       });
-      p.text(0.06, 7.7, '⟨y, x⟩ = 1·1 + 1·2 + 1·4 = 7', {
-        anchor: 'start',
-        size: 14,
-        color: 'var(--bm-fg-strong)',
-      });
+      reads?.q.set('2');
+      reads?.pairing.set('7.000');
       reads?.q.set('2');
       reads?.pairing.set('7.000');
       reads?.bound.set(fmt(lpNorm(X_MAIN, P_MAIN) * lpNorm(Y_EASY, P_MAIN), 3));
@@ -263,12 +260,12 @@ export function createDualSpaceViz() {
       });
       p.text(i + 0.24, hx + 0.06, fmt(x[i], 2), {
         anchor: 'middle',
-        size: 11,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
       p.text(i + 0.7, hy + 0.06, fmt(y[i], 2), {
         anchor: 'middle',
-        size: 11,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
     }
@@ -300,9 +297,9 @@ export function createDualSpaceViz() {
       size: 12,
       color: 'var(--bm-fg-strong)',
     });
-    p.text(0.06, 1.38, '虚线 y_i = sgn(x_i)·|x_i|^{p−1}；两种柱各按自己的峰值归一', {
+    p.text(0.06, 1.38, '虚线 y_i = sgn(x_i)·|x_i|^{p−1}', {
       anchor: 'start',
-      size: 11,
+      size: 12,
       color: 'var(--bm-fg-muted)',
     });
 
@@ -340,7 +337,7 @@ export function createDualSpaceViz() {
       label: 'f(1)=1.5',
       labelAt: 'left',
     });
-    curve.text(0.04, 1.78, '检验函数 f = 1 + ½t，‖f‖∞ = 1.5', {
+    curve.text(0.04, 1.78, '检验函数 f = 1 + ½t', {
       anchor: 'start',
       size: 12,
       color: 'var(--bm-fg-muted)',
@@ -367,10 +364,10 @@ export function createDualSpaceViz() {
         size: 12,
         color: 'var(--bm-fg-muted)',
       });
-      meas.text(0.04, 5.75, '∫₀¹ 6t·f(t)dt = 3·1 + 2·½ = 4', {
+      meas.text(0.04, 6.5, 'μ(dt) = 6t dt：绝对连续', {
         anchor: 'start',
         size: 12,
-        color: 'var(--bm-fg-strong)',
+        color: 'var(--bm-fg-muted)',
       });
     } else {
       meas.segment([0, 0], [1, 0], { color: 'var(--bm-chart-outline)', width: 1.4 });
@@ -394,10 +391,10 @@ export function createDualSpaceViz() {
         size: 12,
         color: 'var(--bm-fg-muted)',
       });
-      meas.text(0.04, 5.75, 'μ(f) = f(0) + 2·f(1) = 1 + 2·1.5 = 4', {
+      meas.text(0.04, 6.5, 'μ = δ₀ + 2δ₁：奇异，全压在两个点上', {
         anchor: 'start',
         size: 12,
-        color: 'var(--bm-fg-strong)',
+        color: 'var(--bm-fg-muted)',
       });
     }
 
@@ -636,7 +633,7 @@ export function createDualSpaceViz() {
         });
         hint(
           right,
-          '右图画的是测度本身：$6t\\,dt$ 有密度，$\\delta_0+2\\delta_1$ 全压在两点。全变差 $6$ 与 $3$ 不同 —— 范数在这里把它们分开；而 $x^2$ 上的读数 $1.5$ 与 $2$ 就是它们不是同一个测度的证据。',
+          '右图是测度本身：$6t\,dt$ 有密度，$\delta_0+2\delta_1$ 全压在两点。'
         );
         drawRiesz();
       },
@@ -755,7 +752,7 @@ export function createDualSpaceViz() {
 
         hint(
           live,
-          '两条常被记错的边界：$\\ell^1{}^{*}\\ne\\ell^1$（是 $\\ell^\\infty$），$L^\\infty{}^{*}\\ne L^1$。',
+          '点表里一行，看右侧的配对式。'
         );
         renderTable(tableRow);
       },

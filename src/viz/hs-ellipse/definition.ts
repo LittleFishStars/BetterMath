@@ -70,7 +70,7 @@ export function createViz() {
     p.setDomain([-7.5, 7.5], [-4.4, 4.4]);
     drawSkeleton(p, a, b, true);
     p.text(-7, 4.0, `x²/${fmt(a, 1)}² + y²/${fmt(b, 2)}² = 1`, {
-      size: 13,
+      size: 14,
       color: 'var(--bm-fg-strong)',
       anchor: 'start',
     });
@@ -117,7 +117,7 @@ export function createViz() {
   return lesson(
     {
       title: '一、a、b 定形状，c 定焦点',
-      intro: '椭圆 x²/a²+y²/b²=1 里，c²=a²−b² 给出焦点 (±c,0)，离心率 e=c/a，准线是 x=±a/e。',
+      intro: '一个椭圆由 $a,b$ 定形：焦点在 $(\\pm c,0)$，其中 $c^2=a^2-b^2$。',
       captions: ['拖 a 与 b/a：越扁（b/a 越小），焦点越靠边、准线越远。'],
       columns: 1,
       mountFigure(host) {
@@ -152,7 +152,7 @@ export function createViz() {
         outC = readout(host, { label: '焦半距 c = √(a²−b²)' });
         outE = readout(host, { label: '离心率 e = c/a' });
         outDir = readout(host, { label: '准线 x = ±a/e' });
-        hint(host, '$c^2=a^2-b^2$，$e=c/a$，$0<e<1$。');
+        hint(host, '拖 $a$ 与扁平比，看焦点和准线怎么动。');
         drawOne();
       },
       update() {
@@ -185,7 +185,7 @@ export function createViz() {
         outR2 = readout(host, { label: '|PF₂|' });
         outSum = readout(host, { label: '两焦半径之和' });
         outRatio = readout(host, { label: '到准线的距离比' });
-        hint(host, '$|PF_1|+|PF_2|=2a$；点到焦点与到准线距离之比为 $e$。');
+        hint(host, '拖 $\\theta$ 让 P 转一圈，盯住「两焦半径之和」。');
         drawTwo();
       },
       update() {

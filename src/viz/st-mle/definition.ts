@@ -261,7 +261,7 @@ export function createViz() {
             drawLikelihood(lastLikeT);
           },
         });
-        hint(host, '$L(\\lambda)=\\prod_{i=1}^n \\lambda e^{-\\lambda x_i}=\\lambda^n e^{-\\lambda\\sum x_i}$。');
+        hint(host, '拖 $λ$，看竖线升降，找最高点 $λ̂$。');
         legend(host, [
           { color: 'var(--bm-chart-line)', label: '似然 L(λ)' },
           { color: 'var(--bm-chart-dot)', label: '最大点 λ̂' },
@@ -333,7 +333,7 @@ export function createViz() {
             drawDeriv(lastDerivT);
           },
         });
-        hint(host, '最大值点由解析解给出；数值搜索只用来验证它真的是最高点。');
+        hint(host, '拖 $n$ 或换分布，看解析解与数值搜索落在同一处。');
         card(host, {
           title: '指数分布',
           body: '一阶导数为零直接给出 $\\hat\\lambda=1/\\bar x$。',

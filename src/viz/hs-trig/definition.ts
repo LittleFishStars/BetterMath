@@ -107,7 +107,7 @@ export function createViz() {
     drawCurve(p, { A, omega, phi }, {});
 
     const stepLabel = ['① 拉振幅 A → 1.6', '② 压周期 ω → π', '③ 左移 φ → 1.2'][index];
-    p.text(X_DOMAIN[0], 2.4, stepLabel, { size: 15, color: 'var(--bm-fg-strong)', anchor: 'start' });
+    p.text(X_DOMAIN[0], 2.4, stepLabel, { size: 14, color: 'var(--bm-fg-strong)', anchor: 'start' });
     const T = periodOf(omega);
     p.text(X_DOMAIN[1], 2.4, `T=${fmt(T, 2)}`, { size: 12, color: 'var(--bm-fg-muted)', anchor: 'end' });
     outTwo?.set(`y = ${describe(A, omega, phi)}`);
@@ -116,7 +116,7 @@ export function createViz() {
   return lesson(
     {
       title: '一、三个旋钮改一幅图',
-      intro: 'y = A sin(ωx + φ) 的每个字母都是一次变换：A 拉高、ω 压窄、φ 平移。',
+      intro: '以 $y=\\sin x$ 为基准：$A$ 拉高、$\\omega$ 压窄、$\\varphi$ 平移，各改一件事。',
       captions: ['拖三个滑杆：振幅、周期、相角各管一件事，互不干扰。'],
       columns: 1,
       mountFigure(host) {
@@ -163,7 +163,7 @@ export function createViz() {
         outAmp = readout(host, { label: '振幅 |A|' });
         outPeriod = readout(host, { label: '周期 T = 2π/|ω|' });
         outPhi = readout(host, { label: '初相 φ' });
-        hint(host, 'ω 越大波越密；|A| 只改「高低」，不改变周期。');
+        hint(host, '拿虚线 $y=\\sin x$ 当基准，比实线怎么变。');
         drawOne();
       },
       update() {
@@ -187,7 +187,7 @@ export function createViz() {
       },
       mountPanel(host) {
         outTwo = readout(host, { label: '当前函数式' });
-        hint(host, '顺序：振幅 → 周期 → 平移，每一步以上一步为起点。');
+        hint(host, '看每一步：实线相对虚线发生了什么。');
         drawTwo(0);
       },
       update(t) {

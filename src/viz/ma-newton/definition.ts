@@ -71,7 +71,7 @@ export function createViz() {
 
     // 读数
     const xNow = pts[pts.length - 1];
-    approxRead?.set(xNow.toFixed(8));
+    approxRead?.set(`≈${xNow.toFixed(2)}`);
     errRead?.set(relError(xNow).toExponential(2));
   };
 
@@ -106,8 +106,8 @@ export function createViz() {
 
   return lesson({
     title: '切线一步步走到根',
-    intro: '方程 x²=2 的根是 √2 ≈ 1.41421356。牛顿法用切线逼近它。',
-    captions: ['点击曲线附近设定初值，再拖「步数」或用「自动演示」看切线迭代。'],
+    intro: '方程 $x^2=2$ 的根是 $\\sqrt{2}$；牛顿法用切线逼近它。',
+    captions: ['作切线、取与 $x$ 轴交点，一步步逼近根 $\\sqrt{2}$。'],
     columns: 1,
     mountFigure(host) {
       plot = new Plot(host, {
@@ -164,7 +164,7 @@ export function createViz() {
         },
       });
 
-      hint(host, '从 $x_0=2$：$2\\to1.5\\to1.4167\\to1.4142$，误差每步近乎平方级缩小（二次收敛）。');
+      hint(host, '点击曲线设定初值 $x_0$，拖「步数」或用「自动演示」，看切线一步步走到 $\\sqrt{2}$。');
     },
     update() {
       draw();

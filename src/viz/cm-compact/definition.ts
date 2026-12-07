@@ -98,7 +98,7 @@ export function createViz() {
         y: plot.sy(y + 0.05),
         'text-anchor': 'end',
         class: 'kit-plot__text',
-        'font-size': 11,
+        'font-size': 12,
         fill: 'var(--bm-fg-muted)',
         opacity: Math.min(1, alpha * 1.2),
       });
@@ -139,7 +139,7 @@ export function createViz() {
       });
       plot.text(-0.02, ROW0 + 6 * ROW_STEP + 0.05, 'U₀', {
         anchor: 'end',
-        size: 11,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
       // 重叠区：两块真正接上的地方
@@ -375,7 +375,7 @@ export function createViz() {
           max: 0.5,
           step: 0.005,
           value: probe,
-          format: (value) => value.toFixed(3),
+          format: (value) => value.toFixed(2),
           onInput(value) {
             probe = value;
             drawA(lastA);
@@ -383,7 +383,7 @@ export function createViz() {
         });
         readUnion.node = readout(host, { label: '这一族的并' });
         readNeeds.node = readout(host, { label: '覆盖情况' });
-        hint(host, '$p$ 越靠近 0，能盖住它的 $U_n$ 就需要越大的 $n$ —— 所以有限个永远不够。');
+        hint(host, '拖「探针位置 p」，看它需要多大的 $n$ 才盖得住。');
         card(host, {
           title: '紧',
           body: '每个开覆盖都有有限子覆盖。$\\mathbb{R}^n$ 里，这就等价于有界且闭。',

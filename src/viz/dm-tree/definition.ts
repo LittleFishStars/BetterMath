@@ -39,10 +39,10 @@ export function createViz() {
       draw();
     },
     mountPanel(host) {
-      card(host, { title:'Kruskal 贪心', body:'把边按权值排序，依次加入不构成环的边，直到连通。', formula:'|T|=n-1' });
+      card(host, { title:'Kruskal 贪心', body:'把边按权值排序，依次加入不构成环的边，直到连通，恰有 n−1 条边。' });
       readW = readout(host, { label:'当前总权重', value:'—' });
       slider(host, { label:'选取步数', min:0, max:3, step:1, value:0, format:(v)=>String(Math.round(v)+1), onInput:(v)=>{stepN=Math.round(v);draw();} });
-      hint(host, '最小生成树恰有 n−1 条边，且不形成环。');
+      hint(host, '拖步数，看按权值取边、不成环。');
       draw();
     },
     update() { /* 交互驱动 */ },

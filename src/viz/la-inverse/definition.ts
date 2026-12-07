@@ -116,7 +116,7 @@ export function createViz() {
             x: x + CELL / 2 + j * CELL,
             y: Y0 + CELL / 2 + i * CELL + 12,
             'text-anchor': 'middle',
-            'font-size': 34,
+            'font-size': 20,
             fill: 'var(--bm-fg-strong)',
             'font-variant-numeric': 'tabular-nums',
           });
@@ -167,7 +167,7 @@ export function createViz() {
       x: VB_W / 2,
       y: 46,
       'text-anchor': 'middle',
-      'font-size': 17,
+      'font-size': 14,
       fill: 'var(--bm-fg-default)',
       opacity: 0.35 + 0.65 * smoothstep(0, 0.35, local),
     });
@@ -178,7 +178,7 @@ export function createViz() {
       x: VB_W / 2,
       y: Y0 + SIZE + 44,
       'text-anchor': 'middle',
-      'font-size': 13,
+      'font-size': 12,
       fill: 'var(--bm-fg-muted)',
     });
     note.textContent = '两边做同一组行变换：左边被消成 I，右边记录下全部操作';
@@ -284,7 +284,7 @@ export function createViz() {
             '\\begin{aligned}E_k\\cdots E_1A&=I\\\\ \\Rightarrow\\ E_k\\cdots E_1&=A^{-1}\\end{aligned}',
         });
         readout(host, { label: '本例的 det A', value: String(det2(A)) });
-        hint(host, '右边那块相当于「操作记录本」：最后记下的就是全部操作的乘积。');
+        hint(host, '看右半边：每一步行变换都会记在这里。');
       },
       update(t) {
         drawInverse(t);
@@ -328,7 +328,7 @@ export function createViz() {
             drawSingular();
           },
         });
-        hint(host, '两列共线时，平面被压成一条线 —— 这个映射没有逆。');
+        hint(host, '拖 ε 到底，看平行四边形被压成一条线。');
         drawSingular();
       },
     },

@@ -51,7 +51,7 @@ const text = (
     y,
     'text-anchor': options.anchor ?? 'middle',
     class: 'kit-plot__text',
-    'font-size': options.size ?? 15,
+    'font-size': options.size ?? 14,
     'font-weight': options.weight ?? 500,
     fill: options.color ?? 'var(--bm-fg-default)',
   });
@@ -154,7 +154,7 @@ const paintLattice = (
       );
       layer.append(
         text(end.x, end.y - 12, axis.label, {
-          size: 15,
+          size: 14,
           color: 'var(--bm-fg-strong)',
           weight: 600,
         }),
@@ -245,7 +245,7 @@ export function createViz() {
     });
     const value = elementValue(vector, CUBE_ROOT);
     readsB?.element.set(`${vector[0]} + ${vector[1]}∛2 + ${vector[2]}∛4`);
-    readsB?.value.set(value.toFixed(3));
+    readsB?.value.set(`≈${value.toFixed(2)}`);
     readsB?.basis.set('{1, ∛2, ∛4}');
   };
 
@@ -276,7 +276,7 @@ export function createViz() {
           degree: readout(host, { label: '扩张次数', value: '2' }),
           value: readout(host, { label: '最小多项式', value: 'x² − 2' }),
         };
-        hint(host, '$x^3-2$ 无有理根，所以在 $\\mathbb{Q}$ 上不可约。');
+        hint(host, '看第三根轴从 0 展开，格点从平面立起来。');
         drawA(0);
       },
       update(t) {
@@ -321,7 +321,7 @@ export function createViz() {
         addSlider('系数 a（1）', 'a');
         addSlider('系数 b（∛2）', 'b');
         addSlider('系数 c（∛4）', 'c');
-        hint(host, '三项基 $\\{1,\\sqrt[3]{2},\\sqrt[3]{4}\\}$ 线性无关，所以维数是 3。');
+        hint(host, '拖三个系数，看亮点在格点间移动。');
         drawB();
       },
       update() {

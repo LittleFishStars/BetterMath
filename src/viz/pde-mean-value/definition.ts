@@ -34,14 +34,13 @@ const SAMPLES = 72;
 const U_MIN = 0;
 const U_MAX = 2;
 
-const fmt = (v: number, d = 3): string => v.toFixed(d);
+const fmt = (v: number, d = 2): string => v.toFixed(d);
 
 /** 值 → 蓝色深浅 */
-function valueColor(v: number, alpha: number): string {
+/** 值 → 蓝色深浅（低值浅、高值深，同一色相） */
+function valueAlpha(v: number, alpha: number): number {
   const t = clamp01((v - U_MIN) / (U_MAX - U_MIN));
-  // 低值浅、高值深：都用同一色相
-  const a = (0.1 + 0.78 * t) * alpha;
-  return `rgba(28, 111, 196, ${a.toFixed(3)})`;
+  return (0.1 + 0.78 * t) * alpha;
 }
 
 export function createViz() {
@@ -83,7 +82,7 @@ export function createViz() {
         const th = (ia / nAng) * Math.PI * 2;
         const x = r * Math.cos(th);
         const y = r * Math.sin(th);
-        plotRef.dot(x, y, { r: 3, fill: valueColor(harmonic(x, y), 0.9) });
+        plotRef.dot(x, y, { r: 3, fill: 'var(--bm-accent)', opacity: valueAlpha(harmonic(x, y), 0.9) });
       }
     }
 
@@ -116,7 +115,7 @@ export function createViz() {
     // 圆周采样点：按 u 值着色
     const pts = circlePoints(CX, CY, R, SAMPLES);
     for (const [x, y] of pts) {
-      plotRef.dot(x, y, { r: 3.4, fill: valueColor(harmonic(x, y), 1) });
+      plotRef.dot(x, y, { r: 3.4, fill: 'var(--bm-accent)', opacity: valueAlpha(harmonic(x, y), 1) });
     }
 
     // 圆心
@@ -170,12 +169,12 @@ export function createViz() {
         minPt = [x, y];
       }
     }
-    plotRef.dot(maxPt[0], maxPt[1], { r: 6, fill: 'var(--bm-chart-gap)' });
+    plotRef.dot(maxPt[0], maxPt[1], { r: 6, fill: 'var(--bm-accent)' });
     plotRef.dot(minPt[0], minPt[1], { r: 6, fill: 'var(--bm-chart-line)' });
     plotRef.textAt(plotRef.sx(maxPt[0]) + 8, plotRef.sy(maxPt[1]) - 8, `max ${fmt(maxV)}`, {
       anchor: 'start',
       size: 11,
-      color: 'var(--bm-status-warning)',
+      color: 'var(--bm-accent)',
     });
     plotRef.textAt(plotRef.sx(minPt[0]) - 8, plotRef.sy(minPt[1]) + 16, `min ${fmt(minV)}`, {
       anchor: 'end',
@@ -222,7 +221,7 @@ export function createViz() {
       card(host, {
         title: '平均值公式',
         body: '调和函数在一点的值，等于它沿任意圆周的平均值。',
-        formula: 'u(x_0)=\\frac{1}{2\\pi}\\int_0^{2\\pi}u(x_0+R\\cos\\theta,\\,x_0+R\\sin\\theta)\\,d\\theta',
+        formula: 'u(x_0,y_0)=\\frac{1}{2\\pi}\\int_0^{2\\pi}u(x_0+R\\cos\\theta,\\,y_0+R\\sin\\theta)\\,d\\theta',
       });
 
       rSlider = slider(host, {
@@ -231,7 +230,7 @@ export function createViz() {
         max: 0.85,
         step: 0.01,
         value: userR,
-        format: (v) => v.toFixed(2),
+        format: (v) => String(Number(v.toFixed(2))),
         onInput: (v) => {
           userR = v;
           if (ctx.progress < T_ENDS[1]) ctx.setProgress(T_ENDS[1]);
@@ -240,10 +239,10 @@ export function createViz() {
       });
 
       readAvg = readout(host, { label: '圆周平均', value: '—' });
-      readCenter = readout(host, { label: '圆心值 u(x₀)', value: '—' });
+      readCenter = readout(host, { label: '圆心值', value: '—' });
       readExt = readout(host, { label: '圆周极值', value: '—' });
 
-      hint(host, '平均值 $\\equiv$ 圆心值，与半径无关 —— 这就是「调和」的等价刻画之一。');
+      hint(host, '拖半径滑杆 $R$，比较圆周平均与圆心值。');
     },
     update(t) {
       lastT = t;

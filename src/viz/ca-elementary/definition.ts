@@ -126,7 +126,7 @@ export function createViz() {
   let plotZ2: Plot | null = null;
   let plotW2: Plot | null = null;
   let rL2: ReadoutHandle | null = null;
-  const z2 = { re: 1, im: 0.9 };
+  const z2 = { re: 1, im: 1 };
   const st2 = { k: 0 };
 
   const render2 = (): void => {
@@ -166,7 +166,7 @@ export function createViz() {
     }
     pw.dot(branch.re, branch.im, { r: 5.5, fill: 'var(--bm-chart-dot)' });
 
-    rL2?.set(`ln|z|=${fmt(L.re)}，Arg=${argC(z2).toFixed(2)}，k=${k}`);
+    rL2?.set(`ln|z|=${fmt(L.re)}，Arg=${(argC(z2) / Math.PI).toFixed(2)}π，k=${k}`);
   };
 
   const part2 = {
@@ -206,7 +206,7 @@ export function createViz() {
   let plotW3: Plot | null = null;
   let rW3: ReadoutHandle | null = null;
   const st3 = { a: 2 };
-  const z3 = { re: 1, im: 0.6 };
+  const z3 = { re: 1, im: 1 };
 
   const render3 = (): void => {
     const pz = plotZ3;
@@ -229,7 +229,7 @@ export function createViz() {
       stroke: 'var(--bm-chart-outline)', width: 1.5, dash: '5 5',
     });
 
-    rW3?.set(`|z^a|=${fmt(absC(w))}，arg=${fmt(argC(w))}`);
+    rW3?.set(`|z^a|=${fmt(absC(w))}，arg=${(argC(w) / Math.PI).toFixed(2)}π`);
   };
 
   const part3 = {

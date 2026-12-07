@@ -288,7 +288,7 @@ export function createSpectrumViz(): VizDefinition {
       });
       g.append(
         kernelLine,
-        label(px(1.9 * kernel.x) + 6, py(1.9 * kernel.y) + 4, 'ker', {
+        label(px(1.9 * kernel.x) + 6, py(1.9 * kernel.y) + 4, 'ker：被压成 0 的方向', {
           size: 11,
           anchor: 'start',
           fill: 'var(--bm-fg-default)',
@@ -614,7 +614,7 @@ export function createSpectrumViz(): VizDefinition {
           size: 11,
           anchor: 'end',
         }),
-        label(BUMP.right, BUMP.top + 28, `‖(T−λ₀)f_ε‖ = ${fmt(residual, 3)}`, {
+        label(BUMP.right, BUMP.top + 28, `‖(T−λ₀)f_ε‖ = ${fmt(residual, 2)}`, {
           size: 11,
           anchor: 'end',
           fill: 'var(--bm-fg-strong)',
@@ -696,7 +696,7 @@ export function createSpectrumViz(): VizDefinition {
       intro: '矩阵把单位圆压成椭圆。椭圆什么时候塌成线段，λI−A 就在什么时候不可逆。',
       seconds: [...P1_SECONDS],
       captions: [
-        '让 $\\lambda$ 从 2.6 滑到 0.5：椭圆忽扁忽圆，但始终有面积，$\\lambda I-A$ 一直可逆。',
+        '$\\lambda$ 从 2.6 滑到 0.5：单位圆的像忽扁忽圆，但始终有面积，$\\lambda I-A$ 一直可逆。',
         '拖 $\\lambda$ 到 1 或 3：椭圆塌成线段，逆算子的范数炸开 —— $\\sigma(A)$ 就是这两个特征值。',
       ],
       pauseAtSegments: [0],
@@ -720,7 +720,7 @@ export function createSpectrumViz(): VizDefinition {
         finiteCtx = ctx;
         card(host, {
           title: '谱',
-          body: '让 $\\lambda I-A$ 不可逆的那些 $\\lambda$ 组成谱。',
+          body: '使 $\\lambda I-A$ 不可逆的 $\\lambda$ 组成谱 $\\sigma(A)$；仍可逆的落在预解集 $\\rho(A)$ 里。',
           formula: '\\sigma(A)=\\{\\lambda\\mid \\det(\\lambda I-A)=0\\}',
         });
         finiteSlider = slider(host, {
@@ -743,7 +743,7 @@ export function createSpectrumViz(): VizDefinition {
           norm: readout(host, { label: '‖(λI−A)⁻¹‖', value: '0' }),
           verdict: readout(host, { label: 'λI−A', value: '可逆（λ∈ρ）' }),
         };
-        hint(host, '特征值 1 与 3；区间外的 $\\lambda$ 都落在预解集 $\\rho(A)$ 里。');
+        hint(host, '把 $\\lambda$ 拖向 1 或 3：椭圆塌成线段，范数曲线冲到了顶。');
         drawFinite({ index: 0, local: 0 });
       },
       update(_t, phase) {
@@ -757,7 +757,7 @@ export function createSpectrumViz(): VizDefinition {
       captions: [
         '乘法算子 $Tf(t)=t\\,f(t)$：$\\lambda$ 一进 $[0,1]$，$\\|(\\lambda I-T)^{-1}\\|$ 就发散。',
         '$\\lambda$ 在谱内却没有特征函数：$f_\\varepsilon$ 的残差 $\\varepsilon/\\sqrt3\\to0$，极限不存在。',
-        '有限维的谱就是特征值；无限维多出一整段连续谱 —— 谱不等于特征值。',
+        '有限维：谱就是特征值；无限维：多出一整段连续谱。',
       ],
       pauseAtSegments: [0, 1],
       columns: 1,
@@ -796,7 +796,7 @@ export function createSpectrumViz(): VizDefinition {
           norm: readout(host, { label: '‖(λI−T)⁻¹‖', value: '不存在' }),
           eigen: readout(host, { label: '特征函数个数', value: '0' }),
         };
-        hint(host, '拖 $\\lambda$ 越过区间边界：$1/d(\\lambda,\\sigma(T))$ 迅速变大。');
+        hint(host, '把 $\\lambda$ 拖进 $[0,1]$：上方那条范数曲线会一直冲到顶。');
         drawContinuous({ index: 0, local: 0 });
       },
       update(_t, phase) {

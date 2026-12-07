@@ -62,9 +62,6 @@ export function samples(
 /**
  * 反函数曲线：按 y 采样再交换坐标。
  * 交换坐标就是「关于 y = x 翻折」，画出来自然与 g 对称。
-/**
- * 反函数曲线：按 y 采样再交换坐标。
- * 交换坐标就是「关于 y = x 翻折」，画出来自然与 g 对称。
  */
 export function inverseSamples(
   tr: Transform,

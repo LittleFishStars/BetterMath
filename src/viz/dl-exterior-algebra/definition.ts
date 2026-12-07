@@ -74,9 +74,9 @@ export function createViz() {
 
     // 两个向量
     plot.arrow([0, 0], [v[0], v[1]], { color: 'var(--bm-chart-line)', width: 2.6 });
-    plot.text(v[0] * 1.12, v[1] + 0.2, 'v', { size: 15, color: 'var(--bm-chart-line)' });
+    plot.text(v[0] * 1.12, v[1] + 0.2, 'v', { size: 14, color: 'var(--bm-chart-line)' });
     plot.arrow([0, 0], [u[0], u[1]], { color: 'var(--bm-accent)', width: 2.6 });
-    plot.text(u[0] * 1.15, u[1] * 1.15, 'u', { size: 15, color: 'var(--bm-accent)' });
+    plot.text(u[0] * 1.15, u[1] * 1.15, 'u', { size: 14, color: 'var(--bm-accent)' });
 
     // 夹角弧
     const arcSteps = 24;
@@ -145,7 +145,7 @@ export function createViz() {
 
     scene.label(A, 'e₁', { size: 12, color: PALETTE.muted });
     scene.label(B, 'e₂', { size: 12, color: PALETTE.muted });
-    scene.label(C, 'w', { size: 13, color: PALETTE.strong });
+    scene.label(C, 'w', { size: 14, color: PALETTE.strong });
     scene.point(O, { color: PALETTE.strong, radius: 3.4 });
 
     volRead?.set(signed(vol));
@@ -159,9 +159,9 @@ export function createViz() {
       intro: '两个向量不只有「张成的面积」，还带着方向 —— 交换顺序就变号。',
       seconds: PLANE_SECONDS,
       captions: [
-        '转动 $u$：平行四边形面积 $u\\wedge v$ 随夹角连续变化，$v\\wedge u$ 与它差一个负号。',
-        '拖 $\\theta$：$u$ 转到 $v$ 上方，面积变负 —— 方向反了。',
-        '把 $u$ 压到 $v$ 上：面积归零。$u\\wedge u=0$ 正是「自己和自己张不成面」。',
+        '$u$、$v$ 张成平行四边形：有向面积 $u\\wedge v$ 随夹角连续变化。',
+        '把 $u$ 扫过 $v$：有向面积由正转负 —— 交换两个因子，符号就翻过来。',
+        '$u$ 与 $v$ 重合：面积缩成 $0$ —— 自己和自己张不成面。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -178,8 +178,8 @@ export function createViz() {
       },
       mountPanel(host, ctx) {
         card(host, {
-          title: '楔积：反对称双线性',
-          body: '交换两个因子变号，相同因子归零。',
+          title: '楔积：带方向的面积',
+          body: '楔积带着方向：它不仅量面积，还记下因子的先后次序。',
           formula: 'u\\wedge v=-v\\wedge u,\\qquad \\alpha\\wedge\\alpha=0',
         });
         areaRead = readout(host, { label: 'u ∧ v', hint: '有向面积，负值表示方向相反' });
@@ -195,7 +195,7 @@ export function createViz() {
             drawPlane(lastA);
           },
         });
-        hint(host, '暖色 = 负面积（从 $u$ 转向 $v$ 是顺时针）。');
+        hint(host, '暖色 = 负面积：把 $u$ 拖过 $v$ 就会看到。');
         drawPlane(0);
       },
       update(t) {
@@ -207,9 +207,9 @@ export function createViz() {
       intro: '三个向量张成一个平行六面体，它的有向体积就是三阶行列式。',
       seconds: SPACE_SECONDS,
       captions: [
-        '$w$ 在底面上转：六面体被压成一张纸，体积 $dx\\wedge dy\\wedge dz$ 一直为 0。',
+        '$w$ 在底面上转：六面体被压成一张纸，体积始终为 $0$。',
         '拖 $\\phi$：只有 $w$ 抬离底面，才真正张出体积。',
-        '这就是体积形式：三根向量完全线性相关的瞬间，体积恰好为 0。',
+        '$w$ 抬离底面：体积随高度增长 —— 三根向量不共面，就张得出体积。',
       ],
       pauseAtSegments: [1],
       columns: 1,

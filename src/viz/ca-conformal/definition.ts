@@ -137,7 +137,7 @@ export function createViz() {
         stroke: 'var(--bm-status-warning)',
         width: 1.8,
       });
-      plot.text(0.16, -0.28, 'f′ = 0，角 ×2', {
+      plot.text(0.16, -0.28, 'f′=0 时角翻倍', {
         anchor: 'start',
         size: 11,
         color: 'var(--bm-status-warning)',
@@ -304,7 +304,7 @@ export function createViz() {
         drawA(0);
       },
       mountPanel(host) {
-        hint(host, '$f$ 在 $z_0$ 解析且 $f\'(z_0)\\ne 0$，就在 $z_0$ 保角。');
+        hint(host, '播放时看网格交点：直角映过去仍是直角。');
         card(host, {
           title: '为什么保角',
           body: '$f\'(z_0)=|f\'|e^{i\\varphi}$ 是一次「旋转 + 伸缩」。两条方向的夹角与 $\\varphi$ 无关，所以原样搬过去。',

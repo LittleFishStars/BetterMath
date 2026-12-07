@@ -51,7 +51,6 @@ export function createViz() {
   let lastT = 0;
   let init: [number, number] = [...INIT] as [number, number];
   let readC: ReturnType<typeof readout> | null = null;
-  let readNote: ReturnType<typeof readout> | null = null;
   let readSubst: ReturnType<typeof readout> | null = null;
   let userN = 2;
 
@@ -174,7 +173,6 @@ export function createViz() {
 
     const c = constantFrom(init[0], init[1]);
     readC?.set(Number.isFinite(c) ? c.toFixed(2) : '—');
-    readNote?.set(`n = ${userN}`);
     refreshSubstitution(userN);
   };
 
@@ -254,7 +252,6 @@ export function createViz() {
       });
 
       readC = readout(host, { label: '通解常数 C', value: '—' });
-      readNote = readout(host, { label: '当前指数 n', value: 'n = 2' });
       readSubst = readout(host, { label: '代换后', value: '—' });
 
       // 特例说明：先建节点，再挂滑杆回调（回调里会改它的文字）
@@ -271,8 +268,6 @@ export function createViz() {
         format: (v) => String(Math.round(v)),
         onInput: (v) => {
           userN = Math.round(v);
-          readNote?.set(`n = ${userN}`);
-          // n 的特例只改说明文字，画面仍以 n=2 为例
           caseHost.textContent = caseNote(userN);
           if (ctx.progress < T_ENDS[2]) ctx.setProgress(T_ENDS[2]);
           else draw(lastT);
@@ -281,7 +276,7 @@ export function createViz() {
 
       host.append(caseHost);
 
-      hint(host, '$n=0$ 已是线性，$n=1$ 可分离；只有 $n \\ne 0,1$ 时代换才真正有用。');
+      hint(host, '拖指数 $n$ 读下方说明，拖初值点换一条解曲线。');
     },
     update(t) {
       lastT = t;

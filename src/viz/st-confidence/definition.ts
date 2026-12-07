@@ -315,7 +315,7 @@ export function createViz() {
           { color: PALETTE.accent, label: '中间 1−α 的概率' },
           { color: PALETTE.warm, label: '两尾 α/2（会漏掉 μ）' },
         ]);
-        hint(host, '拉高置信水平，区间变宽 —— 想更有把握，就得接受更含糊。');
+        hint(host, '拖 $1-\\alpha$ 与 $n$，看中间概率区与置信区间同步变宽或变窄。');
       },
       update(t) {
         drawA(t);
@@ -361,7 +361,7 @@ export function createViz() {
         });
         readCover = readout(host, { label: '这 100 条里盖住的' });
         readExpect = readout(host, { label: '名义置信水平' });
-        hint(host, '暖色是没盖住 μ 的那几条 —— 它们不是算错了，只是这一次抽样运气差。');
+        hint(host, '拖 $1-\\alpha$，看暖色条数约占 $\\alpha$、蓝条盖住 $\\mu$。');
       },
       update() {
         /* 无时间轴：交互时自己重绘 */

@@ -89,7 +89,7 @@ export function createViz() {
     });
     plot.dot(cur, 0, { r: 3.5, fill: 'var(--bm-chart-dot)' });
 
-    eRead?.set(`${E.toFixed(3)}（恒定）`);
+    eRead?.set(`${E.toFixed(2)}（恒定）`);
   };
 
   return lesson({
@@ -143,7 +143,7 @@ export function createViz() {
 
       slider(host, {
         label: '时刻 t', min: 0, max: T_SPAN, step: 0.02, value: 0,
-        format: (v) => v.toFixed(2),
+        format: (v) => String(Number(v.toFixed(2))),
         onInput: (v) => {
           state.manual = true;
           state.t = v;

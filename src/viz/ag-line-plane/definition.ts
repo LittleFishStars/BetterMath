@@ -21,7 +21,6 @@ import {
   mul,
   norm,
   planeResidual,
-  pointPlaneDistance,
   sub,
   type V3,
 } from './math';
@@ -58,7 +57,6 @@ export function createViz() {
   let lastA = 0;
   let rz = 1.1; // 探测点的高度
   let readRes: ReturnType<typeof readout> | null = null;
-  let readDist: ReturnType<typeof readout> | null = null;
 
   const R = (): V3 => [1.2, 0.8, rz];
 
@@ -92,12 +90,12 @@ export function createViz() {
     view.arrow(ORIGIN, mul(unitN, 1.4), { color: PALETTE.strong, width: 3 });
     view.label(mul(unitN, 1.25), 'n', { size: 14, color: PALETTE.strong });
     view.point(ORIGIN, { color: PALETTE.strong, radius: 4 });
-    view.label([0, 0, -0.15], 'r₀', { size: 13, color: PALETTE.muted });
+    view.label([0, 0, -0.15], 'r₀', { size: 12, color: PALETTE.muted });
 
     // 第二幕起：探测点 R 与它到平面的垂线（暖色 = 还没落在平面上）
     if (index >= 1) {
       view.point(r, { color: PALETTE.strong, radius: 4.6 });
-      view.label([r[0] + 0.12, r[1] + 0.12, r[2] + 0.1], 'R', { size: 13, color: PALETTE.strong });
+      view.label([r[0] + 0.12, r[1] + 0.12, r[2] + 0.1], 'R', { size: 12, color: PALETTE.strong });
       if (Math.abs(res) > 1e-6) {
         view.arrow(r, foot, { color: PALETTE.warm, width: 1.8, dash: '4 4' });
         view.point(foot, { color: PALETTE.warm, radius: 3.2 });
@@ -114,7 +112,6 @@ export function createViz() {
 
     view.end();
     readRes?.set(fmt(res));
-    readDist?.set(fmt(pointPlaneDistance(N, ORIGIN, r)));
   };
 
   // ── 第二节：参数式 + 求交 ────────────────────────────────
@@ -159,13 +156,13 @@ export function createViz() {
     for (let k = -0.4; k <= 4.01; k += 0.1) pts.push(lineAt(R0, D, k));
     view.curve(pts, { color: PALETTE.line, width: 2.4, opacity: 0.85 });
     view.point(R0, { color: PALETTE.strong, radius: 4 });
-    view.label([R0[0] + 0.1, R0[1] + 0.1, R0[2] + 0.1], 'r₀', { size: 13, color: PALETTE.muted });
+    view.label([R0[0] + 0.1, R0[1] + 0.1, R0[2] + 0.1], 'r₀', { size: 12, color: PALETTE.muted });
     view.arrow(R0, lineAt(R0, D, 1), { color: PALETTE.line, width: 2.4, dash: '4 4' });
-    view.label(lineAt(R0, D, 0.85), 'd', { size: 13, color: PALETTE.line });
+    view.label(lineAt(R0, D, 0.85), 'd', { size: 12, color: PALETTE.line });
 
     // 动点 Q 与它的残差
     view.point(q, { color: PALETTE.strong, radius: 5 });
-    view.label([q[0] + 0.12, q[1] + 0.12, q[2] + 0.1], 'Q', { size: 13, color: PALETTE.strong });
+    view.label([q[0] + 0.12, q[1] + 0.12, q[2] + 0.1], 'Q', { size: 12, color: PALETTE.strong });
     if (Math.abs(res) > 1e-6) {
       const foot: V3 = sub(q, mul(unitN, res / nLen));
       view.arrow(q, foot, { color: PALETTE.warm, width: 1.6, dash: '4 4' });
@@ -176,7 +173,7 @@ export function createViz() {
       const fade = smoothstep(0.1, 0.7, local);
       view.point(hit, { color: PALETTE.accent, radius: 7 * fade + 1 });
       view.label([hit[0], hit[1], hit[2] - 0.24], '交点', {
-        size: 13,
+        size: 12,
         color: PALETTE.accent,
       });
     }
@@ -193,8 +190,8 @@ export function createViz() {
       seconds: [3.4, 4.4, 4.4],
       captions: [
         '先立一根法向量 $\\vec n$，平面还没铺开。',
-        '所有与 $\\vec n$ 垂直的方向张成平面：$n\\cdot(r-r_0)=0$。',
-        '探测点 $R$ 上下移动，暖色残差归零时正好落在平面上。',
+        '平面铺开：所有与 $\\vec n$ 垂直的方向都躺在平面里。',
+        '移动探测点 $R$：残差归零时，它正好落在平面上。',
       ],
       pauseAtSegments: [0, 1],
       columns: 1,
@@ -221,17 +218,16 @@ export function createViz() {
           label: '探测点高度 z',
           min: -2,
           max: 2,
-          step: 0.02,
+          step: 0.1,
           value: rz,
-          format: (v) => v.toFixed(2),
+          format: (v) => v.toFixed(1),
           onInput(value) {
             rz = value;
             drawA(lastA);
           },
         });
         readRes = readout(host, { label: 'n·(R−r₀)', hint: '落在平面上为 0' });
-        readDist = readout(host, { label: '到平面的距离' });
-        hint(host, '拖画面转视角、双击复位；残差是暖色那段「还差多少」。');
+        hint(host, '拖画面转视角，双击复位；上下移 $R$ 看暖色段变短。');
       },
       update(t) {
         drawA(t);
@@ -282,7 +278,7 @@ export function createViz() {
           },
         });
         readT = readout(host, { label: '当前 t', hint: `交点在 t ≈ ${fmt(tStar)}` });
-        readResB = readout(host, { label: 'n·(Q−r₀)', hint: '残差为 0 即命中' });
+        readResB = readout(host, { label: '残差 n·Q', hint: '残差为 0 即命中' });
         hint(host, '拖 $t$ 让动点 $Q$ 沿直线走；残差归零处就是交点。');
       },
       update(t) {

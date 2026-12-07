@@ -35,7 +35,6 @@ export function createViz() {
     b: ReturnType<typeof readout>;
     area: ReturnType<typeof readout>;
     slope: ReturnType<typeof readout>;
-    f: ReturnType<typeof readout>;
   } | null = null;
 
   const draw = (t: number): void => {
@@ -124,7 +123,6 @@ export function createViz() {
     reads?.b.set(b.toFixed(2));
     reads?.area.set(a.toFixed(3));
     reads?.slope.set(slope.toFixed(3));
-    reads?.f.set(square(b).toFixed(3));
   };
 
   // ── 第二节：换指数 ──────────────────────────────────────
@@ -134,7 +132,6 @@ export function createViz() {
     form: ReturnType<typeof readout>;
     f: ReturnType<typeof readout>;
     df: ReturnType<typeof readout>;
-    slope: ReturnType<typeof readout>;
   } | null = null;
 
   const drawLive = (): void => {
@@ -178,7 +175,6 @@ export function createViz() {
     liveReads?.form.set(antiderivativeLabel(n));
     liveReads?.f.set(F(x0).toFixed(3));
     liveReads?.df.set(slope.toFixed(3));
-    liveReads?.slope.set(f(x0).toFixed(3));
   };
 
   return lesson(
@@ -189,7 +185,7 @@ export function createViz() {
       seconds: SECONDS,
       captions: [
         '上限 b 从 0 走到 2，蓝色面积跟着长，长多快由 $f(b)$ 决定。',
-        '把「累积面积」画成一条曲线 $A(b)=\\int_0^b f$，它比 $f$ 平缓得多。',
+        '把累积面积连成一条曲线 $A(b)$，它比 $f$ 平缓得多。',
         '在 $b=2$ 处画切线：斜率 4 正好是 $f(2)$ —— 求导退回了被积函数。',
       ],
       pauseAtSegments: [0, 1],
@@ -207,15 +203,14 @@ export function createViz() {
         reads = {
           b: readout(host, { label: '上限 b' }),
           area: readout(host, { label: '面积 A(b)' }),
-          slope: readout(host, { label: 'A′(b)（数值差商）' }),
-          f: readout(host, { label: 'f(b) = b²' }),
+          slope: readout(host, { label: 'A′(b) = f(b)' }),
         };
         card(host, {
           title: '被积函数与面积函数',
-          body: '蓝色是 $f(x)=x^2$，深色是它的面积函数 $A(b)=\\frac{b^3}{3}$。',
+          body: '蓝色曲线是 $f(x)=x^2$，深色曲线是累积面积 $A(b)$。',
           formula: 'A(b)=\\int_0^b f(x)\\,dx',
         });
-        hint(host, 'A 的切线斜率处处等于 f 在该点的值：$A\'(b)=f(b)$。');
+        hint(host, '拖动进度条：第二幕看新曲线淡入，第三幕看切线与斜率三角形。');
         draw(0);
       },
       update(t) {
@@ -224,7 +219,7 @@ export function createViz() {
     },
     {
       title: '基本积分表',
-      captions: ['换 n、换切点：原函数的切线斜率始终等于被积函数的值。'],
+      captions: ['指数 $n$ 与切点 $x_0$ 都能拖：原函数 $F$ 的切线斜率始终等于被积函数 $f$。'],
       columns: 1,
       mountFigure(host) {
         live = new Plot(host, {
@@ -237,10 +232,9 @@ export function createViz() {
       },
       mountPanel(host) {
         liveReads = {
-          form: readout(host, { label: '原函数' }),
+          form: readout(host, { label: '原函数 F' }),
           f: readout(host, { label: 'F(x₀)' }),
-          df: readout(host, { label: 'F′(x₀)（数值差商）' }),
-          slope: readout(host, { label: 'f(x₀) = x₀ⁿ' }),
+          df: readout(host, { label: 'F′(x₀) = f(x₀)' }),
         };
 
         slider(host, {
@@ -249,7 +243,7 @@ export function createViz() {
           max: 3,
           step: 0.25,
           value: params.n,
-          format: (v) => v.toFixed(2),
+          format: (v) => String(Number(v.toFixed(2))),
           onInput: (value) => {
             params.n = value;
             drawLive();
@@ -273,7 +267,7 @@ export function createViz() {
           body: '$n=-1$ 时幂函数公式失效，这一行要单独记。',
           formula: '\\int x^n\\,dx=\\frac{x^{n+1}}{n+1}+C',
         });
-        hint(host, '两个读数总是一样：求导之后回到了被积函数。');
+        hint(host, '拖 $n$ 或 $x_0$，看点、切线与读数一起变。');
         drawLive();
       },
     },

@@ -61,7 +61,6 @@ export function createViz() {
   let sceneA: Scene3D | null = null;
   let lastPhaseA: Phase = { index: 0, local: 0 };
   let readsA: {
-    center: ReturnType<typeof readout>;
     mean: ReturnType<typeof readout>;
     lap: ReturnType<typeof readout>;
   } | null = null;
@@ -115,17 +114,16 @@ export function createViz() {
 
     // 中心点
     sceneA.point([0, 0, 0], { color: PALETTE.strong, radius: 4.5 });
-    sceneA.label([0, 0, -0.1], 'f(0)=0', { color: PALETTE.strong });
+    sceneA.label([0, 0, -0.1], 'f(0)=0', { color: PALETTE.strong, size: 12 });
 
     if (Math.abs(mean) > 1e-6) {
-      sceneA.label([0, 0, mean + 0.16], 'f̄_r', { color: PALETTE.warm });
+      sceneA.label([0, 0, mean + 0.16], 'f̄_r', { color: PALETTE.warm, size: 12 });
     }
 
     sceneA.end();
 
-    readsA?.center.set('0');
-    readsA?.mean.set(mean.toFixed(4));
-    readsA?.lap.set(`${(8 * mean) / (r * r) === 0 ? '0' : ((8 * mean) / (r * r)).toFixed(3)} → ${lap.toFixed(2)}`);
+    readsA?.mean.set(mean.toFixed(2));
+    readsA?.lap.set(`${lap}`);
   };
 
   // ── 第二节：调系数看凹凸 ───────────────────────────
@@ -160,8 +158,8 @@ export function createViz() {
     // 标出 Δf 的符号
     const sign = lap > 1e-6 ? 'Δf>0' : lap < -1e-6 ? 'Δf<0' : 'Δf=0';
     sceneB.label([DOMAIN * 0.72, DOMAIN * 0.72, f(p, DOMAIN * 0.72, DOMAIN * 0.72) + 0.4], sign, {
-      color: lap >= 0 ? PALETTE.line : PALETTE.warm,
-      size: 15,
+      color: PALETTE.strong,
+      size: 14,
     });
 
     sceneB.end();
@@ -175,7 +173,7 @@ export function createViz() {
       seconds: [3.4, 4.6, 3.4],
       captions: [
         '凸函数 $f=x^2+y^2$：中心 $f(0)=0$ 明显低于圆盘均值 $\bar f_r$。',
-        '把圆盘缩小，差 $\bar f_r-f(0)$ 按 $r^2$ 衰减，比值 $\frac{8(\bar f_r-f(0))}{r^2}$ 稳住。',
+        '把圆盘缩小，差 $\bar f_r-f(0)$ 按 $r^2$ 衰减，比值稳在 $\Delta f$。',
         '这个极限就是 $\Delta f=2(a+b)$：它度量函数局部的凹凸。',
       ],
       pauseAtSegments: [1],
@@ -190,15 +188,14 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: 'Laplace 的几何意义',
-          body: '中心值减去邻域平均，除以 $r^2$ 再乘 8，就是 $\Delta f$。',
+          body: '圆盘均值与中心值的差，量出局部凹凸。',
           formula: '\\Delta f(p)=\\lim_{r\\to 0}\\frac{8}{r^{2}}\\big(\\bar f_r(p)-f(p)\\big)',
         });
         readsA = {
-          center: readout(host, { label: '中心值 f(0)' }),
           mean: readout(host, { label: '圆盘均值 f̄_r' }),
-          lap: readout(host, { label: '8(f̄−f)/r² → Δf' }),
+          lap: readout(host, { label: 'Δf' }),
         };
-        hint(host, '$f=x^2+y^2$ 处处凸，$\\Delta f=4$：中心总比邻域平均低。');
+        hint(host, '拖进度缩小圆盘，看均值圆盘向中心值靠近。');
         drawA(lastPhaseA);
       },
       update(_t, phase) {
@@ -241,7 +238,7 @@ export function createViz() {
             drawB();
           },
         });
-        hint(host, '$a+b>0$ 凸、$a+b<0$ 凹、$a+b=0$ 是鞍点（调和）。');
+        hint(host, '拖 a、b，看原点附近是凸、凹还是鞍。');
         drawB();
       },
       update() {

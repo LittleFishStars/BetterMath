@@ -80,12 +80,6 @@ export function createViz(): VizDefinition {
         color: 'var(--bm-chart-line)',
       });
       p.dot(s, kinetic(F, m, s), { r: 6, fill: 'var(--bm-accent)' });
-      p.text(
-        Math.min(s + 0.15, S_MAX - 1.2),
-        kinetic(F, m, s) + yMax * 0.05,
-        `W=Ek=${fmt(work(F, s), 1)}J`,
-        { size: 12, color: 'var(--bm-fg-strong)' },
-      );
     }
 
     // 当前位置的竖直游标
@@ -150,7 +144,7 @@ export function createViz(): VizDefinition {
       outA = readout(host, { label: '加速度 a' });
       outW = readout(host, { label: '功 W' });
       outEk = readout(host, { label: '动能 Ek' });
-      hint(host, 'F=6、m=2、s=4 时：v≈4.90 m/s，W=Ek=24 J。');
+      hint(host, '先拖推力 F 与质量 m，再拖时间轴，看矩形面积与动能曲线怎么同步长大。');
       card(host, { title: '动能定理', formula: 'W=\\Delta E_k=\\tfrac12mv^2-\\tfrac12mv_0^2' });
       draw(ctx.progress);
     },

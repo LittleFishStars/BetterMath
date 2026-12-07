@@ -61,8 +61,7 @@ export function createViz() {
     }
 
     const pt = state.t;
-    const alpha2 = Math.min(1, pt / 0.8); // 第二个半波淡入
-    const alpha1 = Math.min(1, pt / 0.8);
+    const alpha = Math.min(1, pt / 0.8); // 半波淡入
 
     plot.clear();
     plot.axes({
@@ -88,7 +87,7 @@ export function createViz() {
       plot.curve((x) => rightWave(x, pt, C), {
         color: 'var(--bm-chart-line)',
         width: 2.6,
-        opacity: alpha1,
+        opacity: alpha,
       });
     }
     // 左行半波 f(x+ct)/2（蓝点线）
@@ -97,7 +96,7 @@ export function createViz() {
         color: 'var(--bm-accent)',
         width: 2.6,
         dash: '7 5',
-        opacity: alpha2,
+        opacity: alpha,
       });
     }
 
@@ -124,7 +123,7 @@ export function createViz() {
       });
     }
 
-    timeRead?.set(`t = ${pt.toFixed(2)}`);
+    timeRead?.set(`t = ${Number(pt.toFixed(2))}`);
   };
 
   return lesson({
@@ -133,8 +132,8 @@ export function createViz() {
     seconds: [2.6, 4.2, 4.0],
     captions: [
       '初始只在 $x=0$ 有一座波峰，虚线是 $t=0$ 的波形。',
-      '时间增大，峰劈成两半：$\\tfrac12 f(x-ct)$ 向右、$\\tfrac12 f(x+ct)$ 向左。',
-      '拖 $t$：两列半波各以速度 $c$ 沿特征线远去。',
+      '峰沿特征线 $x=ct$、$x=-ct$ 分成两半，越分越远。',
+      '拖滑杆看时间 $t$：两列半波沿特征线分得越来越开。',
     ],
     pauseAtSegments: [1, 2],
     columns: 1,
@@ -158,7 +157,7 @@ export function createViz() {
 
       slider(host, {
         label: '时间 t', min: 0, max: TMAX, step: 0.05, value: 0,
-        format: (v) => `t = ${v.toFixed(2)}`,
+        format: (v) => `t = ${Number(v.toFixed(2))}`,
         onInput: (v) => {
           state.manual = true;
           state.t = v;

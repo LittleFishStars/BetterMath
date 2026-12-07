@@ -15,7 +15,6 @@ import { Plot } from '../kit/plot';
 import { card, hint, legend, readout, slider } from '../kit/panel';
 import { el } from '../svg';
 import {
-  TARGET_INTEGRAL,
   integralStep,
   layerAccum,
   layerMeasure,
@@ -98,21 +97,16 @@ export function createViz() {
     });
     p.curve(stairs, { color: 'var(--bm-chart-dot)', width: 2.2, opacity: 0.9 });
 
-    p.text(0.02, 1.07, `2^n = ${M} 层`, {
-      anchor: 'start',
-      size: 14,
-      color: 'var(--bm-fg-muted)',
-    });
     p.text(0.88, 0.9, 'y = √x', {
       anchor: 'start',
-      size: 16,
+      size: 14,
       italic: true,
       color: 'var(--bm-fg-default)',
     });
 
     readN?.set(`${M}`);
-    readArea?.set(integralStep(n).toFixed(4));
-    readDeficit?.set(stepDeficit(n).toFixed(4));
+    readArea?.set(integralStep(n).toFixed(2));
+    readDeficit?.set(stepDeficit(n).toFixed(3));
   };
 
   // ── 第二节：层饼公式 ────────────────────────────────────
@@ -169,15 +163,10 @@ export function createViz() {
       fill: 'var(--bm-chart-fill)',
       rx: 3,
     });
-    p.text(0.004, -0.24, `m{f ≥ t} = ${layerMeasure(cut).toFixed(3)}`, {
-      anchor: 'start',
-      size: 14,
-      color: 'var(--bm-fg-muted)',
-    });
 
     readT?.set(cut.toFixed(2));
-    readSlice?.set(layerMeasure(cut).toFixed(3));
-    readAccum?.set(layerAccum(cut).toFixed(3));
+    readSlice?.set(layerMeasure(cut).toFixed(2));
+    readAccum?.set(layerAccum(cut).toFixed(2));
   };
 
   return lesson(
@@ -203,10 +192,10 @@ export function createViz() {
       },
       mountPanel(host) {
         readN = readout(host, { label: '层数', value: '2' });
-        readArea = readout(host, { label: '∫φ_n', value: '0.3750' });
-        readDeficit = readout(host, { label: '还差（∫f − ∫φ_n）', value: '0.2917' });
-        readout(host, { label: '目标 ∫f', value: TARGET_INTEGRAL.toFixed(4) });
-        hint(host, '每一层的高度 $k/2^n$ 乘上它的测度，就是这一层的面积。');
+        readArea = readout(host, { label: '∫φ_n', value: '0.38' });
+        readDeficit = readout(host, { label: '还差（∫f − ∫φ_n）', value: '0.292' });
+        readout(host, { label: '目标 ∫f', value: '2/3' });
+        hint(host, '看暖色那块：层数越多，它越薄。');
         legend(host, [
           { color: 'var(--bm-chart-fill)', label: '已经算出的面积' },
           { color: 'var(--bm-chart-gap)', label: '还差的部分' },
@@ -232,9 +221,9 @@ export function createViz() {
       },
       mountPanel(host) {
         readT = readout(host, { label: '高度 t', value: '0.45' });
-        readSlice = readout(host, { label: '截面长度 m{f ≥ t}', value: '0.798' });
-        readAccum = readout(host, { label: '已累加 ∫₀ᵗ', value: '0.419' });
-        readout(host, { label: '累到 t = 1', value: TARGET_INTEGRAL.toFixed(4) });
+        readSlice = readout(host, { label: '截面长度 m{f ≥ t}', value: '0.80' });
+        readAccum = readout(host, { label: '已累加 ∫₀ᵗ', value: '0.42' });
+        readout(host, { label: '累到 t = 1', value: '2/3' });
         slider(host, {
           label: '高度 t',
           min: 0,
@@ -247,7 +236,7 @@ export function createViz() {
             drawLayers();
           },
         });
-        hint(host, '截面长度 $1-t^2$ 沿高度累加：$\\int_0^t(1-s^2)\\,ds=t-\\frac{t^3}{3}$。');
+        hint(host, '拖高度 $t$，看截面条变短、累加变大。');
         card(host, {
           title: '层饼公式',
           formula: '\\int f\\,dm=\\int_0^{\\infty} m\\{f\\ge t\\}\\,dt',

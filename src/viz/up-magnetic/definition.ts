@@ -215,7 +215,7 @@ export function createViz() {
         readV.node = readout(host, { label: '速度 v' });
         readF.node = readout(host, { label: '磁力 F' });
         readDot.node = readout(host, { label: '点积 v·F' });
-        hint(host, '换成正电荷，力方向整体翻转 —— 但始终垂直速度。');
+        hint(host, '点按切换电荷正负、拖速度方向 θ，看 F 箭头怎么转。');
         card(host, {
           title: '不做功',
           body: '力总与位移垂直，只拐弯、不加速。',
@@ -254,7 +254,7 @@ export function createViz() {
         readR.node = readout(host, { label: '半径 r' });
         readT.node = readout(host, { label: '周期 T' });
         readPos.node = readout(host, { label: '粒子位置' });
-        hint(host, '速率翻倍，半径也翻倍；周期 $T=2\\pi m/qB$ 与速率无关。');
+        hint(host, '拖速率 v，看圆轨道变大；周期 T 的读数是否跟着变？');
         card(host, {
           title: '回旋半径',
           body: '向心力由磁力提供：$qvB=mv^2/r$。',

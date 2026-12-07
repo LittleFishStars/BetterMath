@@ -115,7 +115,6 @@ export function createViz() {
   let terms = 4;
   let nRead: ReturnType<typeof readout> | null = null;
   let errRead: ReturnType<typeof readout> | null = null;
-  let warmErrRead: ReturnType<typeof readout> | null = null;
 
   const drawB = (t: number): void => {
     if (!plotB) return;
@@ -176,7 +175,6 @@ export function createViz() {
     nRead?.set(`N = ${n}（共 ${n + 1} 项）`);
     const e = seriesError(ROT, 1, n);
     errRead?.set(e < 1e-12 ? '0' : e.toExponential(1));
-    warmErrRead?.set(e > 0.05 ? '还差得多' : e > 1e-3 ? '开始贴合' : '已经贴合');
   };
 
   /* ───────────────────────── 第三节：特征值 → 形态 ───────────────────────── */
@@ -245,7 +243,7 @@ export function createViz() {
       seconds: [3.2, 5.0, 3.0],
       captions: [
         '实线是 $e^{At}x_0$，虚线是直接解方程 —— 两条轨道完全重合。',
-        '$e^{At}$ 的两个列向量就是 $A$ 的两列各自被「传输」到时刻 $t$ 的结果。',
+        '$e^{At}$ 的两列，就是基向量 $e_1,e_2$ 在时刻 $t$ 被送到的位置。',
         '所以解方程就是乘一个矩阵：$x(t)=e^{At}x_0$。',
       ],
       pauseAtSegments: [1],
@@ -291,7 +289,7 @@ export function createViz() {
             drawA(lastA);
           },
         });
-        hint(host, '特征根 $-1,-2$：两条轨道都螺旋着回到原点，因为两个特征值都是负的。');
+        hint(host, '拖初值 $y(0)$、$y\'(0)$，看矩阵轨道与直接解始终重合。');
         host.setAttribute('aria-live', 'polite');
       },
       update(t) {
@@ -330,7 +328,6 @@ export function createViz() {
         });
         nRead = readout(host, { label: '当前项数' });
         errRead = readout(host, { label: '部分和误差（暖色）' });
-        warmErrRead = readout(host, { label: '贴合程度' });
         slider(host, {
           label: '保留项数 N',
           min: 0,
@@ -342,7 +339,7 @@ export function createViz() {
             drawB(1);
           },
         });
-        hint(host, '偶数项补对角线的 $\\cos$，奇数项补反对角线的 $\\sin$ —— 实矩阵转出圆，是因为特征值是 $\\pm i$。');
+        hint(host, '拖保留项数 $N$，看列向量怎样一步步贴上单位圆。');
       },
       update(t) {
         drawB(t);
@@ -391,7 +388,7 @@ export function createViz() {
             drawC(1);
           },
         });
-        hint(host, '$\\tau<0$ 且 $\\Delta>0$ 才收敛；$\\tau=0$ 时是中心，对初值极其敏感。');
+        hint(host, '拖换一个矩阵，看鞍点、节点、中心、焦点怎样随特征值切换。');
       },
       update(t) {
         const { index } = phaseOf(t, ENDS_C);

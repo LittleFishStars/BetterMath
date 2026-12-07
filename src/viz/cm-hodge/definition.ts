@@ -60,7 +60,7 @@ export function createViz() {
   // ── 第一节：平面上的星算子 ──────────────────────────────
   let plotA: Plot | null = null;
   let lastA = 0;
-  const form: OneForm = { a: 1.1, b: 0.55 };
+  const form: OneForm = { a: 1.2, b: 0.5 };
   let readNorm: ReturnType<typeof readout> | null = null;
   let readSpacing: ReturnType<typeof readout> | null = null;
   let readWedge: ReturnType<typeof readout> | null = null;
@@ -124,16 +124,11 @@ export function createViz() {
         dash: '6 5',
         opacity: fade,
       });
-      plot.textAt(16, 26, '转两次回到反方向：⋆⋆ = −1', {
-        anchor: 'start',
-        size: 12,
-        color: 'var(--bm-fg-muted)',
-      });
     }
 
     readNorm?.set(`${fmt2(norm(w))}`);
     readSpacing?.set(`${fmt3(levelSpacing(w))}`);
-    readWedge?.set(`${fmt3(wedgeCoefficient(w))}（= |ω|²）`);
+    readWedge?.set(fmt3(wedgeCoefficient(w)));
   };
 
   // ── 第二节：环面上的拉普拉斯 ────────────────────────────
@@ -193,7 +188,7 @@ export function createViz() {
 
     // 探针：本征函数在那里的值，用来核对本征值
     const probe = torusPoint(PROBE_U, PROBE_V, TORUS_R, TORUS_r);
-    view.point(probe, { color: PALETTE.warm, radius: 5 });
+    view.point(probe, { color: PALETTE.accent, radius: 5 });
     view.label([probe[0], probe[1], probe[2] + 0.16], 'f', { size: 12 });
 
     view.end();
@@ -217,7 +212,7 @@ export function createViz() {
       intro: '1-形式是「等值线的密度」：等值线越密，它越大。星算子把它转 90°。',
       seconds: [3.4, 4.2, 3.6],
       captions: [
-        '$\omega=a\,dx+b\,dy$：等值线 $ax+by=c$ 的间距是 $1/|\omega|$。',
+        '一族等距直线就是 1-形式 $\omega=a\,dx+b\,dy$：相邻两条线的间距是 $1/|\omega|$。',
         '$\star\omega$ 就是 $\omega$ 转 90°：两者张成的平行四边形面积是 $|\omega|^2$。',
         '星算子是二维的自映射：$\star\star=-1$，1-形式送回 1-形式。',
       ],
@@ -261,11 +256,11 @@ export function createViz() {
         readNorm = readout(host, { label: '|ω|' });
         readSpacing = readout(host, { label: '等值线间距 1/|ω|' });
         readWedge = readout(host, { label: 'ω∧⋆ω 的系数' });
-        hint(host, '$n=2$ 时 $k=1$ 有 $n-k=k$，星算子把 1-形式送回 1-形式；$0$ 形式与 $2$ 形式互换。');
+        hint(host, '拖 $a$、$b$：$\star\omega$ 始终与 $\omega$ 垂直，张成的平行四边形面积就是 $|\omega|^2$。');
         card(host, {
           title: '星算子',
-          body: '把 $k$-形式送到 $n-k$-形式，并且 $\\omega\\wedge\\star\\omega=|\\omega|^2\\,\\mathrm{vol}$。',
-          formula: '\\star\\omega=\\omega\\ \text{转 }90°\\,(n=2)',
+          body: '平面上 $\star$ 就是把 1-形式转 $90°$，而且 $\star\star=-1$。',
+          formula: '\omega\wedge\star\omega=|\omega|^{2}\,\mathrm{vol}',
         });
       },
       update(t) {
@@ -330,7 +325,7 @@ export function createViz() {
         readNodes = readout(host, { label: '节线条数' });
         hint(
           host,
-          '$\\delta=-\\star d\\star$ 是 $d$ 的伴随，$d\\delta+\\delta d$ 就是拉普拉斯；数值与公式一致即证明算对了。',
+          '拖 $m$、$n$：节线把环面切成几格，右侧的本征值随之改变。',
         );
         card(host, {
           title: '拉普拉斯',

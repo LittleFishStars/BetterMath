@@ -81,7 +81,7 @@ export function createViz() {
     });
 
     readPB?.set(fmt(p, 2));
-    readCB?.set(fmt(c, 2));
+    readCB?.set(fmt(Math.log10(c), 2));
   };
 
   const sync = (t = lastT1): void => {
@@ -170,7 +170,7 @@ export function createViz() {
           onInput(value) { c = value; sync(); },
         });
         readPB = readout(host, { label: '斜率 = p', value: fmt(p, 2) });
-        readCB = readout(host, { label: '截距 = log C', value: fmt(c, 2) });
+        readCB = readout(host, { label: '截距 = log C', value: fmt(Math.log10(c), 2) });
         hint(host, '暖色线的斜率就是收敛阶；越陡，误差缩小得越快。');
         drawB();
       },

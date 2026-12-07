@@ -220,7 +220,7 @@ export function createViz() {
         });
         readSegA = readout(host, { label: '样条段数', value: '—' });
         readErrA = readout(host, { label: '最大误差', value: '—' });
-        hint(host, '对照的原函数是虚线；实线是插值结果，暖色是误差。');
+        hint(host, '虚线是原函数，实线是插值结果；看节点处的折角怎样被抹平。');
         drawA(0);
       },
       update(t) {

@@ -28,7 +28,6 @@ import {
   southChart,
   spherePoint,
   tangentBasis,
-  transition,
   unit,
   type V3,
 } from './math';
@@ -50,7 +49,6 @@ export function createViz() {
   let lastA = 0;
   const readNorth = { node: null as ReturnType<typeof readout> | null };
   const readSouth = { node: null as ReturnType<typeof readout> | null };
-  const readTrans = { node: null as ReturnType<typeof readout> | null };
 
   const pointAt = (t: number): { psi: number; phi: number } => {
     const { index, local } = phaseOf(t, TIMER_A.ends);
@@ -182,12 +180,8 @@ export function createViz() {
 
     const c1 = northChart(p);
     const c2 = southChart(p);
-    const w = transition(c1.u, c1.v);
     readNorth.node?.set(`(u, v) = (${fmt(c1.u)}, ${fmt(c1.v)})`);
     readSouth.node?.set(`(u′, v′) = (${fmt(c2.u)}, ${fmt(c2.v)})`);
-    readTrans.node?.set(
-      showSouth > 0.3 ? `反演给出 (${fmt(w.u)}, ${fmt(w.v)})` : '第二张卡还没出场',
-    );
   };
 
   // ── 第二节：切平面与向量场 ──────────────────────────────
@@ -291,14 +285,14 @@ export function createViz() {
         view.label(addV(loop.path[4], scaleV(boosted, 0.44)), '[X, Y]', { size: 12 });
       }
       readBracket.node?.set(
-        `ε = ${eps.toFixed(2)}，缺口 |·| = ${gapLen.toFixed(4)}（≈ ε²·|[X,Y]|）`,
+        `缺口 ≈ ${gapLen.toFixed(2)}（理论值 ε²·|[X,Y]|）`,
       );
     } else {
       readBracket.node?.set('沿 X、Y、−X、−Y 走一圈，回不到起点');
     }
 
     view.end();
-    readNormal.node?.set(`(x, y, z) = (${p[0].toFixed(2)}, ${p[1].toFixed(2)}, ${p[2].toFixed(2)})`);
+    readNormal.node?.set(`p = (${p[0].toFixed(2)}, ${p[1].toFixed(2)}, ${p[2].toFixed(2)})`);
   };
 
   // ── 第三节：单位分解 ────────────────────────────────────
@@ -364,11 +358,6 @@ export function createViz() {
         dash: '2 5',
         opacity: fadeSum,
       });
-      plot.text(0.06, 1.05, 'ψ_N + ψ_S ≡ 1', {
-        anchor: 'start',
-        size: 12,
-        color: 'var(--bm-fg-strong)',
-      });
     }
 
     // 探针：任意一点，两个函数至少一个非零
@@ -382,10 +371,9 @@ export function createViz() {
     plot.dot(probeZ, here.psiNorth, { r: 5, fill: 'var(--bm-chart-dot)' });
     plot.dot(probeZ, here.psiSouth, { r: 5, fill: 'var(--bm-chart-line)' });
     readPartition.node?.set(
-      `ψ_N = ${here.psiNorth.toFixed(2)}，ψ_S = ${here.psiSouth.toFixed(2)}，和 = 1`,
+      `ψ_N = ${here.psiNorth.toFixed(2)}，ψ_S = ${here.psiSouth.toFixed(2)}`
     );
 
-    void fadeSum;
   };
 
   return lesson(
@@ -394,8 +382,8 @@ export function createViz() {
       intro: '球面不是平的。球极投影能把它大部分压平，但总有一个点跑掉。',
       seconds: [3.6, 3.8, 4.2],
       captions: [
-        '从北极发出射线，穿过 $p$ 落到平面上 —— 这就是北卡的坐标。',
-        '$p$ 越靠近北极，坐标越大：北卡少了北极这一个点。',
+        '北卡把球面（除北极）压平：从北极发射线，穿过 $p$ 落到平面上。',
+        '$p$ 越靠近北极，北卡的坐标越大 —— 北极本身没有坐标。',
         '换南极再投一张卡，北极就有坐标了；重叠处靠反演换算。',
       ],
       pauseAtSegments: [0, 1],
@@ -421,8 +409,7 @@ export function createViz() {
       mountPanel(host) {
         readNorth.node = readout(host, { label: '北卡坐标 (u, v)' });
         readSouth.node = readout(host, { label: '南卡坐标 (u′, v′)' });
-        readTrans.node = readout(host, { label: '把北卡坐标反演一下' });
-        hint(host, '重叠处 $u^{\\prime}=\\dfrac{u}{u^2+v^2}$，$v^{\\prime}=\\dfrac{v}{u^2+v^2}$ —— 光滑地换算。');
+      hint(host, '拖到第三幕，看第二张卡从南极把北极接住。');
         card(host, {
           title: '一个 $n$ 维流形',
           body: '每点落在某张卡里，卡把那一块变成 $\\mathbb{R}^n$；卡与卡之间的换标是光滑的。',
@@ -505,8 +492,8 @@ export function createViz() {
       intro: '把局部做出来的东西拼成整体，靠的是一组和为 1 的函数。',
       seconds: [3.4, 3.6, 3.8],
       captions: [
-        '靠近南极时 $\\psi_N=1$，靠近北极时 $\\psi_N=0$：它只在自己那张卡里出力。',
-        '$\\psi_N$ 的支集不含北极，$\\psi_S$ 的支集不含南极 —— 正好各归一卡。',
+        '$\\psi_N$ 是北卡一侧的权重：靠南极时为 1，靠北极时为 0。',
+        '$\\psi_N$ 的非零区域（支集）不含北极，$\\psi_S$ 则不含南极 —— 正好各归一卡。',
         '两者加起来恒等于 1：每一点至少有一个函数非零，可以放心拼接。',
       ],
       pauseAtSegments: [0, 2],

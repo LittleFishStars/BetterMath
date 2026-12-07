@@ -17,7 +17,6 @@ import {
   apply,
   covectorDir,
   crossings,
-  formNorm,
   kernelDir,
   levelSegments,
   wedge,
@@ -44,7 +43,6 @@ export function createViz() {
   let readsA: {
     value: ReturnType<typeof readout>;
     crossed: ReturnType<typeof readout>;
-    norm: ReturnType<typeof readout>;
   } | null = null;
 
   const drawForm = (t: number): void => {
@@ -136,7 +134,6 @@ export function createViz() {
     const crossed = Math.floor(Math.abs(value));
     readsA?.value.set(fmt(value));
     readsA?.crossed.set(`${crossed} 条`);
-    readsA?.norm.set(fmt(formNorm(OMEGA)));
   };
 
   // ── 第二节：2-形式是有向面积 ────────────────────────────
@@ -145,7 +142,6 @@ export function createViz() {
   let readsB: {
     det: ReturnType<typeof readout>;
     sign: ReturnType<typeof readout>;
-    swap: ReturnType<typeof readout>;
   } | null = null;
 
   const drawArea = (): void => {
@@ -154,8 +150,6 @@ export function createViz() {
     const v: V2 = [1.5 * Math.cos(angles.v), 1.5 * Math.sin(angles.v)];
     const w: V2 = [1.5 * Math.cos(angles.w), 1.5 * Math.sin(angles.w)];
     const det = wedge(v, w);
-    const swapped = wedge(w, v);
-
     plot.clear();
     plot.axes({ xLabel: 'x', yLabel: 'y', grid: false, xTicks: 4, yTicks: 4 });
 
@@ -180,7 +174,6 @@ export function createViz() {
     const sign = Math.abs(det) < 1e-3 ? 0 : Math.sign(det);
     readsB?.det.set(fmt(det));
     readsB?.sign.set(sign === 0 ? '共线：面积为 0' : sign > 0 ? '逆时针（正）' : '顺时针（负）');
-    readsB?.swap.set(fmt(swapped));
 
     if (Math.abs(det) < 1e-3) {
       plot.text(0, -0.36, 'v ∥ w，平行四边形退化成一条线', {
@@ -197,7 +190,7 @@ export function createViz() {
       intro: '余向量不是箭头，而是一族线：它数的是「跨过几条」。',
       seconds: [2.6, 3.2, 3.8],
       captions: [
-        '1-形式 $\\omega=dx+0.65\\,dy$ 就是这族等距的等高线。',
+        '这族等距直线就是 1-形式 $\\omega=dx+0.5\\,dy$：每一条线对应一个读数。',
         '向量跨过几条线，$\\omega(v)$ 就是几 —— 这是个线性读数。',
         '法向上读数最大，核方向上归零 —— 中间连续变化。',
       ],
@@ -217,14 +210,13 @@ export function createViz() {
         readsA = {
           value: readout(host, { label: 'ω(v)' }),
           crossed: readout(host, { label: '跨过的线' }),
-          norm: readout(host, { label: '|ω|' }),
         };
         card(host, {
           title: '余向量',
           body: '1-形式住在切空间的对偶里：它把向量线性地送到数，自己没有「方向」，只有密度。',
           formula: '\\omega(v)=a\\,v_x+b\\,v_y',
         });
-        hint(host, '相邻两条线间距 $1/|\\omega|$。单位向量读数最大就是 $|\\omega|$；这里 $v$ 长 2.2，所以读数最大 $2.2|\\omega|$。');
+        hint(host, '看 $v$ 上的交点：个数就是读数；第三幕留意它转向法向时读数最大、转到核方向归零。');
       },
       update(t) {
         drawForm(t);
@@ -233,7 +225,7 @@ export function createViz() {
     {
       title: '2-形式：有向面积',
       intro: '把两个向量交给 $dx\\wedge dy$，它回一个带符号的面积。',
-      captions: ['拖两个向量：共线时面积为 0，越过就变号。'],
+      captions: ['两个向量张成的有向面积 —— 拖它们：共线时为 0，越过就变号。'],
       columns: 1,
       mountFigure(host) {
         plotB = new Plot(host, {
@@ -247,9 +239,8 @@ export function createViz() {
       },
       mountPanel(host) {
         readsB = {
-          det: readout(host, { label: 'dx∧dy(v, w)' }),
+          det: readout(host, { label: '有向面积' }),
           sign: readout(host, { label: '定向' }),
-          swap: readout(host, { label: '交换后 (w, v)' }),
         };
         slider(host, {
           label: 'v 的角度',

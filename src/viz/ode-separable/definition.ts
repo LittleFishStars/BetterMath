@@ -229,7 +229,7 @@ export function createViz() {
         },
       });
 
-      hint(host, '除以 $y$ 的前提是 $y \\ne 0$；$y \\equiv 0$ 代入原方程也成立，必须单独补上。');
+      hint(host, '拖初值 $y_0$，看左右两个积分读数怎样同步增长；再留意那条被除掉的 $y\equiv0$。');
     },
     update(t) {
       lastT = t;

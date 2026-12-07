@@ -72,7 +72,6 @@ export function createViz() {
   // ── 第一节：部分和 → 收敛圆 ────────────────────────────
   let plotA: Plot | null = null;
   const readN = { node: null as ReturnType<typeof readout> | null };
-  const readBoundary = { node: null as ReturnType<typeof readout> | null };
 
   const drawA = (t: number): void => {
     const plot = plotA;
@@ -141,7 +140,6 @@ export function createViz() {
     }
 
     readN.node?.set(String(terms));
-    readBoundary.node?.set(`R = ${radiusLabel(r)}`);
     plot.text(-2.2, 2.0, `Σ zⁿ，前 ${terms} 项`, {
       anchor: 'start',
       size: 12,
@@ -234,7 +232,6 @@ export function createViz() {
       },
       mountPanel(host) {
         readN.node = readout(host, { label: '当前项数 N' });
-        readBoundary.node = readout(host, { label: '收敛半径' });
         hint(host, '虚线是 $|z|=R$。圆内的点越加越稳，圆外的点越加越跑。');
         card(host, {
           title: '收敛半径',
@@ -271,7 +268,7 @@ export function createViz() {
         hint(host, '把探针拖过虚线，部分和会从「稳」变成「跑」。');
         card(host, {
           title: '五个例子',
-          body: '$\\sum z^n$、$\\sum z^n/n^2$ 的半径都是 1；$\\sum z^n/2^n$ 是 2；$\\sum z^n/n!$ 是 $\\infty$；$\\sum n!z^n$ 是 0。',
+          body: '五个例子中，只有 $1/n!$ 与 $n!$ 的半径会跑到 $\\infty$ 与 $0$。',
         });
         slider(host, {
           label: '级数',

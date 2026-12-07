@@ -88,7 +88,8 @@ function buildSectionA(host: HTMLElement): SectionA {
         y1: ay(i * 0.4),
         x2: A_X1,
         y2: ay(i * 0.4),
-        stroke: 'rgba(90, 107, 130, 0.10)',
+        stroke: 'var(--bm-chart-axis)',
+        opacity: 0.1,
         'stroke-width': 1,
       }),
     );
@@ -156,11 +157,11 @@ function drawSectionA(sec: SectionA, t: number): void {
       y1: ay(0),
       x2: ax(x0 + head),
       y2: ay(head),
-      stroke: 'rgba(28, 111, 196, 0.28)',
+      stroke: 'var(--bm-accent)',
       'stroke-width': 1,
       'stroke-linecap': 'round',
     });
-    line.setAttribute('opacity', String(visible * (0.5 + 0.5 * Math.sin(i))));
+    line.setAttribute('opacity', String(visible * (0.5 + 0.5 * Math.sin(i)) * 0.28));
     sec.curves.append(line);
   });
 
@@ -177,7 +178,7 @@ function drawSectionA(sec: SectionA, t: number): void {
   );
   sec.slide.setAttribute('opacity', '1');
 
-  sec.readoutEl.textContent = `y = ${y.toFixed(2)} · 剖面 = φ(x − y)`;
+  sec.readoutEl.textContent = `y = ${Number(y.toFixed(2))} · 剖面 = φ(x − y)`;
 }
 
 /* ────────────────────────── 第二节：拟线性方程 ────────────────────────── */
@@ -218,7 +219,8 @@ function buildSectionB(host: HTMLElement): SectionB {
         y1: bt((i * B_TMAX) / 5),
         x2: B_X1,
         y2: bt((i * B_TMAX) / 5),
-        stroke: 'rgba(90, 107, 130, 0.10)',
+        stroke: 'var(--bm-chart-axis)',
+        opacity: 0.1,
         'stroke-width': 1,
       }),
     );
@@ -301,11 +303,11 @@ function drawSectionB(sec: SectionB, t: number): void {
       y1: bt(0),
       x2: bx(x1),
       y2: bt(tEnd),
-      stroke: 'rgba(28, 111, 196, 0.30)',
+      stroke: 'var(--bm-accent)',
       'stroke-width': 1.1,
       'stroke-linecap': 'round',
     });
-    line.setAttribute('opacity', String(0.35 + 0.35 * Math.cos(i)));
+    line.setAttribute('opacity', String((0.35 + 0.35 * Math.cos(i)) * 0.3));
     sec.lines.append(line);
   });
 
@@ -355,8 +357,8 @@ function drawSectionB(sec: SectionB, t: number): void {
 
   sec.readoutEl.textContent =
     pos === null
-      ? `t = ${time.toFixed(2)} · 特征线尚未交叉`
-      : `t = ${time.toFixed(2)} · 激波在 x = ${pos.toFixed(2)}`;
+      ? `t = ${Number(time.toFixed(2))} · 特征线尚未交叉`
+      : `t = ${Number(time.toFixed(2))} · 激波在 x = ${pos.toFixed(2)}`;
 }
 
 /* ────────────────────────── 页面 ────────────────────────── */
@@ -375,7 +377,7 @@ export function createViz() {
     drawSectionA(secA, lastTA);
     const { index, local } = phaseOf(lastTA, TIMER_A.ends);
     const y = index <= 0 ? 0 : index === 1 ? easeInOutCubic(local) * 0.8 : lerp(0.8, 1.6, easeInOutCubic(local));
-    readA?.set(`u(x, y) = φ(x − ${y.toFixed(2)})`);
+    readA?.set(`u(x, y) = φ(x − ${Number(y.toFixed(2))})`);
   };
 
   const redrawB = (): void => {
@@ -391,7 +393,7 @@ export function createViz() {
             ? lerp(0.9, 1.4, easeInOutCubic(local))
             : lerp(1.4, 2.2, easeInOutCubic(local));
     const pos = shockPosition(time);
-    readB?.set(pos === null ? `t = ${time.toFixed(2)}（未激波）` : `t = ${time.toFixed(2)}，x_s = ${pos.toFixed(2)}`);
+    readB?.set(pos === null ? `t = ${Number(time.toFixed(2))}（未激波）` : `t = ${Number(time.toFixed(2))}，x_s = ${pos.toFixed(2)}`);
   };
 
   return lesson(
@@ -419,7 +421,7 @@ export function createViz() {
           formula: 'u(s+\\tau,\\tau)=\\varphi(s)',
         });
         readA = readout(host, { label: '当前解' });
-        hint(host, '特征线族是 $y=x-s$；每条线上 $u$ 是常数。');
+        hint(host, '看特征线：每条线上剖面的高度都不变。');
       },
       update(t) {
         lastTA = t;
@@ -452,7 +454,7 @@ export function createViz() {
           formula: 'x=\\xi+\\varphi(\\xi)\\,t,\\quad u=\\varphi(\\xi)',
         });
         readB = readout(host, { label: '当前时刻' });
-        hint(host, `激波时间 $t_s=-1/\\min\\varphi'\\approx${SHOCK_TIME.toFixed(2)}$。`);
+        hint(host, '看特征线在右侧怎么追尾交叉，交叉处就是激波。');
       },
       update(t) {
         lastTB = t;

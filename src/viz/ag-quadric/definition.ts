@@ -72,7 +72,7 @@ export function createViz() {
       scene.curve(tracePoints(z0, trace.radius), { color: PALETTE.line, width: 3 });
       if (trace.radius > 0.06) {
         scene.label([trace.radius, 0, z0], `r=${fmt(trace.radius, 2)}`, {
-          color: PALETTE.line, size: 13,
+          color: PALETTE.line, size: 12,
         });
       }
     }
@@ -81,11 +81,11 @@ export function createViz() {
       [[-1.85, -1.85, z0], [1.85, -1.85, z0], [1.85, 1.85, z0], [-1.85, 1.85, z0]],
       { fill: PALETTE.accent, alpha: 0, outline: PALETTE.muted, outlineDash: '5 4', outlineAlpha: 0.55 },
     );
-    scene.label([0, 0, z0 + 0.1], `z=${fmt(z0, 2)}`, { color: PALETTE.muted, size: 12 });
+    scene.label([0, 0, z0 + 0.1], `z=${fmt(z0, 1)}`, { color: PALETTE.muted, size: 12 });
     traceRead?.set(
       trace.kind === 'none'
         ? '此处无截线'
-        : `x²+y²=${fmt(1 / (trace.radius * trace.radius || Infinity), 2)}`,
+        : `x²+y²=${fmt(trace.radius * trace.radius, 2)}`,
     );
     scene.end();
   };
@@ -119,16 +119,16 @@ export function createViz() {
         label: '截面高度 z₀',
         min: -1.6,
         max: 1.6,
-        step: 0.05,
+        step: 0.1,
         value: z0,
-        format: (v) => fmt(v, 2),
+        format: (v) => fmt(v, 1),
         onInput(value) {
           z0 = value;
           draw();
         },
       });
       traceRead = readout(host, { label: '截线方程', hint: '半轴 r 标在图上' });
-      hint(host, '椭球：$x^2+y^2=1-z_0^2$；单叶：$x^2+y^2=1+z_0^2$；双叶：$x^2+y^2=z_0^2-1$。');
+      hint(host, '拖截面高度 $z_0$：看截线变大、变小，还是整圈消失。');
     },
     update() {
       draw();

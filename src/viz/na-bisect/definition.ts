@@ -223,7 +223,7 @@ export function createViz() {
       captions: [
         '从 $(x_0,x_0)$ 出发，水平碰到曲线、竖直落回对角线 —— 张成一张蛛网。',
         '蛛网一圈圈往里收，停在 $y=\\varphi(x)$ 与 $y=x$ 的交点 $x^*$。',
-        '收敛看 $|\\varphi\'(x^*)|=|−\\sin x^*|≈0.67<1$：误差每轮约乘 0.67。',
+        '收敛看 $|\\varphi\'(x^*)|=|-\\sin x^*|\\approx0.67<1$：误差每轮约乘 $0.67$。',
       ],
       pauseAtSegments: [0, 1],
       columns: 1,

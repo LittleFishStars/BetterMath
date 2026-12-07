@@ -24,7 +24,7 @@ const TIMER_A = timing([2.6, 3.4, 3.2]);
 const TIMER_C = timing([2.4, 3.4]);
 
 /** 第三节固定用这一组；它只做演示 */
-const GLUE_A = 0.15;
+const GLUE_A = 0.2;
 const GLUE_W = 0.5;
 
 const fmt = (v: number): string => (Math.abs(v) < 5e-4 ? '0' : v.toFixed(2));
@@ -39,7 +39,7 @@ export function createViz() {
 
     // 第二幕起切换成光滑截断；第三幕再把支集宽度动画放大
     const toSmooth = index === 0 ? 0 : index === 1 ? smoothstep(0.05, 0.55, local) : 1;
-    const w = index < 2 ? 0.55 : 0.55 + 0.6 * smoothstep(0.05, 0.9, local);
+    const w = index < 2 ? 0.5 : 0.5 + 0.5 * smoothstep(0.05, 0.9, local);
     const psi = (x: number): number => bump(x / w);
     const smoothCut = (x: number): number => F(x) * psi(x);
 
@@ -101,7 +101,7 @@ export function createViz() {
       });
       plot.text(-w - 0.1, 0.92, 'ψ', {
         anchor: 'end',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
     }
@@ -127,10 +127,8 @@ export function createViz() {
 
   // ── 第二节：单位分解 ────────────────────────────────────
   let plotB: Plot | null = null;
-  const params = { a: 0.15, w: 0.5 };
+  const params = { a: 0.2, w: 0.5 };
   let readsB: {
-    sum: ReturnType<typeof readout>;
-    gap: ReturnType<typeof readout>;
     band: ReturnType<typeof readout>;
   } | null = null;
 
@@ -143,9 +141,9 @@ export function createViz() {
     plot.axes({ xLabel: 'x', yLabel: '权重', grid: false, xTicks: 6, yTicks: 3 });
 
     // 重叠区：两条权重都非零的那一段
-    plot.rect(a - w, Y_DOMAIN[0], 2 * w, Y_DOMAIN[1] - Y_DOMAIN[0], {
+    plot.rect(a - w, 0, 2 * w, 1, {
       fill: 'var(--bm-chart-area)',
-      opacity: 0.75,
+      opacity: 0.6,
       rx: 0,
     });
 
@@ -163,24 +161,10 @@ export function createViz() {
       width: 1.2,
       dash: '3 5',
     });
+    plot.text(a - w - 0.08, 0.55, 'φ₁', { anchor: 'end', size: 12, color: 'var(--bm-fg-default)' });
+    plot.text(a + w + 0.08, 0.5, 'φ₂', { anchor: 'start', size: 12, color: 'var(--bm-fg-muted)' });
 
-    plot.text(a - w - 0.08, 0.55, 'φ₁', { anchor: 'end', size: 14, color: 'var(--bm-fg-default)' });
-    plot.text(a + w + 0.08, 0.5, 'φ₂', { anchor: 'start', size: 14, color: 'var(--bm-fg-muted)' });
-    plot.text(X_DOMAIN[1] - 0.1, 1.08, 'φ₁ + φ₂ = 1', {
-      anchor: 'end',
-      size: 12,
-      color: 'var(--bm-fg-muted)',
-    });
-
-    // 读数与图形同源：都走 weights()
-    let worst = 0;
-    for (let i = 0; i <= 200; i += 1) {
-      const x = X_DOMAIN[0] + ((X_DOMAIN[1] - X_DOMAIN[0]) * i) / 200;
-      const at = weights(x, a, w);
-      worst = Math.max(worst, Math.abs(at.phi1 + at.phi2 - 1));
-    }
-    readsB?.sum.set('1.000');
-    readsB?.gap.set(`< ${Math.max(1e-12, worst).toExponential(0)}`);
+    // 读数与图形同源：重叠区两端就是 a ± w
     readsB?.band.set(`[${fmt(a - w)}, ${fmt(a + w)}]`);
   };
 
@@ -266,7 +250,7 @@ export function createViz() {
           body: '支集落在 $(-1,1)$ 里，端点处所有阶导数都是 0 —— 所以乘上去不露痕迹。',
           formula: '\\psi(x)=\\begin{cases}e^{-1/(1-x^{2})} & |x|<1\\\\ 0 & |x|\\ge 1\\end{cases}',
         });
-        hint(host, '端点跳一下就断了光滑性；$\\psi$ 在每个点都无穷次可微。');
+        hint(host, '拖进度条到第三幕：$\\psi$ 的支集收窄，端点仍旧平滑。');
       },
       update(t) {
         const { index, local } = phaseOf(t, TIMER_A.ends);
@@ -284,8 +268,6 @@ export function createViz() {
       },
       mountPanel(host) {
         readsB = {
-          sum: readout(host, { label: 'φ₁ + φ₂（横扫全轴）', value: '1.000' }),
-          gap: readout(host, { label: '与 1 的最大偏差' }),
           band: readout(host, { label: '重叠区' }),
         };
         slider(host, {
@@ -311,6 +293,7 @@ export function createViz() {
           },
         });
         hint(host, '$\\varphi_1$ 的支集落在 $(-\\infty, a+w)$ 里，$\\varphi_2$ 落在 $(a-w, \\infty)$ 里。');
+        hint(host, '拖滑杆换 $a$、$w$，盯住 $y=1$ 的虚线与「重叠区」读数。');
       },
       update() {
         drawB();
@@ -335,7 +318,7 @@ export function createViz() {
           body: '每一项只在自己那块开集里非零，加起来却是处处有定义的 $f$。',
           formula: 'f=\\sum_i \\varphi_i f_i,\\qquad \\sum_i \\varphi_i \\equiv 1',
         });
-        hint(host, '重叠区里 $f_1=f_2$、$\\varphi_1+\\varphi_2=1$，所以和恰好等于公共值。');
+        hint(host, '停在第二幕：看接缝正好落在重叠区 $[a-w,\ a+w]$ 里。');
       },
       update(t) {
         const { index, local } = phaseOf(t, TIMER_C.ends);

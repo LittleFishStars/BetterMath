@@ -38,8 +38,8 @@ export function createViz() {
   // ── 第一节：两块坐标系里的同一块面积 ────────────────────
   let left: Plot | null = null;
   let right: Plot | null = null;
-  let leftRead: ReturnType<typeof readout> | null = null;
-  let rightRead: ReturnType<typeof readout> | null = null;
+  let readArea: ReturnType<typeof readout> | null = null;
+
 
   const drawStrips = (t: number): void => {
     const lp = left;
@@ -88,33 +88,15 @@ export function createViz() {
     rp.curve(g, { from: 0, to: U_LIMIT, color: 'var(--bm-chart-line)', width: 2.6, opacity: appear });
 
     // 幕 2：两边各写一个数，相等
-    const labA = index >= 2 ? smoothstep(0.05, 0.45, local) : 0;
-    if (labA > 0.01) {
-      const value = exactArea(X_LIMIT).toFixed(3);
-      lp.text(0.06, 1.36, `面积 = ${value}`, {
-        anchor: 'start',
-        size: 12,
-        color: 'var(--bm-fg-strong)',
-      });
-      rp.text(0.06, 1.03, `面积 = ${value}`, {
-        anchor: 'start',
-        size: 12,
-        color: 'var(--bm-fg-strong)',
-      });
-    }
+    // 幕 2：两边算出来是同一个数
+    readArea?.set(index >= 2 ? `≈ ${exactArea(X_LIMIT).toFixed(2)}` : '—');
 
-    leftRead?.set(exactArea(X_LIMIT).toFixed(3));
-    rightRead?.set(exactArea(X_LIMIT).toFixed(3));
   };
 
   // ── 第二节：矩形被曲线切开 ──────────────────────────────
   let young: Plot | null = null;
-  let youngReads: {
-    rect: ReturnType<typeof readout>;
-    a: ReturnType<typeof readout>;
-    b: ReturnType<typeof readout>;
-    res: ReturnType<typeof readout>;
-  } | null = null;
+  let readRes: ReturnType<typeof readout> | null = null;
+
   let lastT = 0;
   const params = { a: 2 };
 
@@ -190,23 +172,21 @@ export function createViz() {
       });
     }
 
-    youngReads?.rect.set(rectangleArea(a).toFixed(3));
-    youngReads?.a.set(logArea(a).toFixed(3));
-    youngReads?.b.set(expArea(a).toFixed(3));
     const res = splitResidual(a);
-    youngReads?.res.set(Math.abs(res) < 1e-12 ? '≈ 0' : res.toExponential(1));
+    readRes?.set(Math.abs(res) < 1e-12 ? '≈ 0' : res.toExponential(1));
+
   };
 
   return lesson(
     {
       title: '换元：把坐标拉一拉',
-      intro:
-        '同一块面积，可以按 x 记账，也可以按 u = x² 记账 —— 换元就是换一本账本。',
+      intro: '同一块面积，换一本账来记 —— 这就是换元。',
       seconds: SECONDS,
       captions: [
         '这块面积是 $\\int_0^{1.2} 2x\\cos(x^2)\\,dx$，直接积并不顺手。',
         '令 $u=x^2$：一条条的宽被拉成 $2x$ 倍，高就压成 $1/(2x)$ 倍，面积不变。',
-        '两边加起来都是 0.991 —— 换元只是把同一块面积换了个坐标记。',
+        '左右两边算出来是同一个数 —— 换元只是换了个坐标记账。',
+
       ],
       pauseAtSegments: [0],
       columns: 1,
@@ -238,13 +218,12 @@ export function createViz() {
       },
       mountPanel(host) {
         card(host, {
-          title: '换元公式',
-          body: '左边按 $x$ 记账，右边按 $u=\\varphi(x)$ 记账。',
-          formula: '\\int f(x)\\,dx=\\int f(\\varphi(u))\\,\\varphi\'(u)\\,du',
+          title: '换元',
+          body: '令 $u=x^2$：左图按 $x$ 记账，右图按 $u$ 记账。',
         });
-        leftRead = readout(host, { label: '左侧面积 ∫f(x)dx' });
-        rightRead = readout(host, { label: '右侧面积 ∫g(u)du' });
-        hint(host, '$u=x^2$ 时每条的宽变成 $2x$ 倍、高变成 $\\frac{1}{2x}$ 倍，乘积不变。');
+        readArea = readout(host, { label: '同一块面积', value: '—' });
+        hint(host, '逐条高亮：看同一条在左图的宽、右图的宽怎么变。');
+
         drawStrips(0);
       },
       update(t) {
@@ -253,12 +232,14 @@ export function createViz() {
     },
     {
       title: '分部积分：切一刀',
-      intro: '矩形 a·ln a 被 y = ln x 切成两块，两块面积之和就是矩形。',
+      intro: '一块矩形被曲线切成两份，拼回去就是一道积分题。',
+
       seconds: SECONDS,
       captions: [
         '先立一个矩形：宽 $a$、高 $\\ln a$，面积 $a\\ln a$。',
-        '曲线 $y=\\ln x$ 把它切成两块：曲线下、曲线左。',
-        '两块拼起来正好是矩形，移项就得到 $\\int\\ln x\\,dx=x\\ln x-x+C$。',
+        '曲线 $y=\\ln x$ 把它切成两块：曲线下那块是 $A$，曲线左那块是 $B$。',
+
+        '$A+B$ 恰好铺满矩形，移项即是分部积分。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -272,12 +253,8 @@ export function createViz() {
         drawYoung(0);
       },
       mountPanel(host, ctx) {
-        youngReads = {
-          rect: readout(host, { label: '矩形 a·ln a' }),
-          a: readout(host, { label: 'A = ∫₁^a ln x dx' }),
-          b: readout(host, { label: 'B = ∫₀^{ln a} e^y dy' }),
-          res: readout(host, { label: 'A + B − 矩形' }),
-        };
+        readRes = readout(host, { label: 'A + B − 矩形', value: '≈ 0' });
+
 
         slider(host, {
           label: '矩形宽 a',
@@ -298,10 +275,10 @@ export function createViz() {
 
         card(host, {
           title: '分部积分',
-          body: '$u$、$v$ 是两块面积的边，移项就是分部积分。',
-          formula: '\\int u\\,dv=uv-\\int v\\,du',
+          formula: '\\int\\ln x\\,\\mathrm{d}x=x\\ln x-x+C',
         });
-        hint(host, 'A 是曲线下那块，B 是曲线左那块；曲线把矩形切得严丝合缝。');
+        hint(host, '拖 $a$：两块面积跟着变，$A+B$ 始终等于矩形。');
+
         drawYoung(0);
       },
       update(t) {

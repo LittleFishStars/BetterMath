@@ -89,10 +89,8 @@ export function createViz() {
   // ── 第二节：有效数字决定误差上界 ─────────────────────────
   let plotB: Plot | null = null;
   let userK = 4;
-  let readBK: ReturnType<typeof readout> | null = null;
   let readErrB: ReturnType<typeof readout> | null = null;
   let readBound: ReturnType<typeof readout> | null = null;
-  let readDig: ReturnType<typeof readout> | null = null;
 
   const drawB = (t: number): void => {
     const plot = plotB;
@@ -134,10 +132,8 @@ export function createViz() {
       plot.dot(TRUE + bound, 0.06, { r: 4, fill: 'var(--bm-accent)', opacity: a });
     }
 
-    readBK?.set(`${userK}`);
     readErrB?.set(err.toExponential(1));
     readBound?.set(`${bound.toExponential(1)}`);
-    readDig?.set(`${userK}`);
   };
 
   return lesson(
@@ -148,7 +144,7 @@ export function createViz() {
       captions: [
         '机器里存的是 $\\mathrm{fl}(x)$，它与 $1/3$ 差着一个舍入误差。',
         '误差就是图中那道暖色，绝对误差 $|\\Delta|$ 看得见。',
-        '误差模型 $\\mathrm{fl}(x)=x(1+\\delta)$，$|\\delta|$ 不超过机器精度。',
+        '位数越多，暖色越短 —— 存下来的数就越贴近真值。',
       ],
       pauseAtSegments: [0],
       columns: 1,
@@ -223,11 +219,9 @@ export function createViz() {
             else ctx.setProgress(ctx.progress);
           },
         });
-        readBK = readout(host, { label: '有效位数 k', value: '4' });
         readErrB = readout(host, { label: '实误差 |Δ|', value: '—' });
         readBound = readout(host, { label: '误差上界', value: '—' });
-        readDig = readout(host, { label: '相对误差上界', value: '—' });
-        hint(host, '$k$ 位有效数字时，误差不超过 $\\tfrac12\\cdot10^{1-k}$。');
+        hint(host, '拖动 $k$，看暖色误差是否始终落在蓝色上界之内。');
         drawB(0);
       },
       update(t) {

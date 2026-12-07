@@ -356,7 +356,7 @@ export function createViz() {
           { color: PALETTE.accentSoft, label: 'M 样本中位数' },
           { color: PALETTE.muted, label: 'x₁ 首个样本' },
         ]);
-        hint(host, '三种分布的左右位置一样（无偏），差别只在胖瘦；$x_1$ 的胖瘦与 $n$ 无关。');
+        hint(host, '拖 $n$，看三条分布重合在 $\\mu$、宽度收窄；$x_1$ 的宽度不变。');
       },
       update(t) {
         drawA(t);
@@ -445,7 +445,7 @@ export function createViz() {
           },
         });
         readTail = readout(host, { label: 'n = 100 时跑出容差的概率' });
-        hint(host, '对 $x_1$：$P=2(1-\\Phi(\\varepsilon/\\sigma))$，与 $n$ 无关；对 $\\bar x$：$\\varepsilon\\sqrt n/\\sigma$ 增大，概率被压向 0。');
+        hint(host, '拖 $\\varepsilon$ 与 $n$，看 $\\bar x$ 跑出容差的概率压向 0、$x_1$ 不变。');
       },
       update(t) {
         drawC(t);

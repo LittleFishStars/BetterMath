@@ -103,37 +103,31 @@ export function createViz() {
 
     // 曲线上的点 p 与两个读数
     plot.dot(px, py, { r: 5.5, fill: 'var(--bm-chart-dot)' });
-    plot.text(px + 0.22, py + 0.3, 'p', { anchor: 'start', size: 16, color: 'var(--bm-fg-strong)' });
+    plot.text(px + 0.22, py + 0.3, 'p', { anchor: 'start', size: 14, color: 'var(--bm-fg-strong)' });
 
     plot.dot(uClamped, 0, { r: 4.6, fill: 'var(--bm-accent)' });
-    plot.text(uClamped, -0.34, 'u', { size: 16, color: 'var(--bm-accent)' });
+    plot.text(uClamped, -0.34, 'u', { size: 14, color: 'var(--bm-accent)' });
     if (showSouth) {
       plot.dot(vClamped, 0, { r: 4.6, fill: 'var(--bm-fg-muted)' });
-      plot.text(vClamped, 0.42, 'v', { size: 16, color: 'var(--bm-fg-muted)' });
+      plot.text(vClamped, 0.42, 'v', { size: 14, color: 'var(--bm-fg-muted)' });
     }
 
     // u 越靠近极点越远：给它一个「跑向无穷」的提示
     if (Math.abs(u) > 3.4) {
       plot.text(uClamped, 0.64, 'u → ∞', {
         anchor: u > 0 ? 'end' : 'start',
-        size: 15,
+        size: 12,
         color: 'var(--bm-accent)',
       });
     }
     if (showSouth && Math.abs(v) > 3.4) {
       plot.text(vClamped, -0.74, 'v → ∞', {
         anchor: v > 0 ? 'end' : 'start',
-        size: 15,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
     }
 
-    if (index >= 1) {
-      plot.text(0, 2.15, `u·v = ${(u * v).toFixed(3)}`, {
-        size: 17,
-        color: 'var(--bm-fg-strong)',
-      });
-    }
 
     circleReads?.u.set(u.toFixed(2));
     circleReads?.v.set(v.toFixed(2));
@@ -228,10 +222,10 @@ export function createViz() {
     }
 
     scene.point([0, 0, 1], { color: PALETTE.muted, radius: 3 });
-    scene.label([0, 0, 1], 'N', { size: 13, color: PALETTE.muted });
+    scene.label([0, 0, 1], 'N', { size: 12, color: PALETTE.muted });
     if (showSouth) {
       scene.point([0, 0, -1], { color: PALETTE.muted, radius: 3 });
-      scene.label([0, 0, -1], 'S', { size: 13, color: PALETTE.muted });
+      scene.label([0, 0, -1], 'S', { size: 12, color: PALETTE.muted });
     }
 
     scene.point(p, { color: PALETTE.strong, radius: 4.5 });
@@ -286,7 +280,7 @@ export function createViz() {
           v: readout(host, { label: 'v（南极卡）' }),
           uv: readout(host, { label: 'u · v', hint: '恒等于 1：这就是转移映射 v = 1/u' }),
         };
-        hint(host, '重叠区是 $\\mathbb{R}\\setminus\\{0\\}$：$v=1/u$ 在那里光滑，所以两张卡相容。');
+        hint(host, '看 $p$ 逼近 $N$：$u→∞$，另一张卡的 $v→0$。');
         drawCircle(0);
       },
       update(t) {
@@ -332,7 +326,7 @@ export function createViz() {
             drawSphere(lastSphereT);
           },
         });
-        hint(host, 'z → 1 时北极卡失效、南极卡趋于 0；转折点就在 $|u|=|v|=1$ 的赤道上。');
+        hint(host, '拖 $z$：北极卡在 $z→1$ 失效，看另一张卡接上。');
         drawSphere(0);
       },
       update(t) {

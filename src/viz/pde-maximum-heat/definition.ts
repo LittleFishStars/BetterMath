@@ -29,7 +29,7 @@ const T_PHYS_MAX = 0.15;
 /** 第二节叠放的快照时刻 */
 const SNAPSHOTS = [0.0, 0.01, 0.03, 0.06, 0.1];
 
-const fmt = (v: number, d = 3): string => (Math.abs(v) < 5e-4 ? '0.000' : v.toFixed(d));
+const fmt = (v: number, d = 3): string => (Math.abs(v) < 5e-4 ? (0).toFixed(d) : v.toFixed(d));
 
 export function createViz() {
   let plot: Plot | null = null;
@@ -60,7 +60,7 @@ export function createViz() {
 
     // 初值最大值的水平参考线：暖色只作「上界」提示
     plotRef.segment([X_MIN, INITIAL_MAX], [X_MAX, INITIAL_MAX], {
-      color: 'var(--bm-chart-gap)',
+      color: 'var(--bm-chart-outline)',
       width: 1.6,
       dash: '6 4',
       opacity: 0.9,
@@ -68,7 +68,7 @@ export function createViz() {
     plotRef.textAt(plotRef.sx(0.02), plotRef.sy(INITIAL_MAX) - 8, 'max f = 1', {
       anchor: 'start',
       size: 11,
-      color: 'var(--bm-status-warning)',
+      color: 'var(--bm-fg-muted)',
     });
     // 下界 0
     plotRef.segment([X_MIN, INITIAL_MIN], [X_MAX, INITIAL_MIN], {
@@ -102,7 +102,7 @@ export function createViz() {
       plotRef.curve(live, { color: 'var(--bm-accent)', width: 3 });
       const peak = spatialMax(now);
       plotRef.dot(0.5, peak, { r: 4.5, fill: 'var(--bm-chart-dot)' });
-      plotRef.textAt(plotRef.sx(0.5) + 10, plotRef.sy(peak) - 8, `峰 ${fmt(peak)}`, {
+      plotRef.textAt(plotRef.sx(0.5) + 10, plotRef.sy(peak) - 8, `峰 ${fmt(peak, 2)}`, {
         anchor: 'start',
         size: 11,
         color: 'var(--bm-fg-muted)',
@@ -152,19 +152,19 @@ export function createViz() {
     plotRef.curve(trail, { color: 'var(--bm-accent)', width: 2, dash: '4 4' });
     plotRef.textAt(plotRef.sx(0.62), plotRef.sy(1.06), 'max u(x,t) 随 t 下降', {
       anchor: 'start',
-      size: 10,
+      size: 11,
       color: 'var(--bm-fg-muted)',
     });
 
     const peak = spatialMax(now);
     plotRef.dot(0.5, peak, { r: 4.5, fill: 'var(--bm-chart-dot)' });
-    plotRef.textAt(plotRef.sx(0.5) + 10, plotRef.sy(peak) - 8, `峰 ${fmt(peak)} ≤ 1`, {
+    plotRef.textAt(plotRef.sx(0.5) + 10, plotRef.sy(peak) - 8, `峰 ${fmt(peak, 2)} ≤ 1`, {
       anchor: 'start',
       size: 11,
       color: 'var(--bm-fg-muted)',
     });
 
-    readMax?.set(fmt(peak));
+    readMax?.set(fmt(peak, 2));
     readBound?.set(fmt(INITIAL_MAX, 0));
     timeSlider?.set(now);
   };
@@ -176,7 +176,7 @@ export function createViz() {
     captions: [
       '初值 $4x(1-x)$：峰在 $x=1/2$ 处，恰好为 $1$，两端钉死在 $0$。',
       '各时刻的温度曲线：峰一路往下走，从没越过 $1$。',
-      '极值原理：内部温度 $\le\max f$、$\ge\min f$，极值只出现在边界上。',
+      '内部温度始终夹在初值上下界之间，峰值随时间单调下降。',
     ],
     pauseAtSegments: [0, 1, 2],
     columns: 1,
@@ -203,7 +203,7 @@ export function createViz() {
         max: T_PHYS_MAX,
         step: 0.002,
         value: userTime,
-        format: (v) => v.toFixed(3),
+        format: (v) => String(Number(v.toFixed(3))),
         onInput: (v) => {
           userTime = v;
           if (ctx.progress < T_ENDS[1]) ctx.setProgress(T_ENDS[2]);
@@ -211,10 +211,10 @@ export function createViz() {
         },
       });
 
-      readMax = readout(host, { label: '当前 max u(x,t)', value: '1.000' });
+      readMax = readout(host, { label: '当前 max u(x,t)', value: '1.00' });
       readBound = readout(host, { label: '初值上界 max f', value: '1' });
 
-      hint(host, '若内部某点取到极值，它周围一圈的温度都不高于它，平均也就等于它 —— 只能处处相等。');
+      hint(host, '拖时间滑杆，看峰值单调下降、始终压在上界之下。');
     },
     update(t) {
       lastT = t;

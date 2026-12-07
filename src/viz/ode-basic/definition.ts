@@ -11,7 +11,7 @@ import { phaseOf, timing, lerp } from '../kit/anim';
 import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
 import { card, hint, readout, slider } from '../kit/panel';
-import { constantFromInitial, generalSolution, slope, solutionThrough, splitVisible, FAMILY_CONSTANTS } from './math';
+import { constantFromInitial, generalSolution, slope, splitVisible, FAMILY_CONSTANTS } from './math';
 
 const TIMER = timing([2.8, 4.6, 4.4]);
 const T_ENDS = TIMER.ends;
@@ -29,7 +29,6 @@ export function createViz() {
   let plot: Plot | null = null;
   let initial: [number, number] = [...INIT_DEFAULT] as [number, number];
   let readC: ReturnType<typeof readout> | null = null;
-  let readY: ReturnType<typeof readout> | null = null;
   let readSlope: ReturnType<typeof readout> | null = null;
   let lastT = 0;
   let dragging = false;
@@ -73,7 +72,7 @@ export function createViz() {
       }
       plot.text(X_MAX - 0.15, generalSolution(0, X_MAX - 0.15), 'y = x − 1', {
         anchor: 'end',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
     } else if (index === 1) {
@@ -103,8 +102,7 @@ export function createViz() {
       });
 
       readC?.set(c.toFixed(2));
-      // 解在初值处的值（应当正好等于 y0），以及该点的斜率 f(x0,y0)
-      readY?.set(solutionThrough(initial[0], initial[1], initial[0]).toFixed(2));
+      // 该点的斜率 f(x0,y0)
       readSlope?.set(slope(initial[0], initial[1]).toFixed(2));
     }
   };
@@ -115,7 +113,7 @@ export function createViz() {
     seconds: [2.8, 4.6, 4.4],
     captions: [
       '一条曲线 $y = x - 1$，代进去两边相等 —— 它是一个解。',
-      '换常数 $C$，曲线一条条冒出来：$y = Ce^{-x} + x - 1$ 就是通解。',
+      '换常数 $C$，曲线一条条冒出来 —— 这一整族就是通解。',
       '拖初值点：过它的曲线只有一条，常数 $C$ 被锁死。',
     ],
     pauseAtSegments: [1],
@@ -186,7 +184,6 @@ export function createViz() {
       });
 
       readC = readout(host, { label: '初值对应的常数 C', value: '—' });
-      readY = readout(host, { label: '初值处 y', value: '—' });
       readSlope = readout(host, { label: '初值处斜率 x − y', value: '—' });
 
       slider(host, {
@@ -204,7 +201,7 @@ export function createViz() {
         },
       });
 
-      hint(host, '初值 $y(x_0)=y_0$ 代回通解解出 $C=(y_0-x_0+1)e^{x_0}$；只要 $f$ 连续可微，解就唯一。');
+      hint(host, '在第三幕拖初值点或滑杆，看整族曲线怎样收拢到唯一一条。');
     },
     update(t) {
       lastT = t;

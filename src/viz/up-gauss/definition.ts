@@ -98,7 +98,7 @@ export function createViz() {
     // 一个量一个公式：E·S 恒等于 4π
     const E = fieldMagnitude(R);
     const S = sphereArea(R);
-    readE.node?.set(E.toFixed(3));
+    readE.node?.set(E.toFixed(2));
     readArea.node?.set(S.toFixed(2));
     readCap.node?.set(t < bA0 ? '—' : capFlux(alpha).toFixed(2));
     readFlux.node?.set(t < bA0 ? '—' : (E * S).toFixed(2));
@@ -190,7 +190,7 @@ export function createViz() {
         readArea.node = readout(host, { label: '球面积 S', hint: '$S=4\\pi R^2$' });
         readCap.node = readout(host, { label: '球冠通量' });
         readFlux.node = readout(host, { label: '整球通量 E·S' });
-        hint(host, '半径变大，场强变小、面积变大，乘积始终不变。');
+        hint(host, '拖球面半径 R，盯住 E、S 和 E·S 三个读数：谁变、谁不变。');
         card(host, {
           title: 'Gauss 定理',
           body: '闭合面的净通量只由面内电荷决定。',
@@ -229,7 +229,7 @@ export function createViz() {
         readInside.node = readout(host, { label: '面内电荷 $Q_{in}$' });
         readPair.node = readout(host, { label: '场线穿越' });
         readNet.node = readout(host, { label: '净通量 / 面内时' });
-        hint(host, '实心点穿出、空心点穿入；面外电荷两者数目相等。');
+        hint(host, '拖电荷偏移 d，数一数实心与空心交点是否成对。');
         card(host, {
           title: '结论',
           body: '面外电荷的贡献为零 —— 这正是 Gauss 定理好用的原因。',

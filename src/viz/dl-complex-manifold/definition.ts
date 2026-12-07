@@ -41,7 +41,7 @@ export function createViz() {
       const jv = applyJ(v);
       plot.arrow([0, 0], [v[0], v[1]], { color: 'var(--bm-accent)', width: 2.6, label: 'v' });
       plot.arrow([0, 0], [jv[0], jv[1]], { color: 'var(--bm-chart-outline)', width: 2, label: 'Jv' });
-      plot.text(0, 1.35, 'J² = −I', { size: 15, color: 'var(--bm-fg-strong)' });
+      plot.text(0, 1.35, 'J² = −I', { size: 14, color: 'var(--bm-fg-strong)' });
     } else {
       // 第二幕：依次转出四步，看到 J²v = −v
       const count = Math.min(4, Math.floor(local * 4.5));
@@ -65,7 +65,7 @@ export function createViz() {
     // 读数：J²v 与 −v 是否一致
     const j2v = applyJ(applyJ(v));
     const err = Math.hypot(j2v[0] + v[0], j2v[1] + v[1]);
-    readsA?.j2.set(err.toExponential(1));
+    readsA?.j2.set(err < 1e-12 ? '0' : err.toExponential(1));
   };
 
   // ── 第二节：全纯映射与 J 交换 ─────────────────────────────
@@ -111,7 +111,7 @@ export function createViz() {
 
     // 中间的映射箭头
     plot.arrow([-0.55, 0], [0.55, 0], { color: 'var(--bm-chart-outline)', width: 1.6, dash: '5 5' });
-    plot.text(0, 0.3, 'f', { size: 16, color: 'var(--bm-fg-muted)', italic: true });
+    plot.text(0, 0.3, 'f', { size: 14, color: 'var(--bm-fg-muted)', italic: true });
 
     // 域：一点 p 与切向量 v、Jv
     const p: V2 = [0.55, 0.3];
@@ -128,8 +128,8 @@ export function createViz() {
       width: 2,
       dash: '4 3',
     });
-    plot.text(...toWorld(-1, [p[0] + v[0] * 0.58, p[1] + v[1] * 0.58]), 'v', { size: 13, color: 'var(--bm-accent)' });
-    plot.text(...toWorld(-1, [p[0] + jv[0] * 0.58, p[1] + jv[1] * 0.58]), 'Jv', { size: 13, color: 'var(--bm-fg-muted)' });
+    plot.text(...toWorld(-1, [p[0] + v[0] * 0.58, p[1] + v[1] * 0.58]), 'v', { size: 12, color: 'var(--bm-accent)' });
+    plot.text(...toWorld(-1, [p[0] + jv[0] * 0.58, p[1] + jv[1] * 0.58]), 'Jv', { size: 12, color: 'var(--bm-fg-muted)' });
 
     // 像：F(p)、dF(v)、dF(Jv)
     const Fp = fSquared(p);
@@ -146,11 +146,12 @@ export function createViz() {
       width: 2,
       dash: '4 3',
     });
-    plot.text(...toWorld(1, [Fp[0] + dv[0] * 0.58, Fp[1] + dv[1] * 0.58]), 'dF·v', { size: 13, color: 'var(--bm-accent)' });
-    plot.text(...toWorld(1, [Fp[0] + djv[0] * 0.58, Fp[1] + djv[1] * 0.58]), 'dF·Jv', { size: 13, color: 'var(--bm-fg-muted)' });
+    plot.text(...toWorld(1, [Fp[0] + dv[0] * 0.58, Fp[1] + dv[1] * 0.58]), 'dF·v', { size: 12, color: 'var(--bm-accent)' });
+    plot.text(...toWorld(1, [Fp[0] + djv[0] * 0.58, Fp[1] + djv[1] * 0.58]), 'dF·Jv', { size: 12, color: 'var(--bm-fg-muted)' });
 
     const err = crError(p, v);
     readsB?.cr.set(err.toExponential(1));
+    readsB?.cr.set(err < 1e-12 ? '0' : err.toExponential(1));
   };
 
   return lesson(
@@ -159,7 +160,7 @@ export function createViz() {
       intro: '近复结构 $J$ 满足 $J^2=-I$：把切向量转 90°，转两次就是反向。',
       seconds: [3.2, 3.6],
       captions: [
-        '拖动 $\varphi$：$J$ 把 $v$ 旋转 90° 得到 $Jv$，两者垂直。',
+        '$J$ 把切向量 $v$ 转 90° 得到 $Jv$，两者垂直。',
         '连用四次 $J$：$v\\to Jv\\to J^2v=-v\\to J^3v$，转满一圈回到原点。',
       ],
       pauseAtSegments: [1],
@@ -177,8 +178,7 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '近复结构',
-          body: '在实坐标下，$J$ 就是旋转 $\\pi/2$，矩阵 $\\left(\\begin{smallmatrix}0&-1\\\\1&0\\end{smallmatrix}\\right)$。',
-          formula: 'J^2=-\\mathrm{id},\\qquad J=\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}',
+          body: '实坐标下 $J$ 就是「乘 i」：把切向量逆时针转 90°。',
         });
         readsA = {
           j2: readout(host, { label: '‖J²v + v‖', value: '0.0e+0' }),
@@ -195,7 +195,7 @@ export function createViz() {
             drawJ({ index: 0, local: 1 });
           },
         });
-        hint(host, '$J^2=-\\mathrm{id}$ 是近复结构的定义；复流形的切空间天生带着它。');
+        hint(host, '拖方向滑杆，看 $Jv$ 始终与 $v$ 垂直。');
       },
       update(_t, phase) {
         void _t;
@@ -226,8 +226,7 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: 'f(z) = z²',
-          body: '$F(x,y)=(x^2-y^2,\\ 2xy)$，雅可比 $\\left(\\begin{smallmatrix}2x&-2y\\\\2y&2x\\end{smallmatrix}\\right)$ 与 $J$ 交换。',
-          formula: 'dF\\circ J=J\\circ dF',
+          body: '$F(x,y)=(x^2-y^2, 2xy)$ 的雅可比与 $J$ 交换。',
         });
         readsB = {
           cr: readout(host, { label: '‖dF(Jv) − J(dF(v))‖', value: '0.0e+0' }),
@@ -244,7 +243,7 @@ export function createViz() {
             drawCR({ index: 1, local: 1 });
           },
         });
-        hint(host, '可积的近复结构由全纯坐标卡诱导；全纯映射的微分保持这个结构。');
+        hint(host, '拖方向滑杆，看左右两栏的像向量同步转动。');
       },
       update(_t, phase) {
         void _t;

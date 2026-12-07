@@ -323,7 +323,7 @@ export function createViz() {
         readLineA = readout(host, { label: '当前直线' });
         readSseA = readout(host, { label: '残差平方和 Q' });
         badgeA = badge(host, 'warm');
-        hint(host, '最小二乘解 $a\\approx0.83$、$b\\approx1.07$，$Q\\approx0.335$。');
+        hint(host, '盯住残差平方和 $Q$ 的读数，看它滑到最低（$a\\approx0.83$、$b\\approx1.07$）。');
         drawA(A_ENDS[1]);
       },
       update(t) {

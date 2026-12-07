@@ -76,7 +76,7 @@ export function createViz() {
 
     if (readSse) {
       const sse = residualSquares(DATA, line);
-      readSse.set(`${sse.toFixed(3)}`);
+      readSse.set(`≈ ${sse.toFixed(2)}`);
     }
   };
 
@@ -114,9 +114,9 @@ export function createViz() {
 
     const sse = residualSquares(DATA, line);
     const best = residualSquares(DATA, BEST);
-    if (freeSse) freeSse.set(`当前 ${sse.toFixed(3)}（最佳 ${best.toFixed(3)}）`);
+    if (freeSse) freeSse.set(`当前 ≈ ${sse.toFixed(2)}（最佳 ≈ ${best.toFixed(2)}）`);
     if (freeR2) {
-      freeR2.set(`${rSquared(DATA, line).toFixed(3)}`);
+      freeR2.set(`${rSquared(DATA, line).toFixed(2)}`);
     }
     if (sseBadge) {
       const ratio = best > 1e-9 ? sse / best : 1;
@@ -153,7 +153,7 @@ export function createViz() {
           formula: '\\min_{a,b}\\sum_{i=1}^{n}(y_i-a-bx_i)^2',
         });
         readSse = readout(host, { label: '残差平方和 ‖r‖²' });
-        hint(host, '残差 $r_i = y_i - (a+bx_i)$ 是「竖直」的，不是垂直距离。');
+        hint(host, '盯住琥珀色竖线：每条就是一个点的残差，平方和要最小。');
         draw(0);
       },
       update(t) {
@@ -205,7 +205,7 @@ export function createViz() {
         });
         host.append(bestBtn);
 
-        hint(host, '最佳解 a = 0.86、b = 1.17，残差平方和 0.611。');
+        hint(host, '拖截距与斜率，看读数；点「跳到最佳拟合」即可回到最小。');
         drawFree();
       },
       update() {

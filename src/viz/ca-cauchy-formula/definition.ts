@@ -79,7 +79,7 @@ export function createViz() {
 
     polyline(plot, contourSamples(contour, 200), 'var(--bm-chart-line)', 2.6);
     plot.dot(a.re, a.im, { r: 6, fill: 'var(--bm-chart-dot)' });
-    plot.text(a.re + 0.12, a.im + 0.2, 'a', { anchor: 'start', size: 13, color: 'var(--bm-fg-strong)' });
+    plot.text(a.re + 0.12, a.im + 0.2, 'a', { anchor: 'start', size: 12, color: 'var(--bm-fg-strong)' });
 
     // 权重：把圆周按 1/|z−a| 加粗
     const samples = 72;
@@ -172,7 +172,7 @@ export function createViz() {
     });
     plot.text(a.re + 0.14, a.im + 0.22, 'a', {
       anchor: 'start',
-      size: 13,
+      size: 12,
       color: 'var(--bm-fg-strong)',
     });
 
@@ -242,7 +242,7 @@ export function createViz() {
       mountPanel(host) {
         readVote.node = readout(host, { label: '边界加权平均' });
         readTrue.node = readout(host, { label: 'f(a)' });
-        hint(host, '线越粗，权重越大。它们加起来除以总权重，就是 $a$ 处的值。');
+        hint(host, '线越粗，权重越大。');
         card(host, {
           title: '公式',
           body: '围道内部全纯，内部任一点的值由边界上的积分唯一确定。',

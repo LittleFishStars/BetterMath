@@ -142,7 +142,7 @@ export function createViz() {
     // 轴上任一点的像还是它自己
     const fixed = homology(2, 0, centerY, param);
     plot.dot(fixed.x, fixed.y, { r: 5, fill: 'var(--bm-accent)' });
-    flatRead?.set(`(${fixed.x.toFixed(2)}, ${fixed.y.toFixed(2)})`);
+    flatRead?.set(`(${Number(fixed.x.toFixed(2))}, ${Number(fixed.y.toFixed(2))})`);
   }
 
   return lesson(

@@ -43,7 +43,7 @@ const COMB_EVERY = 4;
 const COMB_LEN = 0.42;
 
 const fmt2 = (v: number): string => v.toFixed(2);
-const fmt3 = (v: number): string => (Math.abs(v) < 5e-4 ? '0.000' : v.toFixed(3));
+const fmt3 = (v: number): string => (Math.abs(v) < 5e-3 ? '0.00' : v.toFixed(2));
 const pushOut = (p: V3, k: number): V3 => [p[0] * (1 + k), p[1] * (1 + k), p[2] * (1 + k)];
 
 export function createViz() {
@@ -162,11 +162,16 @@ export function createViz() {
 
     view.end();
 
-    const last = samples[samples.length - 1];
-    const v1 = unitV(toVector(theta, 0, last.a, last.b));
+    const passed = samples.filter((s) => s.phi <= phiNow + 1e-9);
+    const cur = passed[passed.length - 1] ?? samples[0];
+    const v1 = unitV(toVector(theta, 0, cur.a, cur.b));
     const psi = reduceAngle(signedAngle(v0, v1, normalP));
     readThetaA?.set(`${deg(theta).toFixed(0)}°`);
-    readTurn?.set(index === 0 ? '还没出发' : `${deg(psi).toFixed(1)}°（走满一圈）`);
+    readTurn?.set(
+      index === 0
+        ? '还没出发'
+        : `${deg(psi).toFixed(1)}°${index === 2 ? '（走满一圈）' : ''}`,
+    );
     readCap?.set(
       `${fmt2(capArea(theta))} sr → ${deg(reduceAngle(capArea(theta))).toFixed(1)}°`,
     );
@@ -318,10 +323,10 @@ export function createViz() {
         });
         readThetaA = readout(host, { label: '所在纬线' });
         readTurn = readout(host, { label: '转角 ψ' });
-        readCap = readout(host, { label: '球冠面积 2π(1−cosθ)' });
+        readCap = readout(host, { label: '绕过的球冠面积' });
         hint(
           host,
-          '解的是 $\\dfrac{dV^k}{d\\varphi}=-\\Gamma^k_{ij}V^i\\dot{\\gamma}^j$；球面上 $\\Gamma^\\theta_{\\varphi\\varphi}=-\\sin\\theta\\cos\\theta$。',
+          '拖「纬度 θ」：蓝色是协变平移，暖色是「三维不动再投影」，看两者差多少。',
         );
       },
       update(t) {
@@ -362,11 +367,11 @@ export function createViz() {
             drawB(lastB);
           },
         });
-        readRadial = readout(host, { label: 'V 的径向分量 Vʳ = cosφ' });
-        readAngular = readout(host, { label: 'V 的角向分量 V^φ = −sinφ / r' });
-        readGamma = readout(host, { label: 'Γ^φ_rφ = 1/r' });
+        readRadial = readout(host, { label: '径向分量 Vʳ' });
+        readAngular = readout(host, { label: '角向分量 V^φ' });
+        readGamma = readout(host, { label: 'Γ^φ_rφ' });
         readTurnB = readout(host, { label: '几何转角' });
-        hint(host, '分量会变、几何没变 —— 这正是协变导数要把 $\\Gamma$ 那一项减掉的原因。');
+        hint(host, '拖「圆周半径 r」，看两个分量的读数怎么变。');
         card(host, {
           title: '协变导数',
           body: '减掉「基在转」的贡献，剩下的才是向量自身的变化。',

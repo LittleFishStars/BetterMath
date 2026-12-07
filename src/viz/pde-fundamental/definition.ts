@@ -52,7 +52,7 @@ export function createViz() {
     const k = state.k;
     const peak = peakHeight(cur, k);
 
-    plot.setDomain([X_MIN, X_MAX], [0, peak * 1.15]);
+    plot.setDomain([X_MIN, X_MAX], [0, 2.8]);
     plot.clear();
     plot.axes({
       grid: true,
@@ -91,7 +91,7 @@ export function createViz() {
     // 峰点与 x=0 轴
     plot.dot(0, peak, { r: 4, fill: 'var(--bm-chart-dot)' });
 
-    peakRead?.set(`${peak.toFixed(3)}（t=${cur.toFixed(2)}）`);
+    peakRead?.set(`≈ ${peak.toFixed(2)}（t=${Number(cur.toFixed(2))}）`);
   };
 
   return lesson({
@@ -100,8 +100,8 @@ export function createViz() {
     seconds: [2.6, 4.4, 4.2],
     captions: [
       '初始是 $x=0$ 处的一个点热源 $\\delta$，热量全挤在一点。',
-      '时间推移：钟形变矮变宽，峰高按 $1/\\sqrt{4\\pi kt}$ 下降。',
-      '拖 $t$ 与 $k$：曲线随 $\\sqrt{t}$ 扩散，面积始终是 1。',
+      '时间越大，钟形越矮越宽。',
+      '拖滑杆改变 $t$ 与扩散率 $k$，看钟形怎么变宽、峰怎么变矮。',
     ],
     pauseAtSegments: [2],
     columns: 1,
@@ -121,11 +121,11 @@ export function createViz() {
         formula: 'G(x,t)=\\frac{1}{\\sqrt{4\\pi kt}}e^{-x^{2}/(4kt)}',
       });
 
-      peakRead = readout(host, { label: '峰高 1/√(4πkt)', value: '—' });
+      peakRead = readout(host, { label: '峰高 G(0,t)', value: '—' });
 
       slider(host, {
         label: '时刻 t', min: T_LO, max: T_HI, step: 0.02, value: state.t,
-        format: (v) => v.toFixed(2),
+        format: (v) => String(Number(v.toFixed(2))),
         onInput: (v) => {
           state.manual = true;
           state.t = v;

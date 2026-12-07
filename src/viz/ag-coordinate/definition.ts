@@ -15,7 +15,7 @@ import { hint, readout, slider } from '../kit/panel';
 import { Plot } from '../kit/plot';
 import { Scene3D } from '../kit/three';
 import { PALETTE } from '../kit/tokens';
-import { fmt, lShape, rotation, toLocal, toWorld, tuple, type V2 } from './math';
+import { lShape, rotation, toLocal, toWorld, tuple, type V2 } from './math';
 
 const TIMER_A = timing([3.4, 4.6, 4.6, 4.0]);
 const TIMER_B = timing([3.6, 4.8]);
@@ -127,11 +127,6 @@ export function createViz() {
         width: 1.6,
         dash: '4 4',
       });
-      plot.text((worldP[0] + P[0]) / 2, (worldP[1] + P[1]) / 2 + 0.18, '回到原处', {
-        anchor: 'middle',
-        size: 12,
-        color: 'var(--bm-fg-muted)',
-      });
     }
 
     readWorld?.set(tuple(worldP));
@@ -203,9 +198,9 @@ export function createViz() {
       outlineAlpha: 0.9,
     });
     view.arrow([0, 0, 0], rot([1.8, 0, 0]), { color: PALETTE.accent, width: 2.8 });
-    view.label(rot([1.55, 0, 0.15]), "x'", { size: 13, color: PALETTE.accent });
+    view.label(rot([1.55, 0, 0.15]), "x'", { size: 12, color: PALETTE.accent });
     view.arrow([0, 0, 0], rot([0, 1.1, 0]), { color: PALETTE.line, width: 2.3 });
-    view.label(rot([0, 0.9, 0.15]), "y'", { size: 13, color: PALETTE.line });
+    view.label(rot([0, 0.9, 0.15]), "y'", { size: 12, color: PALETTE.line });
 
     // 第二幕：标注旋转角 θ
     if (index >= 1) {
@@ -216,7 +211,7 @@ export function createViz() {
       }
       view.curve(arc, { color: PALETTE.strong, width: 1.6 });
       view.label([0.7 * Math.cos(th / 2), 0.7 * Math.sin(th / 2), 0.1], 'θ', {
-        size: 13,
+        size: 12,
         color: PALETTE.strong,
       });
     }
@@ -230,10 +225,10 @@ export function createViz() {
       intro: '把局部坐标系挪一挪、转一转，同一个点的坐标就换了一套写法。',
       seconds: [3.4, 4.6, 4.6, 4.0],
       captions: [
-        '一开始两套坐标系重合：$P$ 的局部坐标就是 $(1.40, 0.90)$。',
+        '一开始两套坐标系重合：点 $P$ 的坐标是 $(1.4, 0.9)$。',
         '平移原点 $\\vec o$：世界坐标变成 $\\vec r_0+\\vec o$。',
         '再旋转 $\\theta$：$\\vec r=R_\\theta\\vec r_0+\\vec o$，两个轴一起转。',
-        '反变换 $\\vec r_0=R_{-\\theta}(\\vec r-\\vec o)$：换回局部坐标，点回到原处。',
+        '反变换 $\\vec r_0=R_{-\\theta}(\\vec r-\\vec o)$：局部坐标仍是 $(1.4, 0.9)$。',
       ],
       pauseAtSegments: [1, 2],
       columns: 1,
@@ -273,9 +268,9 @@ export function createViz() {
           label: '平移 x',
           min: -2.5,
           max: 2.5,
-          step: 0.05,
+          step: 0.1,
           value: ox,
-          format: (v) => v.toFixed(2),
+          format: (v) => v.toFixed(1),
           onInput(value) {
             ox = value;
             drawA(lastA);
@@ -285,9 +280,9 @@ export function createViz() {
           label: '平移 y',
           min: -2,
           max: 2,
-          step: 0.05,
+          step: 0.1,
           value: oy,
-          format: (v) => v.toFixed(2),
+          format: (v) => v.toFixed(1),
           onInput(value) {
             oy = value;
             drawA(lastA);
@@ -306,8 +301,8 @@ export function createViz() {
           },
         });
         readWorld = readout(host, { label: '世界坐标 r' });
-        readLocal = readout(host, { label: '局部坐标 r₀', hint: '始终回到 (1.40, 0.90)' });
-        hint(host, '拖图改平移量 $\\vec o$。两套坐标描述的是同一个点 $P$。');
+        readLocal = readout(host, { label: '局部坐标 r₀', hint: '始终 (1.4, 0.9)' });
+        hint(host, '拖图移动原点，拖滑杆转角度：看 $P$ 的两套坐标一起变。');
       },
       update(t) {
         drawA(t);
@@ -319,7 +314,7 @@ export function createViz() {
       seconds: [3.6, 4.8],
       captions: [
         '绕 $z$ 轴转 $\\theta$：$x^{\\prime}=x\\cos\\theta-y\\sin\\theta$，$y^{\\prime}=x\\sin\\theta+y\\cos\\theta$。',
-        '拖画面转视角、双击复位；滑杆改 $\\theta$，参照物跟着转。',
+        '网格上每个点都做了同一次旋转，$z$ 坐标不变。',
       ],
       columns: 1,
       mountFigure(host) {
@@ -353,8 +348,7 @@ export function createViz() {
             drawB(lastB);
           },
         });
-        hint(host, '$z$ 坐标不变；这一整张网格都在做同一个线性变换。');
-        void fmt;
+        hint(host, '拖画面转视角，双击复位；拖滑杆改 $\\theta$。');
       },
       update(t) {
         drawB(t);

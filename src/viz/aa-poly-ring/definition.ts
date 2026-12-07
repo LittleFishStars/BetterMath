@@ -63,9 +63,9 @@ export function createViz() {
       local = 1;
     }
 
-    txt(root, 36, 42, `在 F${'₅'}[x] 上做带余除法`, 22, 'var(--bm-fg-default)', 'start');
-    txt(root, 36, 82, `a = ${polyText(A, P)}　　b = ${polyText(B, P)}`, 23, 'var(--bm-fg-strong)', 'start');
-    txt(root, 36, 114, '每次消掉最高次项，次数严格下降', 15, 'var(--bm-fg-muted)', 'start');
+    txt(root, 36, 42, `在 F${'₅'}[x] 上做带余除法`, 20, 'var(--bm-fg-default)', 'start');
+    txt(root, 36, 82, `a = ${polyText(A, P)}　　b = ${polyText(B, P)}`, 16, 'var(--bm-fg-strong)', 'start');
+    txt(root, 36, 114, '每次消掉最高次项，次数严格下降', 14, 'var(--bm-fg-muted)', 'start');
 
     DIV.steps.forEach((step, i) => {
       const alpha = index < i ? 0 : index === i ? smoothstep(0.05, 0.68, local) : 1;
@@ -76,8 +76,8 @@ export function createViz() {
       );
       txt(root, 56, y, polyText(step.a, P), 20, 'var(--bm-fg-strong)', 'start', alpha);
       const right = 674;
-      txt(root, right, y, `− ${step.term}·b`, 19, 'var(--bm-accent)', 'end', alpha);
-      txt(root, 56, y + 22, `当前次数 ${step.deg}，减去后降到 ${i + 1 < DIV.steps.length ? DIV.steps[i + 1]?.deg : degree(DIV.r)}`, 13, 'var(--bm-fg-muted)', 'start', alpha * 0.9);
+      txt(root, right, y, `− ${step.term}·b`, 16, 'var(--bm-accent)', 'end', alpha);
+      txt(root, 56, y + 22, `当前次数 ${step.deg}，减去后降到 ${i + 1 < DIV.steps.length ? DIV.steps[i + 1]?.deg : degree(DIV.r)}`, 12, 'var(--bm-fg-muted)', 'start', alpha * 0.9);
     });
 
     if (index === 3) {
@@ -90,7 +90,7 @@ export function createViz() {
         360,
         393,
         `a = q·b + r，q = ${polyText(DIV.q, P)}，r = ${polyText(DIV.r, P)}`,
-        19,
+        16,
         'var(--bm-accent)',
         'middle',
         a,
@@ -108,7 +108,7 @@ export function createViz() {
     if (!root) return;
     root.replaceChildren();
 
-    txt(root, 36, 46, fieldCoefficients ? '系数取域 F₅：F₅[x] 有带余除法' : '系数取环 ℤ：ℤ[x] 也能做多项式环', 21, 'var(--bm-fg-default)', 'start');
+    txt(root, 36, 46, fieldCoefficients ? '系数取域 F₅：F₅[x] 有带余除法' : '系数取环 ℤ：ℤ[x] 也能做多项式环', 20, 'var(--bm-fg-default)', 'start');
 
     const boxes = [
       { x: 46, label: '欧氏环', sub: '有带余除法' },
@@ -127,7 +127,7 @@ export function createViz() {
           fill: bad ? 'var(--bm-chart-gap)' : 'var(--bm-brand-a05)',
         }),
       );
-      txt(root, box.x + 94, 128, box.label, 23, bad ? 'var(--bm-status-warning)' : 'var(--bm-accent)');
+      txt(root, box.x + 94, 128, box.label, 20, bad ? 'var(--bm-status-warning)' : 'var(--bm-accent)');
       txt(root, box.x + 94, 158, box.sub, 14, 'var(--bm-fg-muted)');
       if (i < 2) {
         const badEdge = !fieldCoefficients && i === 1;
@@ -151,11 +151,11 @@ export function createViz() {
     txt(root, 60, 268, '看理想 (2, x) 能不能由一个元素生成', 20, 'var(--bm-fg-default)', 'start');
     if (fieldCoefficients) {
       const inv = invMod(2, P);
-      txt(root, 60, 310, `${inv}·2 = ${mod(inv * 2, P)} (mod ${P})，于是 2 是单位`, 19, 'var(--bm-accent)', 'start');
-      txt(root, 60, 350, `(2, x) = (1) = F${'₅'}[x]，是主理想`, 21, 'var(--bm-accent)', 'start');
+      txt(root, 60, 310, `${inv}·2 = ${mod(inv * 2, P)} (mod ${P})，于是 2 是单位`, 14, 'var(--bm-accent)', 'start');
+      txt(root, 60, 350, `(2, x) = (1) = F${'₅'}[x]，是主理想`, 16, 'var(--bm-accent)', 'start');
     } else {
-      txt(root, 60, 310, '若 1 = 2u(x) + x·v(x)，令 x = 0 得 1 = 2u(0)', 18, 'var(--bm-status-warning)', 'start');
-      txt(root, 60, 350, '左边奇数、右边偶数：矛盾，(2, x) 不是主理想', 18, 'var(--bm-status-warning)', 'start');
+      txt(root, 60, 310, '若 1 = 2u(x) + x·v(x)，令 x = 0 得 1 = 2u(0)', 14, 'var(--bm-status-warning)', 'start');
+      txt(root, 60, 350, '左边奇数、右边偶数：矛盾，(2, x) 不是主理想', 14, 'var(--bm-status-warning)', 'start');
     }
     pidRead?.set(fieldCoefficients ? '是 PID' : '不是 PID');
   };
@@ -166,7 +166,7 @@ export function createViz() {
       intro: '域上的多项式可以像整数一样做除法，余式次数更低。',
       seconds: SECONDS,
       captions: [
-        `先消 ${A[4] ?? 0}·x⁴：减去 $x^2\\cdot b$，次数从 4 降到 3。`,
+        `先消最高次项 $x^4$：减去 $x^2\cdot b$，次数从 4 降到 3。`,
         '再消最高次项：次数继续降。',
         '一直降下去，最后余式的次数比除式低。',
         `得到 $a=qb+r$，其中 $\\deg r<\\deg b$。`,
@@ -189,7 +189,7 @@ export function createViz() {
           body: '除法算法每次让次数严格下降，必然终止：这就是欧氏环的关键。',
           formula: '\\deg r<\\deg b',
         });
-        hint(host, '在 $\\mathbb{F}_5$ 中 $2$ 有逆元 $3$；在 $\\mathbb{Z}$ 中 $2$ 没有逆元。');
+        hint(host, '看每一步：减去最高次项的倍数，余式次数又降一格。');
       },
       update(t) {
         drawDivision(t);
@@ -224,7 +224,7 @@ export function createViz() {
           },
         });
         pidRead = readout(host, { label: '多项式环' });
-        hint(host, '切换到 $\\mathbb{Z}$：暖色处是反例，$\\mathbb{Z}[x]$ 不是主理想整环。');
+        hint(host, '切到 $\mathbb{Z}$，看暖色的 PID 那格 —— 这是反例。');
         drawChain();
       },
     },

@@ -11,7 +11,7 @@ import { clamp01, phaseOf, smoothstep, timing } from '../kit/anim';
 import { lesson } from '../kit/lesson';
 import { card, hint, readout } from '../kit/panel';
 import { el } from '../svg';
-import { IRRATIONAL_PROBES, rationalCount, rationalsUpTo } from './math';
+import { IRRATIONAL_PROBES, rationalsUpTo } from './math';
 
 const W = 760;
 const H = 460;
@@ -164,7 +164,7 @@ export function createViz() {
         '$[0,1]$ 完备，所以无论你数多少个「没有内点」的集合，总还有东西剩下。这就是 Baire 纲。',
       seconds: [3.0, 6.0, 3.4],
       captions: [
-        '单个点没有内点：它是无处稠密的。',
+        '[0,1] 上的有理点逐个出现；单点集无处稠密。',
         '有理数只有可数个，一个个数上去，仍漏掉整片无理数。',
         '$\\mathbb{Q}$ 不完备，能被可数个单点盖住；$[0,1]$ 完备就盖不住。',
       ],
@@ -181,7 +181,7 @@ export function createViz() {
           formula: 'X=\\bigcup_n E_n,\\ \\overline{E_n}^\\circ=\\varnothing \\Rightarrow \\text{矛盾}',
         });
         countRead = readout(host, { label: '已放进去的有理点' });
-        hint(host, '分母 ≤ 48 的有理数一共 ' + String(rationalCount(48)) + ' 个 —— 可数，且稠密。');
+        hint(host, '拖进度条，看有理点一个个长出来；三个虚线圈始终空着。');
       },
       update(t) {
         drawFirst(t);
@@ -230,7 +230,7 @@ export function createViz() {
             label(
               cx,
               330,
-              k === 0 ? 'sup‖Tₙ‖ < ∞' : k === 1 ? 'T 开且满射' : 'G(T) 闭',
+              k === 0 ? '算子范数一致有界' : k === 1 ? 'T 开且满射' : 'G(T) 闭',
               { size: 12, fill: 'var(--bm-fg-muted)' },
             ),
           );

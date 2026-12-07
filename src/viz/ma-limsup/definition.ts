@@ -119,12 +119,12 @@ export function createViz() {
       const xEnd = Math.min(N_MAX - 0.6, cut + 0.3);
       plot.text(xEnd, tailSup(Math.max(1, Math.ceil(cut)), p), 'U_N', {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
       plot.text(xEnd, tailInf(Math.max(1, Math.ceil(cut)), p), 'L_N', {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
 
@@ -184,7 +184,7 @@ export function createViz() {
       });
       plot.text(gapX + 1, 0.14, '间距 2', {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
     }
@@ -251,9 +251,9 @@ export function createViz() {
         '数列可以没有极限，但它的尾巴永远有上确界和下确界 —— 差别只在两条包络是否合拢。',
       seconds: SECONDS,
       captions: [
-        '偶数项趋向 1，奇数项趋向 −1：两条子列各有去处。',
-        '砍掉前面几项，尾部的上确界只会下降，它停住的高度就是 limsup。',
-        '两条包络相距 2，永不相等 —— 所以这个数列没有极限。',
+        '这串数按奇偶分成两簇：偶数项靠近 $1$、奇数项靠近 $-1$。',
+        '砍掉前面几项，尾部上确界 $U_N$ 只会下降，停住的高度就是 $\\limsup$。',
+        '两条包络相距 $2$，永不相交 —— 所以这个数列没有极限。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -271,13 +271,8 @@ export function createViz() {
           { color: 'var(--bm-chart-dot)', label: '偶数项 n = 2, 4, …' },
           { color: 'var(--bm-chart-line)', label: '奇数项 n = 1, 3, …' },
         ]);
-        readout(host, { label: 'limsup', value: '1' });
-        readout(host, { label: 'liminf', value: '-1' });
         readout(host, { label: '间距 limsup − liminf', value: '2' });
-        hint(
-          host,
-          '上极限是「尾巴上确界」的极限：$\\limsup_{n\\to\\infty} x_n=\\lim_{N\\to\\infty}\\sup_{n\\ge N}x_n$。',
-        );
+        hint(host, '拖进度条砍尾巴，看 $U_N$ 什么时候不再下降。');
       },
       update(t) {
         draw(t);
@@ -285,7 +280,7 @@ export function createViz() {
     },
     {
       title: '把振幅拖到零',
-      captions: ['拖动振幅 r：两条包络一合拢，数列立刻有极限。'],
+      captions: ['把振幅 $r$ 拖到 $0$：两条包络重合，数列收敛到 $c$。'],
       columns: 1,
       mountFigure(host) {
         livePlot = new Plot(host, {
@@ -330,10 +325,7 @@ export function createViz() {
           },
         });
 
-        hint(
-          host,
-          '把 r 拖到 0：$x_n=c+\\frac{1}{n}$ 收敛到 $c$，两条包络重合。间距不为 0 就一定没有极限。',
-        );
+        hint(host, '拖「振幅 $r$」到 0，看两条包络何时合成一条。');
         drawLive();
       },
     },

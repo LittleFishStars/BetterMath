@@ -49,8 +49,6 @@ export function createViz() {
   let plotA: Plot | null = null;
   let sR: SliderHandle | null = null;
   let sTheta: SliderHandle | null = null;
-  let rAbs: ReadoutHandle | null = null;
-  let rArg: ReadoutHandle | null = null;
   const stA = { r: 1.35, θ: Math.PI / 3 };
   let dragging = false;
 
@@ -88,8 +86,6 @@ export function createViz() {
     });
     plot.dot(z.re, z.im, { r: 5.5, fill: 'var(--bm-chart-dot)' });
 
-    rAbs?.set(absC(z).toFixed(2));
-    rArg?.set(fmtAngle(argC(z)));
     syncA();
   };
 
@@ -150,8 +146,6 @@ export function createViz() {
         format: (v) => fmtAngle(v),
         onInput: (v) => { stA.θ = v; drawA(); },
       });
-      rAbs = readout(host, { label: '模 |z|' });
-      rArg = readout(host, { label: '辐角 Arg z' });
       drawA();
     },
     update() { drawA(); },

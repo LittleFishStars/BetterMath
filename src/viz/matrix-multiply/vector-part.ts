@@ -87,8 +87,8 @@ export function createVectorPart(): VizPart {
     const note = flat
       ? '两个基向量几乎共线：新网格被压扁，$A$ 不可逆'
       : det < 0
-        ? `格子面积放大 ${Math.abs(det).toFixed(2)} 倍，方向翻转`
-        : `格子面积放大 ${det.toFixed(2)} 倍`;
+        ? `格子面积放大 ≈${Math.abs(det).toFixed(2)} 倍，方向翻转`
+        : `格子面积放大 ≈${det.toFixed(2)} 倍`;
     return (
       `<span class="mm__det-tex">${renderMathText(`$${tex}$`)}</span>` +
       `<span class="mm__det-note">${renderMathText(note)}</span>`

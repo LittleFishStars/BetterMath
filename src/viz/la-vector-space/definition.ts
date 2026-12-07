@@ -80,7 +80,7 @@ export function createViz() {
           opacity: 0.9,
         });
         plot.text(line[1].x * 0.86, line[1].y * 0.86 + 0.22, '张成空间', {
-          size: 13,
+          size: 12,
           color: 'var(--bm-fg-muted)',
           anchor: 'end',
         });
@@ -125,13 +125,13 @@ export function createViz() {
     });
 
     if (dim < 2) {
-      plot.textAt(64, 34, 'v 不在张成空间里：无坐标', { size: 13, color: 'var(--bm-fg-default)' });
+      plot.textAt(64, 34, 'v 不在张成空间里：无坐标', { size: 12, color: 'var(--bm-fg-default)' });
     } else if (coords) {
       plot.textAt(
         64,
         34,
         `v = ${fmt(coords.x, 2)}·b₁ + ${fmt(coords.y, 2)}·b₂`,
-        { size: 13, color: 'var(--bm-fg-default)' },
+        { size: 12, color: 'var(--bm-fg-default)' },
       );
     }
 
@@ -173,7 +173,7 @@ export function createViz() {
         const dim = readout(host, { label: '张成空间维数' });
         const coord = readout(host, { label: 'v 的坐标' });
         animReads = [det, dim, coord];
-        hint(host, '$\det\\ne 0$ 时两个向量线性无关，才配叫「一组基」。');
+        hint(host, '看第三幕：两个基向量接近共线时，$\\det$ 归零、坐标消失。');
       },
       update(t) {
         const plot = animPlot;

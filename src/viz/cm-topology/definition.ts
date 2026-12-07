@@ -76,7 +76,7 @@ export function createViz() {
       x: 24,
       y: 40,
       class: 'kit-plot__text',
-      'font-size': 17,
+      'font-size': 16,
       fill: 'var(--bm-fg-muted)',
     });
     label.textContent = 'X = {a, b, c}';
@@ -193,7 +193,7 @@ export function createViz() {
         x: 516,
         y: cy + 5,
         class: 'kit-plot__text',
-        'font-size': 17,
+        'font-size': 14,
         fill: open ? 'var(--bm-fg-strong)' : 'var(--bm-fg-muted)',
       });
       const marked = index === 0 && mask === 3;
@@ -267,7 +267,7 @@ export function createViz() {
       });
       plot.text(U_LO - 0.12, 0.02, 'U', {
         anchor: 'end',
-        size: 15,
+        size: 14,
         color: 'var(--bm-fg-strong)',
         italic: true,
       });
@@ -300,7 +300,7 @@ export function createViz() {
             opacity: 0.85,
           });
         }
-        readBasis.node?.set(`第 ${finestGen + 1} 代：余量 ${margin.toFixed(3)}`);
+        readBasis.node?.set(`第 ${finestGen + 1} 代：余量 ≈ ${margin.toFixed(2)}`);
       } else {
         readBasis.node?.set('还没铺满');
       }
@@ -318,8 +318,8 @@ export function createViz() {
         opacity: 0.5,
         rx: 8,
       });
-      plot.text(first[0] - 0.06, 0.72, 'B₁', { anchor: 'end', size: 13, color: 'var(--bm-fg-strong)' });
-      plot.text(second[0] - 0.06, 0.98, 'B₂', { anchor: 'end', size: 13, color: 'var(--bm-fg-strong)' });
+      plot.text(first[0] - 0.06, 0.72, 'B₁', { anchor: 'end', size: 12, color: 'var(--bm-fg-strong)' });
+      plot.text(second[0] - 0.06, 0.98, 'B₂', { anchor: 'end', size: 12, color: 'var(--bm-fg-strong)' });
 
       // 交给读者看的是它们的交
       plot.rect(mid[0], 0.3, mid[1] - mid[0], 0.17, {
@@ -361,7 +361,7 @@ export function createViz() {
       intro: '把距离删掉，只规定「哪些子集算开集」——这叫拓扑。',
       seconds: [3.2, 2.8, 3.2, 3.8],
       captions: [
-        '随便挑一族子集：{a} 与 {b} 的并跑出了族外，当不了拓扑。',
+        '先看这一族子集：{a} 与 {b} 的并跑出了族外，当不了拓扑。',
         '平庸拓扑只有 ∅ 和 X：三个点的邻域都是整块 X。',
         '离散拓扑里每个单点集都开：点与点被彻底分开。',
         'Sierpiński 型夹在中间：含 b 的开集必含 a，c 却还是孤立的。',
@@ -399,7 +399,7 @@ export function createViz() {
         });
         readCount.node = readout(host, { label: '这一族的开集' });
         readNbhd.node = readout(host, { label: 'p 的邻域族' });
-        hint(host, '拓扑越细，邻域越少不掉的点 —— 离散拓扑里每个点都能单独圈出来。');
+        hint(host, '拖「看点 p 的邻域」在 a、b、c 之间切换，对比四种拓扑给出的邻域族。');
         card(host, {
           title: '三条公理',
           body: '∅ 与 X 在族里；任意并、有限交都不跑出族外。',
@@ -432,7 +432,7 @@ export function createViz() {
       },
       mountPanel(host) {
         readBasis.node = readout(host, { label: '端点的余量' });
-        hint(host, '每块基元素都严格落在 $U$ 里；余量一代比一代小，趋近于 0。');
+        hint(host, '拖动进度条，看每一代怎么把余量减半、一步步铺满 $U$。');
         card(host, {
           title: '基的两条要求',
           body: '覆盖每个点；$p$ 在两个基元素的交里时，要有更小的基元素含 $p$ 且落在交里。',

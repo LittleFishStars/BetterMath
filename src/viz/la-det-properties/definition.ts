@@ -205,7 +205,7 @@ function drawMinorPane(
 
   const label = `M${SUB[term.row + 1]}${SUB[term.col + 1]}`;
   text(g, x + width / 2, y - 18, label, {
-    size: 13,
+    size: 12,
     anchor: 'middle',
     fill: 'var(--bm-fg-muted)',
     opacity: alpha,
@@ -262,10 +262,6 @@ export function createViz(): VizDefinition {
         drawMinorPane(g, term, PANE_X[j], PANE_Y, alpha, focus[j]);
       });
 
-      text(g, BIG.x, BIG.y + 3 * BIG.ch + 56, '划掉第 1 行与第 j 列，剩下 2 阶行列式', {
-        size: 12,
-        fill: 'var(--bm-fg-muted)',
-      });
       detOut?.set(`M₁${SUB[best + 1]} = ${terms[best].minorDet}`);
       return;
     }
@@ -313,7 +309,7 @@ export function createViz(): VizDefinition {
         continue;
       }
       text(g, cursor, 360, segment.content, {
-        size: 17,
+        size: 16,
         fill: segment.content.startsWith(' =') ? 'var(--bm-accent)' : 'var(--bm-fg-strong)',
         weight: segment.content.startsWith(' =') ? 600 : 500,
         opacity: segment.alpha,
@@ -323,7 +319,7 @@ export function createViz(): VizDefinition {
 
     if (index === 2 && sumAlpha > 0.4) {
       text(g, BIG.x, 396, `按第 2 行展开，结果仍是 ${total}`, {
-        size: 13,
+        size: 12,
         fill: 'var(--bm-fg-muted)',
         opacity: (sumAlpha - 0.4) / 0.6,
       });
@@ -393,7 +389,7 @@ export function createViz(): VizDefinition {
       );
       text(g, 300, bar.y - 8, bar.label, { size: 12, fill: 'var(--bm-fg-muted)' });
       text(g, bar.value >= 0 ? ZERO_X + width + 8 : ZERO_X - width - 8, bar.y + 18, `${bar.value}`, {
-        size: 13,
+        size: 12,
         anchor: bar.value >= 0 ? 'start' : 'end',
         fill: 'var(--bm-fg-default)',
       });
@@ -425,7 +421,7 @@ export function createViz(): VizDefinition {
       }),
     );
     text(g, 300, 340, 'det A（三项之和）', { size: 12, fill: 'var(--bm-fg-muted)' });
-    text(g, 300, 404, `= ${det}`, { size: 18, weight: 600, fill: 'var(--bm-accent)' });
+    text(g, 300, 404, `= ${det}`, { size: 16, weight: 600, fill: 'var(--bm-accent)' });
 
     barDet?.set(`${det}`);
   };
@@ -461,7 +457,7 @@ export function createViz(): VizDefinition {
           formula: 'A=\\begin{pmatrix}1&2&3\\\\0&1&4\\\\2&3&0\\end{pmatrix}',
         });
         detOut = readout(host, { label: '当前读数', value: '0' });
-        hint(host, '余子式 $M_{ij}$ 划掉第 $i$ 行、第 $j$ 列；代数余子式 $C_{ij}=(-1)^{i+j}M_{ij}$。');
+        hint(host, '看被划掉的行与列，对比余子式与代数余子式。');
       },
       update(t) {
         drawPartOne(t);
@@ -492,7 +488,7 @@ export function createViz(): VizDefinition {
         slider(host, { label: 'a₃₂', min: -3, max: 3, step: 0.1, value: rowValues.a32, onInput: bind('a32') });
         slider(host, { label: 'a₃₃', min: -2, max: 2, step: 0.1, value: rowValues.a33, onInput: bind('a33') });
         barDet = readout(host, { label: 'det A', value: '-2' });
-        hint(host, '三个系数 $5,-4,1$ 就是第三行的代数余子式，与 $a_{3j}$ 无关。');
+        hint(host, '拖 a₃₁、a₃₂、a₃₃，看三条贡献柱与合计变化。');
       },
       update() {
         // 无时间轴：滑杆驱动

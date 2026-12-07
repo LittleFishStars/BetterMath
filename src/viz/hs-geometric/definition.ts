@@ -97,7 +97,7 @@ export function createViz() {
   return lesson(
     {
       title: '一、还差多少，一眼看见',
-      intro: '每项 a_k = a_1 q^(k-1) 叠上去，部分和 S_n 会停在 S_∞ 的下方；那道琥珀色的缝，就是还差的部分。',
+      intro: '每项 $a_k=a_1q^{k-1}$ 叠上去，部分和 $S_n$ 停在 $S_\\infty$ 下方；那道琥珀色的缝，就是还差的部分。',
       captions: ['拖 q 与 n：q 越大收敛越慢，那道缝缩得越慢。'],
       columns: 1,
       mountFigure(host) {
@@ -132,7 +132,7 @@ export function createViz() {
         outSn = readout(host, { label: '部分和 S_n' });
         outInf = readout(host, { label: '极限 S_∞ = a_1/(1-q)' });
         outErr = readout(host, { label: '还差（相对误差）' });
-        hint(host, '$S_\\infty = \\dfrac{a_1}{1-q}$，只在 $|q|<1$ 时成立。');
+        hint(host, '看缝缩到看不见时，$S_n$ 就贴住了虚线。');
         drawOne();
       },
       update() {
@@ -157,7 +157,7 @@ export function createViz() {
       mountPanel(host) {
         outN2 = readout(host, { label: '已加项数' });
         outErr2 = readout(host, { label: '还差（相对误差）' });
-        hint(host, '缝宽 = $|q|^n$，这就是收敛的速度。');
+        hint(host, '拖进度条，看缝一点点收窄。');
         drawTwo(0);
       },
       update(t) {

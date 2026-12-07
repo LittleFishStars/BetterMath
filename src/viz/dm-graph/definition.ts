@@ -3,7 +3,7 @@ import { fmt } from '../kit/anim';
 import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
 import { card, hint, readout } from '../kit/panel';
-import { connectedComponents, degrees, handshaking, SAMPLE } from './math';
+import { connectedComponents, handshaking, SAMPLE } from './math';
 
 export function createViz() {
   let plot: Plot | null = null;
@@ -31,10 +31,10 @@ export function createViz() {
       draw();
     },
     mountPanel(host) {
-      card(host, { title:'握手定理', body:'每条边贡献两个端点，故 $\\sum \\deg(v)=2|E|$。', formula:'\\sum_v \\deg(v)=2|E|' });
+      card(host, { title:'握手定理', body:'每条边贡献两个端点，故 $\\sum \\deg(v)=2|E|$。' });
       readSum = readout(host, { label:'总度数 = 2×边数', value:'—' });
       readComp = readout(host, { label:'连通分支数', value:'—' });
-      hint(host, `本图度数：${degrees(SAMPLE).join(', ')}`);
+      hint(host, '数每个点连出的边：总度数恰好是边数的两倍。');
       draw();
     },
     update() { /* 静态说明 */ },

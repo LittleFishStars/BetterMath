@@ -250,7 +250,7 @@ export function createViz() {
       x: seamX + 14,
       y: seamY - 6,
       class: 'kit-plot__text',
-      'font-size': 13,
+      'font-size': 12,
       fill: 'var(--bm-fg-strong)',
     });
     seamLabel.textContent = '[0] = [1]';
@@ -391,7 +391,7 @@ export function createViz() {
           },
         });
         readPoint.node = readout(host, { label: '标记点 (u, v)' });
-        hint(host, '$v=0$ 与 $v=1$ 是同一圈：拖到 1 附近，标记点正贴着起点。');
+        hint(host, '把标记点拖到 $v=1$：它正好落回 $v=0$ 的位置 —— 两端是同一圈。');
         card(host, {
           title: '为什么是环面',
           body: '矩形的两组对边同向粘合，得到 $S^1\\times S^1$ —— 两个圆周的乘积。',
@@ -433,7 +433,7 @@ export function createViz() {
           },
         });
         readNbhd.node = readout(host, { label: '[0] 的邻域（基本域里）' });
-        hint(host, '商拓扑就是「让投影映射连续的最粗拓扑」：开集的原像必须开。');
+        hint(host, '拖 $\\varepsilon$，看圆上那段弧与基本域里的两段一起变宽、变窄。');
         card(host, {
           title: '商映射',
           body: '把基本域里的开集，连同它在粘合边上的另一份，一起做成商空间的开集。',

@@ -123,9 +123,9 @@ export function createViz() {
     }
 
     const ratio = stretchAt(A, theta);
-    ratioRead?.set(ratio.toFixed(3));
-    sigma1Read?.set(SIGMA[0].toFixed(3));
-    sigma2Read?.set(SIGMA[1].toFixed(3));
+    ratioRead?.set(`≈ ${ratio.toFixed(2)}`);
+    sigma1Read?.set(`≈ ${SIGMA[0].toFixed(2)}`);
+    sigma2Read?.set(`≈ ${SIGMA[1].toFixed(2)}`);
   };
 
   /* ── 第二节：自己捏一个算子 ── */
@@ -167,8 +167,8 @@ export function createViz() {
     });
 
     const sigma = singularValues(mat);
-    pickRead?.set(stretchAt(mat, thetaPick).toFixed(3));
-    normRead?.set(sigma[0].toFixed(3));
+    pickRead?.set(`≈ ${stretchAt(mat, thetaPick).toFixed(2)}`);
+    normRead?.set(`≈ ${sigma[0].toFixed(2)}`);
   };
 
   return lesson(
@@ -178,9 +178,9 @@ export function createViz() {
         '线性算子把整个单位球一起变形。它到底「放大了多少」，要看所有方向里伸缩比最大的那一个。',
       seconds: [3.0, 5.0, 3.2],
       captions: [
-        '单位圆上的每个方向，长度都被 $A$ 改了 —— 圆变成椭圆。',
+        '单位圆被 $A$ 拉成椭圆：每个方向的长度都被改了一遍。',
         '扫过一圈：伸缩比在两根轴之间来回，最大的一处就是 $\\|A\\|$。',
-        '两根半轴是奇异值 $\\sigma_1,\\sigma_2$，最大的那个就是算子范数。',
+        '两根半轴就是奇异值 $\\sigma_1,\\sigma_2$——椭圆的两个半径，大的那个是算子范数。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -204,7 +204,7 @@ export function createViz() {
         ratioRead = readout(host, { label: '当前方向的伸缩比' });
         sigma1Read = readout(host, { label: 'σ₁ = ‖A‖' });
         sigma2Read = readout(host, { label: 'σ₂' });
-        hint(host, '这个 $A$ 的行和范数是 $2.1$，算子范数却只有 $1.59$ —— 两者不是一回事。');
+        hint(host, '蓝色箭头扫过所有方向，最长的一次就是算子范数。');
       },
       update(t) {
         drawOne(t);
@@ -300,7 +300,7 @@ export function createViz() {
             update();
           },
         });
-        hint(host, '当 $\\sigma_2>\\sigma_1$ 时，最长轴换成另一条 —— $\\|A\\|$ 始终是较大的那个。');
+        hint(host, '把 $\\sigma_2$ 拖到比 $\\sigma_1$ 大，看最长轴换一个方向。');
         drawTwo();
       },
     },

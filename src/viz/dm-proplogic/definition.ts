@@ -37,7 +37,7 @@ function text(x: number, y: number, content: string, attrs: Record<string, strin
 
 function truthText(x: number, cy: number, v: boolean, hot: boolean): SVGTextElement {
   const node = text(x, cy + 6, v ? '真' : '假', {
-    'font-size': 19,
+    'font-size': 14,
     fill: hot ? PALETTE.warm : v ? PALETTE.strong : PALETTE.muted,
     'font-weight': v || hot ? 700 : 400,
   });
@@ -60,9 +60,9 @@ function interactiveSection() {
     );
 
     // 表头
-    root.append(text(A_X, 26, 'A', { 'font-size': 16, fill: PALETTE.muted, 'font-weight': 600 }));
-    root.append(text(B_X, 26, 'B', { 'font-size': 16, fill: PALETTE.muted, 'font-weight': 600 }));
-    for (const c of COLS) root.append(text(c.x, 26, c.head, { 'font-size': 16, fill: PALETTE.muted, 'font-weight': 600 }));
+    root.append(text(A_X, 26, 'A', { 'font-size': 14, fill: PALETTE.muted, 'font-weight': 600 }));
+    root.append(text(B_X, 26, 'B', { 'font-size': 14, fill: PALETTE.muted, 'font-weight': 600 }));
+    for (const c of COLS) root.append(text(c.x, 26, c.head, { 'font-size': 14, fill: PALETTE.muted, 'font-weight': 600 }));
     root.append(el('line', { x1: 8, y1: 36, x2: W - 8, y2: 36, stroke: PALETTE.grid, 'stroke-width': 2 }));
 
     for (let i = 0; i < ROWS.length; i += 1) {
@@ -75,7 +75,7 @@ function interactiveSection() {
         root.append(
           el('circle', { cx: x, cy, r: isSel ? 17 : 13, fill: isSel ? PALETTE.accent : shade(PALETTE.accent, 0.55) }),
         );
-        root.append(text(x, cy + 6, v ? 'T' : 'F', { 'font-size': 16, fill: '#fff', 'font-weight': 700 }));
+        root.append(text(x, cy + 6, v ? '真' : '假', { 'font-size': 12, fill: '#fff', 'font-weight': 700 }));
       };
       paint(row[0], A_X, sel);
       paint(row[1], B_X, sel);
@@ -140,7 +140,7 @@ function implicationSection() {
     fig.replaceChildren();
     const lit = Math.max(1, Math.floor(local * 4) + 1);
     fig.append(
-      text(W / 2, 30, '按行逐一看 p → q：', { 'font-size': 19, fill: PALETTE.strong, 'font-weight': 600 }),
+      text(W / 2, 30, '按行逐一看 p→q：', { 'font-size': 20, fill: PALETTE.strong, 'font-weight': 600 }),
     );
 
     for (let i = 0; i < 4; i += 1) {
@@ -157,7 +157,7 @@ function implicationSection() {
         );
       }
       const t = text(W / 2, y0 + 36, `p=${row[0] ? '真' : '假'}，q=${row[1] ? '真' : '假'}　⇒　${hot ? '假' : '真'}`, {
-        'font-size': 17,
+        'font-size': 14,
         fill: hot && active ? PALETTE.warm : active ? PALETTE.strong : PALETTE.muted,
         opacity: active ? 1 : 0.4,
         'font-weight': active ? 600 : 400,

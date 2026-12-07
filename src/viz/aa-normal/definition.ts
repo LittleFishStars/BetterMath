@@ -87,7 +87,7 @@ export function createViz(): VizDefinition {
         x,
         y: y + 5,
         'text-anchor': 'middle',
-        'font-size': 16,
+        'font-size': 14,
         fill: inSub ? PALETTE.strong : PALETTE.default,
         'font-weight': inSub ? 700 : 500,
       });
@@ -132,7 +132,7 @@ export function createViz(): VizDefinition {
           x: CX,
           y: H - 26,
           'text-anchor': 'middle',
-          'font-size': 15,
+          'font-size': 14,
           fill: PALETTE.warm,
           'font-weight': 600,
         });
@@ -146,7 +146,7 @@ export function createViz(): VizDefinition {
       x: CX,
       y: CY + 4,
       'text-anchor': 'middle',
-      'font-size': 16,
+      'font-size': 14,
       fill: PALETTE.strong,
       'font-weight': 600,
     });
@@ -164,8 +164,8 @@ export function createViz(): VizDefinition {
     intro: '拿任意 g 去「共轭」一个子群，它会不会散架？',
     seconds: [2.8, 4.6, 4.2],
     captions: [
-      '子群 $N=A_3$ 的每个元素，被 $g x g^{-1}$ 作用后都还在 $N$ 里。',
-      '拖动 g 扫过 6 个元素，箭头始终不跑出 $N$ —— 这就是「共轭不变」。',
+      '这是 $S_3$ 里的子群 $N=A_3$；用 $gxg^{-1}$ 共轭它，会散架吗？',
+      '$g$ 扫过全部 6 个元素，箭头始终留在 $N$ 内 —— 这就是共轭不变。',
       '换到 $K=\\langle s\\rangle$，共轭会把 s 送出去；只有正规子群有商群 $S_3/N$。',
     ],
     pauseAtSegments: [1, 2],
@@ -185,7 +185,7 @@ export function createViz(): VizDefinition {
     },
 
     mountPanel(host) {
-      hint(host, '拖 g 看共轭 $g x g^{-1}$ 是否留在子群里。');
+      hint(host, '拖动 g，看箭头终点是否留在圈内。');
       slider(host, {
         label: '共轭元素 g',
         min: 0,

@@ -147,7 +147,7 @@ export function createViz() {
           format: (v) => v.toFixed(1),
           onInput: (v) => { perturb = v; drawB(); },
         });
-        hint(host, '$R^2=1-SSE/SST$ 越接近 1，直线解释得越好。');
+        hint(host, '拖末点上下移动，看直线、残差和 $R^2$ 怎样一起变。');
         drawB();
       },
       update() { /* 无时间轴：滑杆驱动重绘 */ },

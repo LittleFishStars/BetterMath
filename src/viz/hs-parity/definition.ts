@@ -38,7 +38,7 @@ function label(plot: Plot, x: number, y: number, text: string, options: Options 
     x: plot.sx(x),
     y: plot.sy(y),
     'text-anchor': options.anchor ?? 'middle',
-    'font-size': options.size ?? 13,
+    'font-size': options.size ?? 12,
     fill: options.color ?? 'var(--bm-fg-default)',
     opacity: options.opacity ?? 1,
   });

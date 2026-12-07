@@ -45,11 +45,10 @@ export function createViz() {
   // ── 第一节：圆上的两种场 ─────────────────────────────────
   let plotA: Plot | null = null;
   let lastA = 0;
-  let fieldV = 0.55;
+  let fieldV = 0.5;
   let readsA: {
     min: ReturnType<typeof readout>;
     max: ReturnType<typeof readout>;
-    count: ReturnType<typeof readout>;
   } | null = null;
 
   const drawField = (t: number): void => {
@@ -95,14 +94,13 @@ export function createViz() {
 
     readsA?.min.set(fmt(min, 2));
     readsA?.max.set(fmt(max, 2));
-    readsA?.count.set(String(FIELD_COUNT));
   };
 
   // ── 第二节：交换子 ───────────────────────────────────────
   let scene: Scene3D | null = null;
   let lastB = 0;
-  let userAlpha = 0.2;
-  let userBeta = 0.2;
+  let userAlpha = Math.PI / 12;
+  let userBeta = Math.PI / 12;
   let overlay: HTMLElement | null = null;
   let panelCtx: { setPanelColumns(n: number): void } | null = null;
   let readsB: {
@@ -168,7 +166,7 @@ export function createViz() {
     }
 
     view.point(p0, { color: PALETTE.strong, radius: 4.5 });
-    view.label(p0, 'p₀', { color: PALETTE.strong, size: 13 });
+    view.label(p0, 'p₀', { color: PALETTE.strong, size: 12 });
 
     view.end();
 
@@ -191,9 +189,8 @@ export function createViz() {
   let plotC: Plot | null = null;
   let lastC = 0;
   let touched = false;
-  let userT = 1.2;
+  let userT = Math.PI / 2;
   let readsC: {
-    arc: ReturnType<typeof readout>;
     angle: ReturnType<typeof readout>;
   } | null = null;
 
@@ -232,8 +229,6 @@ export function createViz() {
     view.dot(point[0], point[1], { r: 5.5, fill: 'var(--bm-chart-dot)' });
 
     view.dot(e[0], e[1], { r: 4.5, fill: 'var(--bm-fg-strong)', label: 'e', labelAt: 'bottom' });
-
-    readsC?.arc.set(fmt(angle, 2));
     readsC?.angle.set(deg(angle));
   };
 
@@ -262,13 +257,12 @@ export function createViz() {
       mountPanel(host, ctx) {
         card(host, {
           title: 'SO(2) ≅ S¹',
-          body: '群运算就是角度相加。$e$ 处的切向量 $v$ 经左平移后，得到处处等长的场 $X(\\theta) = v\\cdot(-\\sin\\theta, \\cos\\theta)$。',
+          body: '「不变」就是每点看到的箭头一样，只是跟着切空间转了个方向。',
           formula: 'X(a\\cdot g) = (dL_a)_g\\,X(g)',
         });
         readsA = {
           min: readout(host, { label: '最短的箭头' }),
           max: readout(host, { label: '最长的箭头' }),
-          count: readout(host, { label: '场上箭头数' }),
         };
         slider(host, {
           label: '生成向量 v',
@@ -284,7 +278,7 @@ export function createViz() {
             drawField(lastA);
           },
         });
-        hint(host, '拖 $v$：整个场一起缩放，说明它只由一个数决定。');
+        hint(host, '拖 $v$，看整张场的箭头一起变长变短。');
         drawField(0);
       },
       update(t) {
@@ -373,7 +367,7 @@ export function createViz() {
             drawCommutator(lastB);
           },
         });
-        hint(host, '把 $\\alpha$ 或 $\\beta$ 拖到 0，残差也归零：两个方向独立时，括号为零。');
+        hint(host, '把 $\\alpha$ 或 $\\beta$ 拖到 0，看残差读数归零。');
         drawCommutator(0);
       },
       update(t) {
@@ -403,7 +397,6 @@ export function createViz() {
       },
       mountPanel(host, ctx) {
         readsC = {
-          arc: readout(host, { label: '弧长 = t' }),
           angle: readout(host, { label: '旋转角' }),
         };
         slider(host, {

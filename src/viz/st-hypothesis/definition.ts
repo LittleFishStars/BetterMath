@@ -139,7 +139,7 @@ export function createViz() {
       const betaX = (Math.max(Z_MIN, Math.min(zc, lambda)) + zc) / 2;
       plot.textAt(plot.sx(betaX), plot.sy(0.06), 'β', {
         anchor: 'middle',
-        size: 13,
+        size: 12,
         color: PALETTE.warm,
       });
     }
@@ -147,7 +147,7 @@ export function createViz() {
     // α 的标注：H0 尾部中间
     plot.textAt(plot.sx((zc + Z_MAX) / 2), plot.sy(0.07), 'α', {
       anchor: 'middle',
-      size: 13,
+      size: 12,
       color: PALETTE.warm,
     });
 
@@ -291,7 +291,7 @@ export function createViz() {
           { color: PALETTE.accent, label: 'H₀ 的分布' },
           { color: PALETTE.warm, label: '会判错的那一块' },
         ]);
-        hint(host, '暖色面积就是「判错」的概率：$\\alpha$ 是 $H_0$ 的尾巴，$\\beta$ 是 $H_1$ 漏在拒绝域外的身子。');
+        hint(host, '拖 $\\delta$ 与 $n$，看两块暖色面积 $\\alpha$、$\\beta$ 此消彼长。');
       },
       update(t) {
         drawA(t);
@@ -316,11 +316,7 @@ export function createViz() {
         drawB(0);
       },
       mountPanel(host) {
-        hint(host, '曲线是「操作特性曲线」：横轴效应越明显，漏判的概率 $\\beta$ 越小。');
-        readout(host, {
-          label: '读法',
-          value: 'λ 相同时，α 与 β 反向变化',
-        });
+        hint(host, '把 $\\lambda$ 拉大，三条 $\\beta$ 曲线一起下探。');
         legend(host, [
           { color: PALETTE.accent, label: 'α = 0.01（最难拒绝）' },
           { color: PALETTE.accentSoft, label: 'α = 0.05' },

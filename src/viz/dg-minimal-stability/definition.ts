@@ -87,8 +87,8 @@ export function createViz() {
     sceneA.end();
 
     const a = areaFromGrid(grid.g, eps, grid.h);
-    readsA?.area.set(a.toFixed(4));
-    readsA?.diff.set(`+${(a - a0).toFixed(4)}`);
+    readsA?.area.set(a.toFixed(2));
+    readsA?.diff.set(`+${(a - a0).toFixed(2)}`);
   };
 
   // ── 第二节：面积曲线与第二变分 ───────────────────────
@@ -133,7 +133,7 @@ export function createViz() {
       sceneB.end();
     }
 
-    readsB?.d2.set(`> 0：${d2.toFixed(4)}`);
+    readsB?.d2.set(`> 0：${d2.toFixed(2)}`);
   };
 
   // ── 第三节：结论 ─────────────────────────────────────
@@ -166,7 +166,7 @@ export function createViz() {
     {
       title: '扰动让面积变大',
       intro: '平面是最简单的极小曲面。给它加一个法向鼓包，看看面积怎么变。',
-      captions: ['拖动 ε：鼓包越高，面积越大；只有 ε=0（平面）面积最小。'],
+      captions: ['平面被顶起一个高斯鼓包：只有 ε=0（平面）面积最小。'],
       columns: 1,
       mountFigure(host) {
         const built = stageOf(host, '平面上的高斯法向扰动与面积', 0.44);
@@ -193,10 +193,10 @@ export function createViz() {
         });
         card(host, {
           title: '面积泛函',
-          body: '一张图的面积，扰动后只会变大或不变。',
+          body: '图 $z=f(x,y)$ 在区域上的面积。',
           formula: 'A[f]=\\iint\\sqrt{1+f_x^{2}+f_y^{2}}\\,dx\\,dy',
         });
-        hint(host, '面积增量恒非负：平面在 ε=0 处是面积的极小点。');
+        hint(host, '拖 ε，看鼓包变高时面积增量读数变大。');
         drawA();
       },
       update() {
@@ -207,7 +207,7 @@ export function createViz() {
       title: '第二变分',
       intro: '把面积画成 ε 的函数：一条开口向上的抛物线，底部就是第二变分。',
       seconds: [4.6],
-      captions: ['$A(\\varepsilon)=A(0)+\\tfrac{\\varepsilon^2}{2}\\delta^2A+\\cdots$，这里 $\\delta^2A>0$。'],
+      captions: ['面积曲线在 $\\varepsilon=0$ 处触底，两侧抬起。'],
       columns: 1,
       mountFigure(host) {
         // 左：面积曲线；右：同步起伏的曲面（用两个容器叠放，Plot 占主位）
@@ -250,10 +250,10 @@ export function createViz() {
         };
         card(host, {
           title: '第二变分公式',
-          body: '对法向扰动 u，第二变分由梯度与 Gauss 曲率共同决定。',
+          body: '法向扰动 $u$ 的二阶面积变化。',
           formula: '\\delta^{2}A=\\iint\\big(|\\nabla u|^{2}-2K\\,u^{2}\\big)\\,dA',
         });
-        hint(host, '平面 $K=0$，$\\delta^2A=\\iint|\\nabla u|^2>0$，稳定。');
+        hint(host, '看 $\\varepsilon=0$ 处的最低点：曲线向两侧抬起。');
         drawB(lastPhaseB);
       },
       update(_t, phase) {
@@ -276,8 +276,7 @@ export function createViz() {
         overlay.style.visibility = 'hidden';
         const cards: readonly [string, string, string][] = [
           ['驻点', '极小曲面的一阶变分为零', '\\delta A=0'],
-          ['第二变分', '法向扰动下的面积二阶变化', '\\delta^{2}A=\\iint(|\\nabla u|^{2}-2Ku^{2})'],
-          ['稳定', '对所有紧支扰动第二变分非负', '\\delta^{2}A\\ge 0'],
+          ['稳定', '所有紧支扰动下，面积二阶变化非负。', '\\delta^{2}A\\ge 0'],
         ];
         for (const [title, body, formula] of cards) {
           const item = document.createElement('div');

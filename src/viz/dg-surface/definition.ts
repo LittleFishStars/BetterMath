@@ -208,11 +208,11 @@ export function createViz() {
           formula: 'E=r_u\\cdot r_u,\\quad F=r_u\\cdot r_v,\\quad G=r_v\\cdot r_v',
         });
         readsA = {
-          eq: readout(host, { label: '赤道长度 2π', value: '6.28' }),
+          eq: readout(host, { label: '赤道长度', value: '6.28' }),
           small: readout(host, { label: 'θ=π/6 纬线', value: '3.14' }),
           g: readout(host, { label: '该处的 G = sin²θ', value: '0.25' }),
         };
-        hint(host, '同样的 $2\\pi$ 参数走一圈，赤道上走 6.28，$\\theta=\\pi/6$ 处只走 3.14 —— 差的就是 $\\sqrt{G}=\\sin\\theta$。');
+        hint(host, '拖进度条卷起网格，看格子被压扁，右侧读数给出长度换算。');
       },
       update(t, phase) {
         void t;
@@ -274,7 +274,7 @@ export function createViz() {
             drawB();
           },
         });
-        hint(host, '$a=0$ 时曲面是平面：$E=G=1$、$F=0$、面积元 $=1$，参数域的比例尺就是真实比例尺。');
+        hint(host, '拖 $a$、$u$、$v$，看 $F$、夹角与面积元实时变化。');
         drawB();
       },
       update() {

@@ -42,7 +42,9 @@ export function antiderivative(x: number, n: number): number {
 
 /** 该指数下原函数的解析式，给面板显示用 */
 export function antiderivativeLabel(n: number): string {
-  if (Math.abs(n + 1) < 1e-9) return 'ln x';
   const m = n + 1;
-  return `x^${Number(m.toFixed(2))} / ${Number(m.toFixed(2))}`;
+  if (Math.abs(m) < 1e-9) return 'ln x';
+  if (Math.abs(m - 1) < 1e-9) return 'x';
+  const fmt = (v: number) => String(Number(v.toFixed(2)));
+  return `x^${fmt(m)} / ${fmt(m)}`;
 }

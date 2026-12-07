@@ -142,7 +142,7 @@ export function createViz() {
     if (index >= 1) sceneA.label([BALL[0] + 1.15, 0, 0], '单位球', { color: PALETTE.muted });
     sceneA.end();
 
-    readsA?.deg.set(`deg = ${sphereDegree()} = χ/2 = 1`);
+    readsA?.deg.set(`${sphereDegree()}`);
   };
 
   // ── 第二节：环面的 Gauss 映射 ────────────────────────
@@ -190,7 +190,7 @@ export function createViz() {
     sceneB.label([BALL[0] + 1.15, 0, 0], '单位球', { color: PALETTE.muted });
     sceneB.end();
 
-    readsB?.deg.set(`deg = ${torusDegree()} = χ/2 = 0`);
+    readsB?.deg.set(`${torusDegree()}`);
   };
 
 
@@ -202,7 +202,7 @@ export function createViz() {
       captions: [
         '球面的单位法向量 $N(p)=p/R$ 处处指向外。',
         '把法向量端点搬到单位球，它们铺满整个单位球。',
-        '每个方向恰好出现一次：Gauss 映射的度是 1 = χ/2。',
+        '每个方向恰好出现一次：Gauss 映射的度 $\\deg N=1$。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -219,8 +219,8 @@ export function createViz() {
           body: '法向量覆盖单位球的次数（带定向）就是度。',
           formula: '\\deg N = \\frac{\\chi(M)}{2}',
         });
-        readsA = { deg: readout(host, { label: '球面的度' }) };
-        hint(host, '球面 $\chi=2$，度 = 1：法向量把单位球覆盖了恰好一次。');
+        readsA = { deg: readout(host, { label: '度 deg N', value: '1' }) };
+        hint(host, '拖动时间轴或旋转视角，看每个方向恰好出现一次。');
         drawA(lastPhaseA);
       },
       update(_t, phase) {
@@ -230,7 +230,7 @@ export function createViz() {
     {
       title: '环面：正负抵消',
       intro: '环面的法向量，外圈朝外、内圈朝里，映射到单位球会怎样？',
-      captions: ['外圈（蓝）正向覆盖一次、内圈（深蓝）反向覆盖一次，度 = 0。'],
+      captions: ['环面的法向量把单位球覆盖两次、正负抵消，$\\deg N=0$。'],
       columns: 1,
       mountFigure(host) {
         const built = stageOf(host, '环面的 Gauss 映射正负抵消', 0.46);
@@ -245,8 +245,8 @@ export function createViz() {
           body: '外圈法向量覆盖一遍、内圈反向覆盖一遍，互相抵消。',
           formula: '\\deg N(T^{2})=0=\\frac{\\chi(T^{2})}{2}',
         });
-        readsB = { deg: readout(host, { label: '环面的度' }) };
-        hint(host, '环面 $\chi=0$，度 = 0：正向与反向覆盖各一次，恰好抵消。');
+        readsB = { deg: readout(host, { label: '度 deg N', value: '0' }) };
+        hint(host, '旋转视角，看外圈正向、内圈反向两次覆盖互相抵消。');
         drawB();
       },
       update() {

@@ -69,8 +69,8 @@ export function createViz() {
     scene.arrow(o, tip(o, frame.binormal, AXIS_LEN), { color: PALETTE.strong, width: 2.2 });
 
     scene.label(tip(o, frame.tangent, AXIS_LEN + 0.06), 'T', { color: PALETTE.accent, size: 14 });
-    scene.label(tip(o, frame.normal, AXIS_LEN + 0.06), 'N', { color: PALETTE.accentSoft, size: 13 });
-    scene.label(tip(o, frame.binormal, AXIS_LEN + 0.06), 'B', { color: PALETTE.strong, size: 13 });
+        scene.label(tip(o, frame.normal, AXIS_LEN + 0.06), 'N', { color: PALETTE.accentSoft, size: 12 });
+        scene.label(tip(o, frame.binormal, AXIS_LEN + 0.06), 'B', { color: PALETTE.strong, size: 12 });
 
     scene.end();
 
@@ -112,12 +112,12 @@ export function createViz() {
       // 在切向箭头末端，画 T' = κN：长度 κ 的 N 方向箭头（缩放到可读）
       const tTip = tip(o, frame.tangent, AXIS_LEN);
       const dT = tip(tTip, frame.normal, AXIS_LEN * 0.5);
-      scene.arrow(tTip, dT, { color: PALETTE.warm, width: 2.4 });
-      scene.label(dT, "κN = T'", { color: PALETTE.warm, size: 12 });
+      scene.arrow(tTip, dT, { color: PALETTE.strong, width: 2.4 });
+      scene.label(dT, "κN = T'", { color: PALETTE.strong, size: 12 });
     }
 
     scene.label(tip(o, frame.tangent, AXIS_LEN + 0.06), 'T', { color: PALETTE.accent, size: 14 });
-    scene.label(tip(o, frame.normal, AXIS_LEN + 0.06), 'N', { color: PALETTE.accentSoft, size: 13 });
+      scene.label(tip(o, frame.normal, AXIS_LEN + 0.06), 'N', { color: PALETTE.accentSoft, size: 12 });
 
     scene.end();
 
@@ -131,7 +131,7 @@ export function createViz() {
       seconds: [3.4, 3.6],
       captions: [
         '螺旋线上每一点都立着一个正交标架：切向 $T$、主法向 $N$、副法向 $B$。',
-        '标架随弧长 $s$ 连续转动，$\kappa=\\tfrac{a}{a^2+b^2}$、$\\tau=\\tfrac{b}{a^2+b^2}$ 都是常数。',
+        '标架随弧长 $s$ 连续转动，$\\kappa=\\tfrac{a}{a^2+b^2}$、$\\tau=\\tfrac{b}{a^2+b^2}$ 都是常数。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -178,7 +178,7 @@ export function createViz() {
       intro: '标架随 $s$ 的变化不是随意的 —— 它满足反对称的矩阵方程。',
       seconds: [3.2, 3.4],
       captions: [
-        '切向 $T$ 的导数 $T\'$ 指向主法向，大小正是曲率 $\kappa$。',
+        '切向 $T$ 的导数 $T\'$ 指向主法向，大小正是曲率 $\\kappa$。',
         '三条方程拼成矩阵形式 $\\tfrac{d}{ds}[T\\ N\\ B]=[T\\ N\\ B]\\Omega$，$\\Omega$ 反对称。',
       ],
       pauseAtSegments: [1],

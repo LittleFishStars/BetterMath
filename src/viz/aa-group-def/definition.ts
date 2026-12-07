@@ -30,8 +30,8 @@ const CELL = 84;
 const CELL_H = 40;
 const TABLE_X0 = 360 - (CELL * 7) / 2; // 居中，7 列（含表头行/列）
 const TABLE_Y0 = 200;
-const CELL_FONT = 18;
-const HEAD_FONT = 15;
+const CELL_FONT = 14;
+const HEAD_FONT = 12;
 
 /** 画一次等边三角形（静态），返回后由 update 控制透明度 */
 function buildTriangle(): SVGGElement {
@@ -76,7 +76,7 @@ function buildTriangle(): SVGGElement {
       x,
       y: y - 10,
       'text-anchor': 'middle',
-      'font-size': 15,
+      'font-size': 14,
       fill: PALETTE.strong,
       'font-weight': 600,
     });
@@ -204,7 +204,7 @@ export function createViz(): VizDefinition {
     intro: '几个对称操作放在一起，复合之后，结果还出得去吗？',
     seconds: [3.2, 5.6, 4.0],
     captions: [
-      '旋转再翻转，得到的是新的对称操作，还是跑出这 6 个了？',
+      '这是等边三角形的 6 个对称操作；复合两个，结果还在这 6 个里吗？',
       '把任意两个操作复合，结果都填回这张表里——这就是闭包。',
       '每行每列每个元素恰出现一次，单位元、逆元都在，它构成一个群。',
     ],
@@ -226,7 +226,7 @@ export function createViz(): VizDefinition {
     },
 
     mountPanel(host) {
-      hint(host, '点击表里任意一格，看 $a\\cdot b$ 落在哪。');
+      hint(host, '点击表里任意一格，看这一行与这一列的乘积落在哪。');
       selRead = readout(host, { label: '点击的乘积' });
       readout(host, { label: '群 G', value: 'S₃，|G|=6' });
     },

@@ -20,7 +20,6 @@ export function createViz() {
   // ── 第一节：Kähler 势 φ ──────────────────────────────────
   let sceneA: Scene3D | null = null;
   let lastEpsA = 0.12;
-  let readsA: { phi0: ReturnType<typeof readout> } | null = null;
 
   const drawPotential = (eps: number): void => {
     const scene = sceneA;
@@ -39,14 +38,13 @@ export function createViz() {
     });
     scene.end();
 
-    readsA?.phi0.set(kahlerPotential(0, 0, eps).toFixed(3));
   };
 
   // ── 第二节：度量 g 与闭性 ────────────────────────────────
   let sceneB: Scene3D | null = null;
   let lastEpsB = 0.12;
   let lastPhaseB: Phase = { index: 0, local: 0 };
-  let readsB: { g0: ReturnType<typeof readout>; dw: ReturnType<typeof readout> } | null = null;
+  let readsB: { dw: ReturnType<typeof readout> } | null = null;
 
   const drawMetric = (eps: number, phase: Phase): void => {
     const scene = sceneB;
@@ -69,7 +67,6 @@ export function createViz() {
     scene.label([0, 0, metricCoeff(0, 0, eps)], 'g(0)=1', { color: PALETTE.strong, size: 12 });
     scene.end();
 
-    readsB?.g0.set(metricCoeff(0, 0, eps).toFixed(3));
     readsB?.dw.set(closednessCheck(0.5, 0.4, eps).toExponential(1));
   };
 
@@ -95,9 +92,6 @@ export function createViz() {
           body: '$\varphi=|z|^2+\varepsilon|z|^4$，$|z|^2=x^2+y^2$。',
           formula: 'g_{z\\bar z}=\\frac{\\partial^2\\varphi}{\\partial z\\partial\\bar z}',
         });
-        readsA = {
-          phi0: readout(host, { label: 'φ(0)', value: '0' }),
-        };
         slider(host, {
           label: '扰动 ε',
           min: 0,
@@ -109,7 +103,7 @@ export function createViz() {
             drawPotential(value);
           },
         });
-        hint(host, '势是任意实函数；只要 $g$ 正定，就给出一个 Kähler 度量。');
+        hint(host, '拖 $\\varepsilon$：碗边翘起，原点附近看起来仍是平的。');
       },
       update(_t, phase) {
         void _t;
@@ -139,7 +133,6 @@ export function createViz() {
           formula: '\\omega=\\tfrac{i}{2}g_{z\\bar z}\\,dz\\wedge d\\bar z,\\qquad d\\omega=0',
         });
         readsB = {
-          g0: readout(host, { label: 'g(0)', value: '1' }),
           dw: readout(host, { label: '闭性残差（数值）', value: '0.0e+0' }),
         };
         slider(host, {
@@ -153,7 +146,7 @@ export function createViz() {
             drawMetric(value, lastPhaseB);
           },
         });
-        hint(host, 'Kähler 几何的精髓：$d\omega=0$ 让度量在每一点都「到二阶像一个复欧氏空间」。');
+        hint(host, '拖 $\\varepsilon$：度量曲面变陡，残差始终是 $0$。');
       },
       update(_t, phase) {
         void _t;

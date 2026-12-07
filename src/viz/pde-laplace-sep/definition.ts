@@ -87,7 +87,7 @@ export function createViz() {
 
     if (index === 0) {
       // 第一幕：边界上标两个温度值，问内部
-      plotRef.text(0, 0, 'Δu = 0', { size: 15, color: 'var(--bm-fg-strong)' });
+      plotRef.text(0, 0, 'Δu = 0', { size: 14, color: 'var(--bm-fg-strong)' });
       plotRef.textAt(plotRef.sx(0), plotRef.sy(-0.18), '内部无源', {
         anchor: 'middle',
         size: 11,
@@ -155,7 +155,8 @@ export function createViz() {
         const alpha = 0.12 + 0.72 * clamp01((v + 1) / 2);
         plotRef.dot(r * Math.cos(th), r * Math.sin(th), {
           r: 3.2,
-          fill: `rgba(28, 111, 196, ${alpha.toFixed(3)})`,
+          fill: 'var(--bm-accent)',
+          opacity: alpha,
         });
       }
     }
@@ -165,7 +166,7 @@ export function createViz() {
       color: 'var(--bm-fg-strong)',
     });
 
-    readLobes?.set(String(2 * n));
+    readLobes?.set(String(n % 2 === 0 ? n : 2 * n));
     readRadial?.set(`r^${n}`);
     nSlider?.set(n);
   };
@@ -194,12 +195,12 @@ export function createViz() {
     plotRef.curve(outer, { color: 'var(--bm-accent)', width: 2, dash: '4 3' });
     plotRef.textAt(plotRef.sx(x0) + 4, plotRef.sy(y1) - 4, 'r^n', {
       anchor: 'start',
-      size: 10,
+      size: 11,
       color: 'var(--bm-chart-line)',
     });
-    plotRef.textAt(plotRef.sx(x1) - 4, plotRef.sy(y1) - 4, 'r^−n', {
+    plotRef.textAt(plotRef.sx(x1) - 4, plotRef.sy(y1) - 4, 'r^-n', {
       anchor: 'end',
-      size: 10,
+      size: 11,
       color: 'var(--bm-accent)',
     });
   };
@@ -211,7 +212,7 @@ export function createViz() {
     captions: [
       '圆环内部 $\\Delta u=0$：没有热源，温度只由内外边界上的取值决定。',
       '极坐标分离：$\\Delta u=u_{rr}+\\frac1r u_r+\\frac1{r^2}u_{\\theta\\theta}=0$，角向出 $\\cos n\\theta$，径向出 $r^n$。',
-      '拖角频率 $n$：$r^n\\cos n\\theta$ 就是一组基本解，边界值一给系数就定了。',
+      '拖角频率 $n$，看花瓣数和径向增长怎么变。',
     ],
     pauseAtSegments: [0, 1, 2],
     columns: 1,
@@ -250,7 +251,7 @@ export function createViz() {
       readLobes = readout(host, { label: '花瓣数', value: '4' });
       readRadial = readout(host, { label: '径向因子', value: 'r^2' });
 
-      hint(host, '$r=0$ 处 $r^{-n}$ 发散，所以圆盘只留 $r^n$；圆环外面反过来只留 $r^{-n}$。');
+      hint(host, '拖角频率 $n$，看圆环上温度的明暗花纹怎么变。');
     },
     update(t) {
       lastT = t;

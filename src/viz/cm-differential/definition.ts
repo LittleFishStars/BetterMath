@@ -238,7 +238,7 @@ export function createViz() {
       // 曲线名
       view.text(px, py + (kind === 'cusp' ? 0.42 : 0.34), LABEL[kind], {
         anchor: 'middle',
-        size: 11,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
 
@@ -365,7 +365,7 @@ export function createViz() {
         });
         hint(
           host,
-          `尖点的最小速度是 ${minCusp.value.toFixed(3)}（取在参数 ${minCusp.at.toFixed(2)}）；${verdictText}。`,
+          `拖「探针位置」扫一遍：${verdictText}。尖点最低速度 ${minCusp.value.toFixed(2)}（参数 ${minCusp.at.toFixed(2)}）。`,
         );
       },
       update() {

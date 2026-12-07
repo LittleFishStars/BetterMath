@@ -50,7 +50,7 @@ function txt(
     'text-anchor': options.anchor ?? 'middle',
     style: [
       'font-family: var(--bm-font-sans)',
-      `font-size: ${options.size ?? 16}px`,
+      `font-size: ${options.size ?? 14}px`,
       `fill: ${options.fill ?? 'var(--bm-fg-strong)'}`,
       `font-weight: ${options.weight ?? 500}`,
       'font-variant-numeric: tabular-nums',
@@ -128,7 +128,7 @@ export function createViz() {
 
       g.append(
         txt(AXIS_X0, 42, '每层挖掉每段的中间三分之一', {
-          size: 16,
+          size: 14,
           fill: 'var(--bm-fg-default)',
           anchor: 'start',
         }),
@@ -178,18 +178,9 @@ export function createViz() {
           fill: 'var(--bm-chart-fill)',
         }),
       );
-      g.append(
-        txt(
-          AXIS_X1,
-          barY + 24,
-          `${LevelText(done)}：${cantorCount(done)} 段，总长 ${(cantorLength(done) * 100).toFixed(1)}%`,
-          { size: 14, fill: 'var(--bm-fg-muted)', anchor: 'end' },
-        ),
-      );
-
       readLevel?.set(String(done));
       readCount?.set(String(cantorCount(done)));
-      readLen?.set(`${(cantorLength(done) * 100).toFixed(1)}%`);
+      readLen?.set(`${Math.round(cantorLength(done) * 100)}%`);
       return;
     }
 
@@ -254,34 +245,9 @@ export function createViz() {
         fill: 'var(--bm-chart-fill)',
       }),
     );
-    g.append(
-      txt(AXIS_X1, barY - 10, `剩余长度 ${(cantorLength(LEVELS) * 100).toFixed(1)}%`, {
-        size: 14,
-        fill: 'var(--bm-fg-muted)',
-        anchor: 'end',
-        opacity: fade,
-      }),
-    );
-    g.append(
-      txt(AXIS_X0, barY + 36, '长度趋近 0，可点一个没少', {
-        size: 14,
-        fill: 'var(--bm-fg-muted)',
-        anchor: 'start',
-        opacity: fade,
-      }),
-    );
-    g.append(
-      txt(AXIS_X0, barY + 58, '0.020202… 这类位置全留着', {
-        size: 14,
-        fill: 'var(--bm-fg-muted)',
-        anchor: 'start',
-        opacity: fade,
-      }),
-    );
-
     readLevel?.set(String(LEVELS));
     readCount?.set(String(cantorCount(LEVELS)));
-    readLen?.set(`${(cantorLength(LEVELS) * 100).toFixed(1)}%`);
+    readLen?.set(`${Math.round(cantorLength(LEVELS) * 100)}%`);
   };
 
   /* ── 第二节：三进制判别器 ── */
@@ -305,7 +271,7 @@ export function createViz() {
     const gap = 7;
     const total = DIGITS * boxW + (DIGITS - 1) * gap;
     const startX = (W - total) / 2 + 16;
-    g.append(txt(startX - 16, 88, '0.', { size: 20, fill: 'var(--bm-fg-muted)', anchor: 'end' }));
+    g.append(txt(startX - 16, 88, '0.', { size: 14, fill: 'var(--bm-fg-muted)', anchor: 'end' }));
     for (let i = 0; i < DIGITS; i += 1) {
       const x = startX + i * (boxW + gap);
       const isOne = digits[i] === 1;
@@ -321,7 +287,7 @@ export function createViz() {
       );
       g.append(
         txt(x + boxW / 2, 64 + 28, String(digits[i]), {
-          size: 20,
+          size: 14,
           fill: isOne ? 'var(--bm-fg-strong)' : 'var(--bm-fg-muted)',
           weight: isOne ? 600 : 400,
         }),
@@ -381,8 +347,8 @@ export function createViz() {
       intro: '每次都挖掉中间三分之一。长度当然越来越短，可剩下的是什么？',
       seconds: [5.4, 4.0],
       captions: [
-        '每挖一次，长度乘 2/3：段数翻倍，总长一路缩水。',
-        '五层之后长度只剩 13.2%，可点一个没少：康托尔集不是空的。',
+        '每层挖掉中间三分之一：段数翻倍，总长乘 2/3。',
+        '第五层总长只剩约 13%，可点一个没少：康托尔集不是空的。',
       ],
       pauseAtSegments: [0],
       columns: 1,
@@ -402,12 +368,11 @@ export function createViz() {
         card(host, {
           title: '康托尔集 $C$',
           body: '每层把每段的中间三分之一挖掉，剩下的极限集就是 $C$。',
-          formula: '|C_n|=2^n,\\ m(C_n)=(\\tfrac{2}{3})^n',
         });
         readLevel = readout(host, { label: '层数 n' });
         readCount = readout(host, { label: '段数 2ⁿ' });
         readLen = readout(host, { label: '剩余长度 (2/3)ⁿ' });
-        hint(host, '$C$ 不可数（和 $[0,1]$ 一样多），但长度是 0 —— 这就是「零测集」。');
+        hint(host, '看总长条：每层乘 2/3，段数却翻倍。');
       },
       update(t) {
         draw(t);
@@ -455,7 +420,3 @@ export function createViz() {
   );
 }
 
-/** 1 层、2 层…这种读法比「第 0 层」顺口 */
-function LevelText(level: number): string {
-  return level === 0 ? '起点' : `第 ${level} 层`;
-}

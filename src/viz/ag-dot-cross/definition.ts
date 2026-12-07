@@ -20,7 +20,10 @@ import { cross3, dot, norm, projPoint, scale2, type V2, type V3 } from './math';
 const TIMER_A = timing([3.4, 4.6, 4.2]);
 const TIMER_B = timing([3.6, 4.6, 3.8]);
 
-const fmt = (v: number, d = 2): string => (Math.abs(v) < 5e-4 ? '0.00' : v.toFixed(d));
+const fmt = (v: number, d = 2): string => {
+  const s = v.toFixed(d);
+  return Number(s) === 0 ? s.replace(/^-/, '') : s;
+};
 /** cosθ = a·b/(|a||b|)，夹在 [-1,1] 防止浮点越界 */
 const cosTheta = (a: V2, b: V2): number => {
   const den = norm(a) * norm(b);
@@ -60,12 +63,9 @@ export function createViz() {
     // 第二幕起：投影线（从 b 的头垂到 a 所在直线）+ 垂足
     if (index >= 1) {
       const fade = index === 1 ? smoothstep(0.1, 0.85, local) : 1;
-      // 垂线（暖色：b 的头还没落在 a 上就是「还差」）
+      // 垂线：从 b 的头垂到 a 所在直线
       plot.segment(b, proj, {
-        color:
-          dotVal >= 0 && Math.abs(cl) < 0.999
-            ? 'var(--bm-chart-divider)'
-            : 'var(--bm-chart-gap)',
+        color: 'var(--bm-chart-divider)',
         width: 1.6,
         dash: '4 4',
         opacity: fade,
@@ -131,7 +131,7 @@ export function createViz() {
         const mid = from + delta / 2;
         plot.text(Math.cos(mid) * (r + 0.28), Math.sin(mid) * (r + 0.28) + 0.04, 'θ', {
           anchor: 'middle',
-          size: 13,
+          size: 12,
           color: 'var(--bm-fg-muted)',
           italic: true,
         });
@@ -140,7 +140,7 @@ export function createViz() {
 
     readDot?.set(fmt(dotVal));
     readProj?.set(fmt(norm(proj)));
-    readCos?.set(fmt(cl, 3));
+    readCos?.set(fmt(cl));
   };
 
   // 第一节拖拽：拖 b 的头
@@ -198,8 +198,8 @@ export function createViz() {
     // 三个基向量
     view.arrow([0, 0, 0], a3, { color: PALETTE.accent, width: 2.8 });
     view.arrow([0, 0, 0], b3, { color: PALETTE.line, width: 2.6 });
-    view.label([a3[0] * 0.95, a3[1], a3[2] + 0.1], 'a', { size: 13, color: PALETTE.accent });
-    view.label([b3[0] * 0.9, b3[1] * 0.9, b3[2] + 0.15], 'b', { size: 13, color: PALETTE.line });
+    view.label([a3[0] * 0.95, a3[1], a3[2] + 0.1], 'a', { size: 12, color: PALETTE.accent });
+    view.label([b3[0] * 0.9, b3[1] * 0.9, b3[2] + 0.15], 'b', { size: 12, color: PALETTE.line });
 
     // 第一幕：a、b 张成的平行四边形 = 面积
     if (index >= 1) {
@@ -231,7 +231,7 @@ export function createViz() {
     if (index >= 2) {
       const fade = smoothstep(0.1, 0.9, local);
       view.arrow([0, 0, 0], c3, { color: PALETTE.strong, width: 3, opacity: fade });
-      view.label([c3[0] * 0.7, c3[1] * 0.7, c3[2] * 0.7 + 0.2], 'c', { size: 13, color: PALETTE.strong });
+      view.label([c3[0] * 0.7, c3[1] * 0.7, c3[2] * 0.7 + 0.2], 'c', { size: 12, color: PALETTE.strong });
       // 平行六面体：底面是平行四边形，顶面是底面 + c
       const base: V3[] = [
         [0, 0, 0],
@@ -268,9 +268,9 @@ export function createViz() {
       intro: '$\\vec a\\cdot\\vec b=|\\vec a||\\vec b|\\cos\\theta$ —— 只关心「$\vec b$ 往 $\vec a$ 方向投了多少」。',
       seconds: [3.4, 4.6, 4.2],
       captions: [
-        '点积读长度：$|\\vec a||\\vec b|\\cos\\theta$，夹角是唯一变量。',
+        '图中有 $\\vec a$、$\\vec b$ 和它们的夹角 $\\theta$。点积只看 $\\vec b$ 沿 $\\vec a$ 投了多少。',
         '拖 $\\vec b$ 的头：垂足就是 $\\vec b$ 在 $\\vec a$ 方向的投影。',
-        '同向为正、反向为负、垂直为 $0$ —— 公式从几何里直接读出来。',
+        '同向为正、反向为负、垂直为 $0$：看垂足在哪一侧。',
       ],
       pauseAtSegments: [1, 2],
       columns: 1,
@@ -332,8 +332,8 @@ export function createViz() {
         });
         readDot = readout(host, { label: 'a·b' });
         readProj = readout(host, { label: '|投影|' });
-        readCos = readout(host, { label: 'cosθ' });
-        hint(host, '投影可以拖 $\\vec b$ 的头：垂足落点就是 $|\\vec b|\\cos\\theta$，与 $\\vec a$ 的方向无关。');
+        readCos = readout(host, { label: 'cosθ ≈' });
+        hint(host, '拖 $\\vec b$ 的头：看垂足在 $\\vec a$ 上滑动。');
       },
       update(t) {
         drawA(t);
@@ -346,7 +346,7 @@ export function createViz() {
       captions: [
         '$a$ 与 $b$ 夹出这块平行四边形，面积就是 $|a\\times b|$。',
         '拖夹角 $\\alpha$：$|a\\times b|=|a||b|\\sin\\alpha$，垂直时面积最大。',
-        '(a×b)·c：底面积乘上 c 在这个方向的「高度」，就是六面体体积。',
+        '$(a\\times b)\\cdot c$：底面积乘上 $c$ 的高度，就是体积。',
       ],
       pauseAtSegments: [0, 1],
       columns: 1,
@@ -385,9 +385,9 @@ export function createViz() {
           label: 'c 的长度',
           min: 0,
           max: 2.6,
-          step: 0.01,
+          step: 0.1,
           value: sc,
-          format: (v) => v.toFixed(2),
+          format: (v) => v.toFixed(1),
           onInput(value) {
             sc = value;
             drawB(lastB);
@@ -395,7 +395,7 @@ export function createViz() {
         });
         readArea = readout(host, { label: '|a×b| 面积' });
         readVol = readout(host, { label: '混合积体积' });
-        hint(host, '面积只由 $a,b$ 与夹角决定；再乘上 $c$ 的「总高度」就是体积。');
+        hint(host, '拖夹角 $\\alpha$ 看面积，拖 $c$ 的长度看体积。');
       },
       update(t) {
         drawB(t);

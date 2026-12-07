@@ -48,7 +48,7 @@ const text = (
     y,
     'text-anchor': options.anchor ?? 'middle',
     class: 'kit-plot__text',
-    'font-size': options.size ?? 15,
+    'font-size': options.size ?? 14,
     'font-weight': options.weight ?? 500,
     fill: options.color ?? 'var(--bm-fg-default)',
   });
@@ -181,7 +181,7 @@ export function createViz() {
           opacity: isZero ? 0.4 : 0.75,
         }),
       );
-      layer.append(text(pos.x, pos.y + 5, elementLabel(x), { size: 15, color: 'var(--bm-fg-strong)', weight: 600 }));
+      layer.append(text(pos.x, pos.y + 5, elementLabel(x), { size: 14, color: 'var(--bm-fg-strong)', weight: 600 }));
     }
 
     // 乘法示例：α · α
@@ -200,7 +200,7 @@ export function createViz() {
       );
       layer.append(
         text((from.x + to.x) / 2 + 60, (from.y + to.y) / 2 - 46, `${elementLabel(gen)}·${elementLabel(gen)}=${elementLabel(product)}`, {
-          size: 13,
+          size: 12,
           color: 'var(--bm-accent)',
           weight: 600,
         }),
@@ -362,7 +362,7 @@ export function createViz() {
           q: readout(host, { label: '元素个数', value: '4' }),
           mod: readout(host, { label: '模多项式', value: 'x²+x+1' }),
         };
-        hint(host, '$2^n$ 个元素，正好是 $F_2$ 上 $n$ 维空间的大小。');
+        hint(host, '看元素网格从 4 个变 8 个，再看非零元素绕成圈。');
         drawA(0);
       },
       update(t) {
@@ -410,7 +410,7 @@ export function createViz() {
             drawB();
           },
         });
-        hint(host, '$2$ 的阶是 7，所以 $\\alpha$ 是乘法群 $GF(8)^*$ 的生成元。');
+        hint(host, '拖滑块选元素，切开关看 Frobenius 怎么跳。');
         drawB();
       },
       update() {

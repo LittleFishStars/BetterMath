@@ -45,7 +45,7 @@ const THETA_MAX = 1.26;
 /** 坐标方块在 θ 方向的边长 */
 const PATCH_DTHETA = 0.14;
 
-const fmt3 = (v: number): string => v.toFixed(3);
+const fmt3 = (v: number): string => `≈ ${v.toFixed(2)}`;
 
 /** 沿法向把点推出去一点，标签才不会被曲面挡住 */
 const pushOut = (p: V3, k: number): V3 => [p[0] * (1 + k), p[1] * (1 + k), p[2] * (1 + k)];
@@ -145,7 +145,7 @@ export function createViz() {
 
     // 读数与图形同源：都读同一个 theta / spanPhi
     const m = sphereMetric(theta);
-    readTheta?.set(`${deg(theta).toFixed(0)}°（g_φφ = ${m.g22.toFixed(3)}）`);
+    readTheta?.set(`${deg(theta).toFixed(0)}°（g_φφ ≈ ${m.g22.toFixed(2)}）`);
     readLat?.set(`${fmt3(latLength(theta, spanPhi))}（坐标增量 ${fmt3(spanPhi)}）`);
     readArea?.set(`${fmt3(m.sqrtDet)}`);
   };
@@ -195,7 +195,7 @@ export function createViz() {
       const screenLen = Math.hypot(v.x, v.y);
       plot.arrow([0, 0], [v.x, v.y], { color: 'var(--bm-accent)', width: 2.4 });
       plot.dot(v.x, v.y, { r: 5, fill: 'var(--bm-chart-dot)' });
-      plot.textAt(16, 26, '调皮球面之外：这些向量 g-长度都是 1', {
+      plot.textAt(16, 26, '$g$-单位圆上的向量：屏幕上长短不一，$g$-长度却恒为 1', {
         anchor: 'start',
         size: 12,
         color: 'var(--bm-fg-muted)',
@@ -229,9 +229,8 @@ export function createViz() {
         size: 12,
         color: 'var(--bm-fg-muted)',
       });
-      readCos?.set(`${cos.toFixed(3)} → ${deg(Math.acos(Math.min(1, Math.max(-1, cos)))).toFixed(1)}°`);
+      readCos?.set(`${cos.toFixed(2)} → ${deg(Math.acos(Math.min(1, Math.max(-1, cos)))).toFixed(1)}°`);
     }
-
     // 第三幕：面积元 √det g —— 单位方块的像
     if (index >= 2) {
       const fade = smoothstep(0.05, 0.42, local);
@@ -262,7 +261,7 @@ export function createViz() {
         size: 12,
         color: 'var(--bm-fg-muted)',
       });
-      readDet?.set(`${areaScale(g).toFixed(3)}（det g = ${(g.a * g.d - g.b * g.b).toFixed(3)}）`);
+      readDet?.set(`≈ ${areaScale(g).toFixed(2)}（det g ≈ ${(g.a * g.d - g.b * g.b).toFixed(2)}）`);
     }
   };
 
@@ -313,7 +312,7 @@ export function createViz() {
         readArea = readout(host, { label: '面积元 √det g = sinθ' });
         hint(
           host,
-          '单位球面上 $g=\\mathrm{diag}(1,\\sin^2\\theta)$：第二个分量就是纬线圈的半径平方。',
+          '拖 $\\Delta\\varphi$，看同一跨度在靠近极点时缩得多短。',
         );
       },
       update(t) {
@@ -369,7 +368,7 @@ export function createViz() {
         readNorm = readout(host, { label: 'v 的 g-长度' });
         readCos = readout(host, { label: 'cos∠(e₁, e₂)' });
         readDet = readout(host, { label: '面积元 √det g' });
-        hint(host, '左上角固定 $a=1.6$；$ad-b^2>0$ 时 $g$ 才是一个内积。');
+        hint(host, '拖 $b$、$d$：椭圆跟着倾斜、拉伸，看三个读数怎么一起变。');
         card(host, {
           title: '度量矩阵',
           body: '长度、夹角、面积三件事全由 $g$ 决定，坐标只负责给点贴标签。',

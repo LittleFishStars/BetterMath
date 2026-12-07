@@ -87,14 +87,14 @@ export function createViz() {
     // 原平面：P 与 ℓ
     left.clear();
     left.axes({ xTicks: 4, yTicks: 4 });
-    left.textAt(left.width - 30, 18, '原平面：点 P 与直线 ℓ', { anchor: 'end', size: 13 });
+    left.textAt(left.width - 30, 18, '原平面：点 P 与直线 ℓ', { anchor: 'end', size: 12 });
     drawLine(left, LINE_L, { accent: on });
     left.dot(p.x, p.y, { r: 7, fill: 'var(--bm-chart-dot)', label: 'P', labelAt: 'right' });
 
     // 对偶平面：ℓ* 是点，P* 是线
     right.clear();
     right.axes({ xTicks: 4, yTicks: 4 });
-    right.textAt(right.width - 30, 18, '对偶平面：点 ℓ* 与直线 P*', { anchor: 'end', size: 13 });
+    right.textAt(right.width - 30, 18, '对偶平面：点 ℓ* 与直线 P*', { anchor: 'end', size: 12 });
     const lStar = affineOf(dualPoint(LINE_L));
     if (lStar) {
       right.dot(lStar.x, lStar.y, { r: 7, fill: 'var(--bm-accent)', label: 'ℓ*', labelAt: 'left' });
@@ -145,7 +145,7 @@ export function createViz() {
 
     left.clear();
     left.axes({ xTicks: 4, yTicks: 4 });
-    left.textAt(left.width - 30, 18, '三条直线共点', { anchor: 'end', size: 13 });
+    left.textAt(left.width - 30, 18, '三条直线共点', { anchor: 'end', size: 12 });
     const lineAlpha = index === 0 ? smoothstep(0.1, 0.75, local) : 1;
     for (const l of LINES) drawLine(left, l, { alpha: lineAlpha });
     left.dot(Q.x, Q.y, { r: 6, fill: 'var(--bm-accent)', label: 'Q' });
@@ -153,7 +153,7 @@ export function createViz() {
     right.clear();
     right.axes({ xTicks: 4, yTicks: 4 });
     right.setDomain([-1.2, 1.2], [0, 2.0]);
-    right.textAt(right.width - 30, 18, '对偶：三点共线', { anchor: 'end', size: 13 });
+    right.textAt(right.width - 30, 18, '对偶：三点共线', { anchor: 'end', size: 12 });
     if (index >= 1) {
       DUAL_POINTS.forEach((p, i) => {
         if (!p) return;
@@ -172,7 +172,7 @@ export function createViz() {
       title: '点在直线上 ⇔ 极线过极点',
       intro: '把齐次点 $(x,y,z)$ 与齐次直线 $(a,b,c)$ 用同一组三元组表示，关联就变成对称的。',
       seconds: [],
-      captions: ['拖 P：左边 $ap+bq+c$ 一归零，右边的 ℓ* 就落到 P* 上。'],
+      captions: ['拖 P：落在 ℓ 上时，对偶点 ℓ* 恰好落在对偶线 P* 上。'],
       mountFigure(host) {
         const stack = document.createElement('div');
         stack.style.display = 'flex';
@@ -215,7 +215,7 @@ export function createViz() {
         };
         card(box, {
           title: '对偶的坐标写法',
-          body: '点 $(a,b,c)$ 对偶于直线 $ax+by+cz=0$，关联量在两侧完全相同。',
+          body: '点 $(a,b,c)$ 对偶于直线 $ax+by+cz=0$，两侧的关联量是同一个数。',
           formula: 'ap+bq+c=0\\iff pa+qb+1\\cdot c=0',
         });
         host.append(box);

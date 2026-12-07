@@ -33,28 +33,6 @@ export function square(x: number): number {
 }
 
 /**
- * 找 e^x 追上并超过 x² 的第一个 x（从 x=0 起扫描）。
- * 返回 { crossing, expAt, sqAt }。
- */
-export function overtakePoint(): { crossing: number; expAt: number; sqAt: number } {
-  let prevDiff = exp(0) - square(0); // = 1 > 0，起点指数就领先
-  // 从 x=0.1 起：这里 x² 一度领先（指数在 0 附近其实比 x² 大，取最小差距处更说明问题）
-  // 直接在 [0,4] 上找 e^x − x² 的最小值点，说明「指数曾被压住、随后反超」
-  let minX = 0;
-  let minDiff = Number.POSITIVE_INFINITY;
-  for (let i = 0; i <= 800; i += 1) {
-    const x = (4 * i) / 800;
-    const d = exp(x) - square(x);
-    if (d < minDiff) {
-      minDiff = d;
-      minX = x;
-    }
-  }
-  void prevDiff;
-  return { crossing: minX, expAt: exp(minX), sqAt: square(minX) };
-}
-
-/**
  * 在 [from, to] 上比较 a^x 与 log_a x 的增长。
  * 返回若干采样点，供画线用；值超出显示范围由调用方裁剪。
  */

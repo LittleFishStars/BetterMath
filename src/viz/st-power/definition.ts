@@ -224,7 +224,7 @@ export function createViz() {
           drawB(lastB);
         });
         host.append(alphaBtn);
-        hint(host, '效应量固定为 $\\delta=0.5\\sigma$；第三幕里 $n$ 从 4 长到 100。');
+        hint(host, '点 $\\alpha$ 按钮换显著性水平，看 $\\alpha$、$\\beta$、功效读数一起变。');
         drawA(A_ENDS[1]);
       },
       update(t) {
@@ -267,7 +267,7 @@ export function createViz() {
         };
         readCurrent = readout(host, { label: '当前功效' });
         readNeed = readout(host, { label: '达到 0.8 所需的 n' });
-        hint(host, '效应量减半，所需样本量大约涨到四倍。');
+        hint(host, '拖 $\\delta$，看达到 0.8 所需 $n$ 怎么变（效应减半约涨四倍）。');
         drawB(B_ENDS[0]);
       },
       update(t) {

@@ -55,7 +55,7 @@ export function createViz() {
       }
       plot.textAt(plot.sx(X_MAX) - 8, plot.sy(Y_MAX) + 18, '一族解', {
         anchor: 'end',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
     }
@@ -198,7 +198,7 @@ export function createViz() {
 
       hint(
         host,
-        '空间维数 = 需要几个独立的初始条件。二阶方程要 $y(0)$ 与 $y\'(0)$ 两个，所以解空间是 $2$ 维；$n$ 阶就是 $n$ 维。',
+        '拖 $c_1$、$c_2$，看曲线怎样由 $\\cos x$ 与 $\\sin x$ 叠加出来。',
       );
     },
     update(t) {

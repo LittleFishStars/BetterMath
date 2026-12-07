@@ -96,8 +96,8 @@ export function createViz() {
     }
 
     const energy = energyPartial(n);
-    reads?.energy.set(energy.toFixed(3));
-    reads?.gap.set((ENERGY_TOTAL - energy).toFixed(3));
+    reads?.energy.set(`≈ ${energy.toFixed(2)}`);
+    reads?.gap.set(`≈ ${(ENERGY_TOTAL - energy).toFixed(2)}`);
   };
 
   const drawFree = (): void => {
@@ -122,8 +122,8 @@ export function createViz() {
     p.curve(sampleCurve(freeN), { color: 'var(--bm-chart-line)', width: 2.6 });
     freeReads?.n.set(String(freeN));
     const energy = energyPartial(freeN);
-    freeReads?.energy.set(energy.toFixed(3));
-    freeReads?.gap.set((ENERGY_TOTAL - energy).toFixed(3));
+    freeReads?.energy.set(`≈ ${energy.toFixed(2)}`);
+    freeReads?.gap.set(`≈ ${(ENERGY_TOTAL - energy).toFixed(2)}`);
   };
 
   return lesson(
@@ -156,10 +156,10 @@ export function createViz() {
         });
         reads = {
           n: readout(host, { label: '项数 N', value: '1' }),
-          energy: readout(host, { label: 'Σ bₙ²（已捕获）', value: energyPartial(1).toFixed(3) }),
-          gap: readout(host, { label: 'Bessel 缺口', value: besselGap(1).toFixed(3) }),
+          energy: readout(host, { label: 'Σ bₙ²（已捕获）', value: `≈ ${energyPartial(1).toFixed(2)}` }),
+          gap: readout(host, { label: 'Bessel 缺口', value: `≈ ${besselGap(1).toFixed(2)}` }),
         };
-        hint(host, '$\\|f\\|^2 = \\frac{2\\pi^2}{3} \\approx ' + ENERGY_TOTAL.toFixed(3) + '$。');
+        hint(host, '拖进度条看项数增加：曲线一点点贴上 f(x)=x，右侧两个读数此消彼长。');
       },
       update(t) {
         drawTimed(t);
@@ -201,10 +201,10 @@ export function createViz() {
         });
         freeReads = {
           n: readout(host, { label: '项数 N', value: String(freeN) }),
-          energy: readout(host, { label: 'Σ bₙ²', value: energyPartial(freeN).toFixed(3) }),
-          gap: readout(host, { label: 'Bessel 缺口', value: besselGap(freeN).toFixed(3) }),
+          energy: readout(host, { label: 'Σ bₙ²', value: `≈ ${energyPartial(freeN).toFixed(2)}` }),
+          gap: readout(host, { label: 'Bessel 缺口', value: `≈ ${besselGap(freeN).toFixed(2)}` }),
         };
-        hint(host, '缺口单调下降但永不为负：这正是 Bessel 不等式的能量表述。');
+        hint(host, '拖 n 看蓝色面积变大、暖色缺口变小；打开残差看误差集中在端点附近。');
       },
     },
   );

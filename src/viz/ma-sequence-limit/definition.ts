@@ -12,7 +12,7 @@ import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
 import { card, hint, readout, slider } from '../kit/panel';
 import { el } from '../svg';
-import { LIMIT, distance, minN, outside, term, tailSup } from './math';
+import { LIMIT, distance, minN, outside, term } from './math';
 
 const SECONDS = [3.4, 4.2, 4.4, 4.0];
 const TIMER = timing(SECONDS);
@@ -123,12 +123,6 @@ function render(
     });
   }
 
-  // 顶部：数列本身
-  label(plot, x0 + 0.35, Y_DOMAIN[1] - 0.055, 'aₙ = 1 + (−1)ⁿ / n', {
-    size: 12,
-    anchor: 'start',
-    color: 'var(--bm-fg-muted)',
-  });
 }
 
 export function createViz() {
@@ -161,8 +155,7 @@ export function createViz() {
   let plotB: Plot | null = null;
   let eps = 0.15;
   let readN2: ReturnType<typeof readout> | null = null;
-  let readTail: ReturnType<typeof readout> | null = null;
-  let readCount: ReturnType<typeof readout> | null = null;
+  let readOut2: ReturnType<typeof readout> | null = null;
 
   const drawB = (): void => {
     const plot = plotB;
@@ -171,8 +164,7 @@ export function createViz() {
 
     const n = minN(eps);
     readN2?.set(Number.isFinite(n) ? String(n) : '—');
-    readTail?.set(Number.isFinite(n) ? fmt(tailSup(n), 3) : '—');
-    readCount?.set(`${N_MAX - outside(eps, N_MAX)} / ${N_MAX}`);
+    readOut2?.set(`${outside(eps, N_MAX)}`);
   };
 
   return lesson(
@@ -181,7 +173,7 @@ export function createViz() {
       intro: '这个数列永远不等于 1，却越摆越靠近 1。怎么把「靠近」说成一句话？',
       seconds: SECONDS,
       captions: [
-        '偶数项从上面下来，奇数项从下面上去，两边都在往 1 挤。',
+        '这是数列 $a_n = 1 + (-1)^n/n$：偶数项从上面下来，奇数项从下面上去，两边都在往 1 挤。',
         '取 $\\varepsilon=0.2$：前 5 项还在带外，第 6 项起全部进带。',
         '$\\varepsilon$ 收到 0.1，带子变窄、$N$ 变成 10 —— 但这样的 $N$ 永远存在。',
         '于是：$\\forall\\varepsilon>0$，总存在 $N$，使 $n>N$ 时 $|a_n-1|<\\varepsilon$。',
@@ -200,13 +192,12 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: 'ε-N 定义',
-          body: 'ε 是精度，N 是从哪一项开始算。ε 给定，N 就必须存在。',
-          formula: '\\forall\\varepsilon>0\\ \\exists N\\ \\forall n>N:\\ |a_n-a|<\\varepsilon',
+          body: '$\\varepsilon$ 是精度（带子的半宽），$N$ 是从哪一项之后全在带里：$\\varepsilon$ 给定，这样的 $N$ 就必须存在。',
         });
         readEps = readout(host, { label: 'ε（精度）', value: '—' });
         readN = readout(host, { label: 'N（从这一项之后）', value: '—' });
         readOut = readout(host, { label: '带外的项数', value: '—' });
-        hint(host, '这里 $|a_n-1|=1/n$，所以取 $N=\\lfloor 1/\\varepsilon\\rfloor$ 就行。');
+        hint(host, '拖进度条：看 $\\varepsilon$ 带变窄时，分界线 $N$ 向右移动。');
         drawA(0);
       },
       update(t) {
@@ -231,18 +222,17 @@ export function createViz() {
           label: 'ε（精度）',
           min: 0.05,
           max: 0.4,
-          step: 0.005,
+          step: 0.01,
           value: eps,
-          format: (v) => v.toFixed(3),
+          format: (v) => v.toFixed(2),
           onInput(value) {
             eps = value;
             drawB();
           },
         });
         readN2 = readout(host, { label: 'N', value: String(minN(eps)) });
-        readTail = readout(host, { label: '尾部最大偏差 1/(N+1)', value: fmt(tailSup(minN(eps)), 3) });
-        readCount = readout(host, { label: '带内项数', value: `${N_MAX - outside(eps, N_MAX)} / ${N_MAX}` });
-        hint(host, 'ε 减半，N 大约翻倍：精度要得越狠，就要往后看得越远。');
+        readOut2 = readout(host, { label: '带外的项数', value: `${outside(eps, N_MAX)}` });
+        hint(host, '拖 $\\varepsilon$：$\\varepsilon$ 越小，带外项数越少，$N$ 越大。');
         drawB();
       },
       update() {

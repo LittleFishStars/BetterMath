@@ -273,7 +273,7 @@ export function createViz() {
           body: '两条过 $p$ 的曲线，若在 $p$ 处速度相同，就规定它们代表同一个切向量。',
           formula: 'T_pS^2=\\{\\dot\\gamma(0)\\mid \\gamma(0)=p\\}',
         });
-        hint(host, '拖动画布可以转视角，双击复位；这里的三条曲线形状不同，速度却完全一样。');
+        hint(host, '拖动画布旋转视角，双击复位；对比三条曲线在 $p$ 处的箭头。');
       },
       update(t) {
         drawA(t);
@@ -311,7 +311,7 @@ export function createViz() {
             drawB(lastB);
           },
         });
-        hint(host, '球面半径是 1，所以切平面方程右端恒为 1。');
+        hint(host, '拖纬度 $\\varphi_0$，看 $p$ 沿纬线走、切平面跟着转动。');
       },
       update(t) {
         drawB(t);

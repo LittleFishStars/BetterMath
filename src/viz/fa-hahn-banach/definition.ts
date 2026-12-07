@@ -109,8 +109,8 @@ export function createViz() {
       color: 'var(--bm-fg-default)',
     });
 
-    reads?.norm.set(euclidNorm(b).toFixed(3));
-    reads?.dist.set((1 / euclidNorm(b)).toFixed(3));
+    reads?.norm.set(`≈ ${euclidNorm(b).toFixed(2)}`);
+    reads?.dist.set(`≈ ${(1 / euclidNorm(b)).toFixed(2)}`);
     reads?.tangent.set(chord.inside ? '否（穿过内部）' : '是');
   };
 
@@ -152,9 +152,9 @@ export function createViz() {
       color: 'var(--bm-fg-default)',
     });
 
-    freeReads?.left.set(a.toFixed(3));
-    freeReads?.right.set(b.toFixed(3));
-    freeReads?.norm.set(supNorm(a, b).toFixed(3));
+    freeReads?.left.set(`≈ ${a.toFixed(2)}`);
+    freeReads?.right.set(`≈ ${b.toFixed(2)}`);
+    freeReads?.norm.set(`≈ ${supNorm(a, b).toFixed(2)}`);
   };
 
   return lesson(
@@ -187,11 +187,11 @@ export function createViz() {
           formula: '\\|F\\| = \\frac{1}{\\operatorname{dist}(0,\\{F=1\\})}',
         });
         reads = {
-          norm: readout(host, { label: '‖F‖', value: euclidNorm(1.6).toFixed(3) }),
-          dist: readout(host, { label: '到原点的距离', value: (1 / euclidNorm(1.6)).toFixed(3) }),
+          norm: readout(host, { label: '‖F‖', value: `≈ ${euclidNorm(1.6).toFixed(2)}` }),
+          dist: readout(host, { label: '到原点的距离', value: `≈ ${(1 / euclidNorm(1.6)).toFixed(2)}` }),
           tangent: readout(host, { label: '与单位球相切', value: '否（穿过内部）' }),
         };
-        hint(host, '相切时距离恰好是 1，所以 $\\|F\\| = 1 = \\|f\\|_M$。');
+        hint(host, '等值线转到与圆相切时停下：这时读数 $\\|F\\|$ 刚好回到 1。');
       },
       update(t) {
         drawTimed(t);
@@ -199,7 +199,7 @@ export function createViz() {
     },
     {
       title: '换成 ℓ∞ 范数',
-      captions: ['拖 a：延拓 F=ax+(1−a)y 的范数一直是 1，但支撑点从一条边滑到另一条边。'],
+      captions: ['拖 $a$：延拓 $F=ax+(1-a)y$ 的范数一直是 1，支撑点从一条边滑到另一条边。'],
       columns: 1,
       mountFigure(host) {
         freePlot = new Plot(host, {
@@ -225,11 +225,11 @@ export function createViz() {
           },
         });
         freeReads = {
-          left: readout(host, { label: 'a', value: splitExtension(aSplit).a.toFixed(3) }),
-          right: readout(host, { label: 'b', value: splitExtension(aSplit).b.toFixed(3) }),
-          norm: readout(host, { label: '‖F‖ = |a|+|b|', value: '1.000' }),
+          left: readout(host, { label: 'a', value: `≈ ${splitExtension(aSplit).a.toFixed(2)}` }),
+          right: readout(host, { label: 'b', value: `≈ ${splitExtension(aSplit).b.toFixed(2)}` }),
+          norm: readout(host, { label: '‖F‖ = |a|+|b|', value: '1.00' }),
         };
-        hint(host, '单位球是正方形时，保持范数的延拓有无穷多个 —— 存在性不蕴含唯一性。');
+        hint(host, '把 $a$ 从 0 拖到 1：接触点沿正方形的边滑过去，范数始终是 1。');
       },
     },
   );

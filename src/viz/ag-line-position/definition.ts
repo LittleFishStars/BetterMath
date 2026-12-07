@@ -109,7 +109,7 @@ export function createViz() {
       scene.point(feet.on2, { color: PALETTE.strong, radius: 3.6 });
       scene.label(feet.on1, 'A', { size: 14 });
       scene.label(feet.on2, 'B', { size: 14 });
-      measureRead?.set(fmt(skewDistance(l1, line2), 3));
+      measureRead?.set(fmt(skewDistance(l1, line2), 2));
     } else {
       measureRead?.set('0°');
     }
@@ -134,8 +134,8 @@ export function createViz() {
     },
     mountPanel(host) {
       relationRead = readout(host, { label: '位置关系', value: '相交' });
-      measureRead = readout(host, { label: '夹角 θ / 距离 d', hint: '异面幕显示公垂线长' });
-      hint(host, '异面时 $d=\\frac{|\\overrightarrow{P_1P_2}\\cdot(d_1\\times d_2)|}{\\|d_1\\times d_2\\|}$；$d=0$ 则共面。');
+      measureRead = readout(host, { label: '夹角 θ / 距离 d ≈', hint: '异面幕显示公垂线长' });
+      hint(host, '拖画面转视角：异面时看黑色公垂线，它的长度就是距离。');
     },
     update(_t, currentPhase) {
       draw(currentPhase);

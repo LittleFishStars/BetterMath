@@ -8,13 +8,13 @@
  *   一、自己拖 ε 与 δ —— 把 implication 画成两个窗口，越界的那段用暖色标出来
  *   二、ε 一路缩小 —— δ_max 在双对数图上跟着缩，斜率 1 说明 δ ~ ε/|f′(x₀)|
  */
-import { fmt, phaseOf, timing } from '../kit/anim';
+import { phaseOf, timing } from '../kit/anim';
 import { lesson } from '../kit/lesson';
 import { card, hint, readout, slider } from '../kit/panel';
 import { Plot } from '../kit/plot';
 import { el, h, scale } from '../svg';
 import type { VizContext, VizDefinition } from '../types';
-import { LIMIT, X0, deltaMax, f, maxDeviation, violationSpans, witness } from './math';
+import { LIMIT, X0, deltaMax, f, violationSpans, witness } from './math';
 
 const A_X: [number, number] = [1.55, 2.45];
 const A_Y: [number, number] = [2.2, 5.8];
@@ -48,6 +48,11 @@ function pow10Label(k: number): string {
   return `10${SUP[String(k)] ?? `^${k}`}`;
 }
 
+/** 去尾零：toPrecision 后转回数字，最多保留 digits 位有效数字 */
+function clean(v: number, digits = 3): string {
+  return String(Number(v.toPrecision(digits)));
+}
+
 function tickText(x: number, y: number, content: string, opts: { anchor?: 'start' | 'middle' | 'end'; size?: number } = {}): SVGTextElement {
   const node = el('text', {
     x,
@@ -67,13 +72,11 @@ export function createViz(): VizDefinition {
   let delta = 0.05;
 
   let outDeltaMax: ReturnType<typeof readout> | null = null;
-  let outDeviation: ReturnType<typeof readout> | null = null;
   let outVerdict: ReturnType<typeof readout> | null = null;
 
   const syncReads = (): void => {
     const dmax = deltaMax(eps);
-    outDeltaMax?.set(fmt(dmax, 4));
-    outDeviation?.set(fmt(maxDeviation(delta), 4));
+    outDeltaMax?.set(clean(dmax));
     outVerdict?.set(delta <= dmax + 1e-9 ? '✓ 整段落在 ε 带里' : '✗ 有 x 跳出 ε 带');
   };
 
@@ -134,7 +137,7 @@ export function createViz(): VizDefinition {
         width: 1.2,
       });
     }
-    plot.text(X0, bracketY + 0.3, `δ = ${fmt(delta, 3)}`, {
+    plot.text(X0, bracketY + 0.3, `δ = ${clean(delta)}`, {
       size: 12,
       color: 'var(--bm-fg-default)',
     });
@@ -152,7 +155,7 @@ export function createViz(): VizDefinition {
       plot.dot(w.x, f(w.x), {
         r: 5,
         fill: 'var(--bm-status-warning)',
-        label: `偏差 ${fmt(w.deviation, 3)}`,
+        label: `偏差 ${clean(w.deviation)}`,
         labelAt: w.x > X0 ? 'right' : 'left',
       });
     }
@@ -164,7 +167,6 @@ export function createViz(): VizDefinition {
   let svgB: SVGSVGElement | null = null;
   let gB: SVGGElement | null = null;
   let overlayB: HTMLElement | null = null;
-  let outEps: ReturnType<typeof readout> | null = null;
   let outDeltaB: ReturnType<typeof readout> | null = null;
   let ctxRef: VizContext | null = null;
 
@@ -260,7 +262,7 @@ export function createViz(): VizDefinition {
       el('circle', { cx: bx(u), cy: by(v), r: 5, fill: 'var(--bm-chart-dot)' }),
     );
     frag.append(
-      tickText(bx(u), by(v) - 14, `ε=${eps.toPrecision(2)}  δ=${dmax.toPrecision(2)}`, {
+      tickText(bx(u), by(v) - 14, `ε=${clean(eps)}  δ_max=${clean(dmax)}`, {
         anchor: u > -0.7 ? 'end' : 'start',
         size: 11,
       }),
@@ -268,8 +270,7 @@ export function createViz(): VizDefinition {
 
     g.replaceChildren(frag);
 
-    outEps?.set(eps.toPrecision(2));
-    outDeltaB?.set(dmax.toPrecision(3));
+    outDeltaB?.set(clean(dmax));
 
     const conclude = t > 0.92;
     if (overlayB) {
@@ -301,7 +302,7 @@ export function createViz(): VizDefinition {
           max: 1,
           step: 0.005,
           value: eps,
-          format: (v) => v.toFixed(3),
+          format: (v) => clean(v),
           onInput: (value) => {
             eps = value;
             drawA();
@@ -313,22 +314,21 @@ export function createViz(): VizDefinition {
           max: 0.3,
           step: 0.001,
           value: delta,
-          format: (v) => v.toFixed(3),
+          format: (v) => clean(v),
           onInput: (value) => {
             delta = value;
             drawA();
           },
         });
-        outDeltaMax = readout(host, { label: 'δ_max（这个 ε 最多能给多大）' });
-        outDeviation = readout(host, { label: '窗口内最大偏差' });
+        outDeltaMax = readout(host, { label: 'δ_max（这个 ε 下的上限）' });
         outVerdict = readout(host, { label: '判定' });
-        hint(host, '要验证的是 $0<|x-2|<\\delta \\Rightarrow |x^2-4|<\\varepsilon$。');
+        hint(host, '拖 ε 与 δ，看竖直窗口两端：暖色那段曲线，就是让蕴含式失败的 x。');
         syncReads();
       },
       update() {
         // 无时间轴：滑杆驱动
       },
-      captions: ['拖 ε 与 δ：δ 一旦超过 δ_max，就有 x 贴着 2 却跳出 ε 带。'],
+      captions: ['这是 $f(x)=x^2$ 在 $x_0=2$ 附近的 ε 带与 δ 窗口：拖 ε 和 δ，δ 一超过 δ_max，就有 x 跳出带子（暖色）。'],
     },
     {
       title: '二、ε 一路缩小，δ 跟着缩',
@@ -336,7 +336,7 @@ export function createViz(): VizDefinition {
       seconds: B_SEG_SECONDS,
       captions: [
         'ε 从 1 缩到 0.1，δ_max 从 0.236 落到 0.0248。',
-        '再缩到 0.01：δ_max 只剩 0.00250，几乎是一条斜率 1 的直线。',
+        '再缩到 0.01：δ_max 只剩 0.0025，图线几乎贴上斜率 1 的虚线。',
         '不管 ε 多小，都能解出一个 δ —— 这就是极限。',
       ],
       pauseAtSegments: [0, 1],
@@ -364,21 +364,16 @@ export function createViz(): VizDefinition {
         });
         card(overlayB, {
           title: '这里的具体算法',
-          body: '$f(x)=x^2$，$x_0=2$，$L=4$，解 $|x^2-4|<\\varepsilon$ 即可。',
+          body: '左边受下界限制，右边受上界限制，取更紧的那一边。',
           formula:
             '\\delta_{\\max}=\\min\\{2-\\sqrt{4-\\varepsilon},\\ \\sqrt{4+\\varepsilon}-2\\}',
-        });
-        card(overlayB, {
-          title: '小 ε 时的斜率',
-          body: 'δ_max 与 ε 同阶：$\\delta\\approx\\varepsilon/|f\'(2)|=\\varepsilon/4$。',
         });
         drawB(0);
       },
       mountPanel(host, ctx) {
         ctxRef = ctx;
-        outEps = readout(host, { label: 'ε（当前）' });
         outDeltaB = readout(host, { label: 'δ_max(ε)' });
-        hint(host, '双对数坐标下，幂函数是一条直线；斜率就是它的「阶」。');
+        hint(host, '看十字准线随 ε 左移：纵轴的 δ_max 等比例地往下走。');
         drawB(0);
       },
       update(t) {

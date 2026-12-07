@@ -172,7 +172,7 @@ export function createViz() {
         card(host, {
           title: '三个积',
           body: '内积量投影，外积量面积，混合积量体积。',
-          formula: 'a\\cdot b=1.89,\\quad |a\\times b|=2.65,\\quad a\\cdot(b\\times c)=5.16',
+          formula: 'a\\cdot b,\\quad |a\\times b|,\\quad a\\cdot(b\\times c)',
         });
         readout(host, { label: '内积 a·b', value: PRODUCT.toFixed(2) });
         readout(host, { label: '外积 |a×b|（面积）', value: AREA.toFixed(2) });
@@ -224,8 +224,7 @@ export function createViz() {
             drawFree();
           },
         });
-        hint(host, '当 $\\theta=\\pi/2$ 时内积为 0，外积取到最大值 $|a||b|$。');
-        drawFree();
+        hint(host, '把 $\\theta$ 拖到 $\\pi/2$：内积归零，外积到达最大。');
       },
       update() {
         /* 无时间轴：由滑杆驱动 */

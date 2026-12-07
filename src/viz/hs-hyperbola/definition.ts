@@ -76,7 +76,7 @@ export function createViz() {
           color: 'var(--bm-chart-outline)', width: 1.6, dash: '6 5', opacity: fade,
         });
       }
-      plot.text(X_MAX - 0.4, k * (X_MAX - 0.4) + 0.4, `y=${k.toFixed(2)}x`, {
+      plot.text(X_MAX - 0.4, k * (X_MAX - 0.4) + 0.4, `y≈${k.toFixed(2)}x`, {
         anchor: 'end', size: 12, color: 'var(--bm-fg-muted)',
       });
     }
@@ -84,9 +84,8 @@ export function createViz() {
     // ── 焦点 + 距离差 + 离心率：第三幕起淡入 ──
     if (index >= 2) {
       const fade = smoothstep(T1, T1 + (T2 - T1) * 0.38, t) * 0.85 + 0.15;
-      for (const x of [-c, c]) {
-        plot.dot(x, 0, { r: 5.5, fill: 'var(--bm-accent)', label: 'F', labelAt: 'bottom', opacity: fade });
-      }
+      plot.dot(-c, 0, { r: 5.5, fill: 'var(--bm-accent)', label: 'F₁', labelAt: 'bottom', opacity: fade });
+      plot.dot(c, 0, { r: 5.5, fill: 'var(--bm-accent)', label: 'F₂', labelAt: 'bottom', opacity: fade });
       // 右支上取一点，连到两焦点，直观看到 |PF₁|−|PF₂|=2a
       const px = a + 1.7;
       const py = branchY(a, b, px);
@@ -94,12 +93,12 @@ export function createViz() {
       plot.dot(px, py, { r: 4.5, fill: 'var(--bm-chart-dot)', opacity: fade });
       plot.segment([-c, 0], [px, py], { color: 'var(--bm-chart-fill)', width: 1.6, opacity: fade });
       plot.segment([c, 0], [px, py], { color: 'var(--bm-chart-fill)', width: 1.6, opacity: fade });
-      readDiff.node?.set(`${d.diff.toFixed(2)} = 2a`);
+      readDiff.node?.set(d.diff.toFixed(2));
     } else {
       readDiff.node?.set('—');
     }
 
-    readE.node?.set(e.toFixed(3));
+    readE.node?.set(e.toFixed(2));
     readC.node?.set(c.toFixed(2));
     sliderA.node?.set(a);
     sliderB.node?.set(b);
@@ -145,8 +144,8 @@ export function createViz() {
       });
       readE.node = readout(host, { label: '离心率 e' });
       readC.node = readout(host, { label: '半焦距 c' });
-      readDiff.node = readout(host, { label: '距离差 |PF₁|−|PF₂|' });
-      hint(host, '拖动 $a$、$b$：$b$ 越大、$a$ 越小，$e$ 越大，曲线开口越开阔。');
+      readDiff.node = readout(host, { label: '距离差 |PF₁|−|PF₂|（=2a）' });
+      hint(host, '拖 $a$ 或 $b$，看两条渐近线与焦点怎么动。');
       card(host, {
         title: '离心率',
         body: '$e=\\frac{\\sqrt{a^2+b^2}}{a}$，双曲线恒有 $e>1$；$e$ 越大开口越阔。',

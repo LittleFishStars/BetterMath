@@ -129,7 +129,7 @@ export function createViz() {
       });
     }
 
-    plot.textAt(WIDTH - 34, 30, `弧长 L = ${fmt(PERIMETER, 4)}`, {
+    plot.textAt(WIDTH - 34, 30, `弧长 L ≈ ${fmt(PERIMETER, 4)}`, {
       anchor: 'end',
       size: 14,
       color: 'var(--bm-chart-line)',
@@ -139,7 +139,7 @@ export function createViz() {
       plot.textAt(
         40,
         30,
-        `L = ∫|r′(t)| dt，折线 ${fmt(polylineLength(n), 4)}（差 ${fmt(polylineGap(n) * 100, 2)}%）`,
+        `折线长 ${fmt(polylineLength(n), 4)}，差 ${fmt(polylineGap(n) * 100, 2)}%`,
         { anchor: 'start', size: 14, color: 'var(--bm-accent)' },
       );
     }
@@ -214,10 +214,10 @@ export function createViz() {
       intro: '一条曲里拐弯的线，长度怎么算？先把它折成一段段直线试试。',
       seconds: SECONDS,
       captions: [
-        '椭圆绕一圈有多长？先给个上界的直觉：它比外接矩形短得多。',
-        '用 6 段弦走一圈：弦比弧短，总长少了 4.2%。',
-        '段数加到 24：折线几乎贴住曲线，差 0.29%。',
-        '段数趋于无穷：$L=\\int_a^b\\sqrt{x\'^2+y\'^2}\\,dt$。',
+        '这是一条椭圆：绕一圈的长度没有现成公式，只能想办法逼近它。',
+        '折成 6 段弦：弦总比弧短，总长少了约 4.2%。',
+        '段数加到 24：折线几乎贴住曲线，差约 0.29%。',
+        '段数趋于无穷，总长收敛到 $L=\\int_a^b\\sqrt{x\'^2+y\'^2}\\,\\mathrm{d}t$。',
       ],
       pauseAtSegments: [1, 2],
       columns: 1,
@@ -229,12 +229,11 @@ export function createViz() {
         card(host, {
           title: '弧长',
           body: '把曲线切细，每小段用弦长近似，加起来再让段长趋于 0。',
-          formula: 'L=\\int_a^b\\sqrt{x\'(t)^2+y\'(t)^2}\\,\\mathrm{d}t',
         });
         readN = readout(host, { label: '折线段数 n', value: '—' });
         readLen = readout(host, { label: '折线长 Lₙ', value: '—' });
         readGap = readout(host, { label: '比弧长短', value: '—' });
-        hint(host, '弦永远比弧短，所以 $L_n$ 单调递增地逼近 $L$。');
+        hint(host, '播放到第 2、3 幕：段数越多，长度读数越贴近 $L$。');
         drawArc(0);
       },
       update(t) {
@@ -243,7 +242,7 @@ export function createViz() {
     },
     {
       title: '曲率圆跟着滚',
-      captions: ['沿曲线拖一点：圆圈越小的地方，曲线拐得越急。'],
+      captions: ['拖动点 $P$ 沿曲线走：曲率圆越小，曲线拐得越急。'],
       columns: 1,
       mountFigure(host) {
         plotCurv = makePlot(host);
@@ -264,7 +263,7 @@ export function createViz() {
         });
         readKappa = readout(host, { label: '曲率 κ', value: fmt(curvature(angle), 4) });
         readR = readout(host, { label: '曲率半径 R = 1/κ', value: fmt(radiusOfCurvature(angle), 3) });
-        hint(host, '长轴端点（t = 0）处 $\\kappa$ 最大、曲率圆最小；短轴端点（t = π/2）处 $\\kappa$ 最小、圆最大。');
+        hint(host, '拖参数 $t$：看点 $P$、切线与曲率圆一起移动。');
         drawCurv();
       },
     },

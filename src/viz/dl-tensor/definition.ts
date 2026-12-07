@@ -114,7 +114,7 @@ export function createViz() {
       });
       plot.text(ELLIPSE_X + V_FIX[0] * 1.1, V_FIX[1] + 0.18, `v：g(v,v) = ${signed(gvv)}`, {
         anchor: 'start',
-        size: 13,
+        size: 12,
         color: 'var(--bm-accent)',
       });
     }
@@ -132,16 +132,16 @@ export function createViz() {
       rx: 18,
     });
     for (const [value, x, y] of cells) {
-      plot.text(x, y, signed(value), { size: 19, color: 'var(--bm-fg-strong)' });
+      plot.text(x, y, signed(value), { size: 14, color: 'var(--bm-fg-strong)' });
     }
-    plot.text(MATRIX_X, 1.55, 'g′ᵢⱼ = g(e′ᵢ, e′ⱼ)', { size: 13, color: 'var(--bm-fg-muted)' });
+    plot.text(MATRIX_X, 1.55, 'g′ᵢⱼ = g(e′ᵢ, e′ⱼ)', { size: 12, color: 'var(--bm-fg-muted)' });
 
     const diagonal = Math.abs(comp.b) < 0.03;
     plot.text(
       MATRIX_X,
       -0.72,
       diagonal ? 'g′₁₂ = 0：这就是主轴' : `tr = ${signed(comp.a + comp.d)}，det = ${signed(determinant)}`,
-      { size: 13, color: diagonal ? 'var(--bm-accent)' : 'var(--bm-fg-muted)' },
+      { size: 12, color: diagonal ? 'var(--bm-accent)' : 'var(--bm-fg-muted)' },
     );
 
     staysRead?.set(`${signed(determinant)}`);
@@ -186,7 +186,7 @@ export function createViz() {
 
     if (index === 1) {
       plot.text(0, -1.95, '每点一个张量：椭圆的朝向与胖瘦随位置连续变化', {
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
     }
@@ -224,7 +224,7 @@ export function createViz() {
           body: '每个指标配一个变换因子，两个下指标就各配一个 A⁻¹。',
           formula: "g'_{ij}=(A^{-1})^{k}_{i}(A^{-1})^{l}_{j}g_{kl}",
         });
-        staysRead = readout(host, { label: 'det g′', hint: '换轴不变：它是张量的不变量' });
+        staysRead = readout(host, { label: 'det g′' });
         slider(host, {
           label: '坐标轴转角 θ',
           min: 0,
@@ -237,7 +237,7 @@ export function createViz() {
             drawTensor(lastTensorT);
           },
         });
-        hint(host, '正定对称的 (0,2) 张量画出来就是椭圆：$g(v,v)=1$ 的等值线。');
+        hint(host, '拖 $\\theta$ 慢转，看分量数字变化。');
         drawTensor(0);
       },
       update(t) {
@@ -271,10 +271,7 @@ export function createViz() {
           body: 'r 个上指标各配一个 A、s 个下指标各配一个 A⁻¹，所以一共 r+s 个指标。',
           formula: "T'^{i}_{j}=A^{i}_{k}(A^{-1})^{l}_{j}T^{k}_{l}",
         });
-        axesRead = readout(host, {
-          label: 'p 处的主半轴之比',
-          hint: '这是几何量，与坐标轴怎么选无关',
-        });
+        axesRead = readout(host, { label: 'p 处的主半轴之比' });
         slider(host, {
           label: '场的强度 ε',
           min: 0,
@@ -287,7 +284,7 @@ export function createViz() {
             drawField(lastFieldT);
           },
         });
-        hint(host, '椭圆的两个半轴就是 $\\sqrt{1/\\lambda_\\pm}$：场的主伸缩比。');
+        hint(host, '拖 $\\varepsilon$：看 $p$ 处椭圆变形，读主半轴之比。');
         drawField(0);
       },
       update(t) {

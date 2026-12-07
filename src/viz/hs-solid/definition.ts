@@ -51,7 +51,7 @@ function drawBox(scene: Scene3D, a: number, b: number, h: number): void {
   scene.label([0, -y - 0.35, 0], 'a', { color: PALETTE.strong });
   scene.label([-x - 0.35, 0, 0], 'b', { color: PALETTE.accent });
   scene.label([-x - 0.35, -y, h / 2], 'h', { color: PALETTE.line });
-  scene.label([0, 0, 0], 'S', { color: PALETTE.accent, size: 15 });
+  scene.label([0, 0, 0], 'S', { color: PALETTE.accent, size: 14 });
 
   scene.end();
 }
@@ -113,7 +113,7 @@ function drawViews(svg: SVGSVGElement, a: number, b: number, h: number): void {
     tx: number,
     ty: number,
     content: string,
-    size = 17,
+    size = 14,
     color = 'var(--bm-fg-muted)',
     anchor: 'start' | 'middle' | 'end' = 'middle',
     weight = 500,
@@ -129,13 +129,13 @@ function drawViews(svg: SVGSVGElement, a: number, b: number, h: number): void {
   putText(x0, yTop - 14, '俯视图', 20, 'var(--bm-fg-default)', 'start', 600);
   putText(xSide, y0 - 14, '侧视图', 20, 'var(--bm-fg-default)', 'start', 600);
 
-  putText(x0 + fw / 2, y0 + fh + 24, `长 ${fmtNum(a)}`);
-  putText(x0 + fw + 12, y0 + fh / 2, `高 ${fmtNum(h)}`, 17, 'var(--bm-fg-muted)', 'start');
-  putText(x0 + fw / 2, yTop + td + 26, `宽 ${fmtNum(b)}`);
-  putText(xSide + sw + 12, y0 + sh / 2, `高 ${fmtNum(h)}`, 17, 'var(--bm-fg-muted)', 'start');
-  putText(xSide + sw / 2, y0 + sh + 24, `宽 ${fmtNum(b)}`);
+  putText(x0 + fw / 2, y0 + fh + 24, `长 ${fmtNum(a)}`, 14);
+  putText(x0 + fw + 12, y0 + fh / 2, `高 ${fmtNum(h)}`, 14, 'var(--bm-fg-muted)', 'start');
+  putText(x0 + fw / 2, yTop + td + 26, `宽 ${fmtNum(b)}`, 14);
+  putText(xSide + sw + 12, y0 + sh / 2, `高 ${fmtNum(h)}`, 14, 'var(--bm-fg-muted)', 'start');
+  putText(xSide + sw / 2, y0 + sh + 24, `宽 ${fmtNum(b)}`, 14);
 
-  putText(300, 458, '长对正 · 高平齐 · 宽相等', 17);
+  putText(300, 458, '长对正 · 高平齐 · 宽相等', 14);
 
   svg.append(g);
 }

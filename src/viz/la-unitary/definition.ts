@@ -150,9 +150,9 @@ export function createViz(): VizDefinition {
       });
     }
 
-    readsA?.re.set(p.re.toFixed(3));
-    readsA?.im.set(p.im.toFixed(3));
-    readsA?.mod.set(radius.toFixed(3));
+    readsA?.re.set(p.re.toFixed(2));
+    readsA?.im.set(p.im.toFixed(2));
+    readsA?.mod.set(radius.toFixed(2));
     readsA?.delta.set(`${deg(theta - arg(U)).toFixed(1)}°`);
   };
 
@@ -271,9 +271,9 @@ export function createViz(): VizDefinition {
       bars.append(sum);
     }
 
-    readsB?.z1.set(abs(image.z1).toFixed(3));
-    readsB?.z2.set(abs(image.z2).toFixed(3));
-    readsB?.total.set(total.toFixed(3));
+    readsB?.z1.set(abs(image.z1).toFixed(2));
+    readsB?.z2.set(abs(image.z2).toFixed(2));
+    readsB?.total.set(total.toFixed(2));
   };
 
   // ── 第三节：小结图 ────────────────────────────────
@@ -342,7 +342,7 @@ export function createViz(): VizDefinition {
       intro: '实数里 ⟨u,v⟩=u·v 是对称的；换成复数，先共轭再相乘才对得上长度。',
       seconds: A_SECONDS,
       captions: [
-        '复内积 $\\langle u,v\\rangle=\\bar u\\,v$ 仍是一个复数。',
+        '$\\langle u,v\\rangle$ 仍是一个复数：模长与辐角各有几何含义。',
         '交换次序只换出共轭：两个积点关于实轴对称。',
         '实部是欧氏内积，虚部是两向量的有向面积。',
       ],
@@ -382,7 +382,7 @@ export function createViz(): VizDefinition {
             drawA(lastA);
           },
         });
-        hint(host, '共轭不是修饰：没有它，$\\langle v,v\\rangle$ 就不一定是实数。');
+        hint(host, '拖「v 的方向」滑杆，看两个积点在圆上移动。');
         drawA(lastA);
       },
       update(t) {
@@ -438,7 +438,7 @@ export function createViz(): VizDefinition {
             drawB(lastB);
           },
         });
-        hint(host, '$\\|Uz\\|^2=\\langle Uz,Uz\\rangle=\\langle z,U^*Uz\\rangle=\\|z\\|^2$。');
+        hint(host, '调相位 $\\varphi$，看 $|z_1|$ 与 $|z_2|$ 互相搬动。');
         drawB(lastB);
       },
       update(t) {

@@ -17,7 +17,7 @@ export function createViz() {
     p.axes({ xLabel:'', yLabel:'', xTicks:8, yTicks:5 });
     g.edges.forEach(([u,v]) => p.segment([pos[u][0],pos[u][1]],[pos[v][0],pos[v][1]], { color:'var(--bm-chart-line)', width:2.4 }));
     const ds = degrees(g.n, g.edges);
-    pos.forEach(([x,y],i) => { p.dot(x,y,{ r:8, fill: ds[i]%2===0?'var(--bm-accent)':'var(--bm-chart-dot)' }); p.text(x,y+0.5,String(ds[i]),{ size:12 }); });
+    pos.forEach(([x,y],i) => { p.dot(x,y,{ r:8, fill: ds[i]%2===0?'var(--bm-accent)':'var(--bm-status-warning)' }); p.text(x,y+0.5,String(ds[i]),{ size:12 }); });
     read?.set(hasEulerCircuit(g.n,g.edges) ? '存在欧拉回路' : '不存在欧拉回路');
   };
 
@@ -31,10 +31,10 @@ export function createViz() {
       draw();
     },
     mountPanel(host) {
-      card(host, { title:'欧拉回路判据', body:'连通无向图存在欧拉回路 ⟺ 所有顶点度数为偶。', formula:'\\forall v,\\ \\deg(v)\\ \\text{为偶数}' });
+      card(host, { title:'欧拉回路判据', body:'连通无向图存在欧拉回路 ⟺ 所有顶点度数为偶。' });
       read = readout(host, { label:'判定', value:'—' });
-      toggle(host, { label:'偶数度例子（开）/ 奇数度（关）', value:true, onChange:(v)=>{even=v;draw();} });
-      hint(host, 'Hamilton 回路的判定是 NP 完全的，没有这样简单的判据。');
+      toggle(host, { label:'偶数度例子 / 奇数度例子', value:true, onChange:(v)=>{even=v;draw();} });
+      hint(host, '切换例子，看是否有奇数度顶点。');
       draw();
     },
     update() { /* 交互驱动 */ },

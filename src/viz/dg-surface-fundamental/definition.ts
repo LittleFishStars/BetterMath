@@ -75,7 +75,6 @@ export function createViz() {
   let lastPhaseA: Phase = { index: 0, local: 0 };
   let readsA: {
     k: ReturnType<typeof readout>;
-    form: ReturnType<typeof readout>;
   } | null = null;
 
   const drawA = (phase: Phase): void => {
@@ -111,8 +110,7 @@ export function createViz() {
     }
     sceneA.end();
 
-    readsA?.k.set(`${k.toFixed(2)}（半径 ${k > 0.05 ? (1 / k).toFixed(2) : '∞'}）`);
-    readsA?.form.set('E=1，F=0，G=1');
+    readsA?.k.set(`≈ ${k.toFixed(2)}（半径 ${k > 0.05 ? `≈ ${(1 / k).toFixed(2)}` : '∞'}）`);
   };
 
   // ── 第二节：拼表判定器 ───────────────────────────────
@@ -164,8 +162,8 @@ export function createViz() {
     }
     sceneB.end();
 
-    readsB?.product.set(`${(k1 * k2).toFixed(2)}（要求 0）`);
-    readsB?.gap.set(paths.gap.toFixed(3));
+    readsB?.product.set(`≈ ${(k1 * k2).toFixed(2)}（要求 0）`);
+    readsB?.gap.set(`≈ ${paths.gap.toFixed(2)}`);
     if (readsB) {
       readsB.status.textContent = consistent ? '拼得出：Gauss 方程成立' : '拼不出：两条路对不上';
       readsB.status.className = `kit-badge kit-badge--${consistent ? 'accent' : 'warm'}`;
@@ -200,7 +198,7 @@ export function createViz() {
       intro: '把纸卷成筒，长度、角度都没变 —— 第一基本形式一模一样。变的只有第二基本形式。',
       seconds: [4.0, 4.4],
       captions: [
-        '卷起来：每一格被弯了，可边长还是 1，$I$ 一点没变。',
+        '一张纸被卷成圆筒：每一格都弯了，可边长还是 1，$I$ 一点没变。',
         '同一张 $I$：配上 $II=0$ 是平面，配上 $II=k_1\\,du^{2}$ 是圆筒。',
       ],
       pauseAtSegments: [0],
@@ -220,9 +218,8 @@ export function createViz() {
         });
         readsA = {
           k: readout(host, { label: '当前曲率 k₁', value: '0.00' }),
-          form: readout(host, { label: '第一基本形式', value: 'E=1，F=0，G=1' }),
         };
-        hint(host, '这就是「可展曲面」：$K\\equiv0$，一张纸能弯出来的全部形状。');
+        hint(host, '拖动进度条或点关键帧，看那一格方格的边长始终是 1。');
       },
       update(t, phase) {
         void t;
@@ -232,7 +229,7 @@ export function createViz() {
     {
       title: '两张表能不能配得上',
       intro: '固定 $I=du^{2}+dv^{2}$，只让 $II=k_1du^{2}+k_2dv^{2}$ 变：大多数组合拼不出曲面。',
-      captions: ['此处只演示平坦度量 $I=du^{2}+dv^{2}$ 与常系数对角 $II=k_1du^{2}+k_2dv^{2}$ 这一特例：须有 $k_1k_2=0$。'],
+      captions: ['两张表要拼成曲面：此特例里须有 $k_1k_2=0$，两条积分路径才合得上。'],
       columns: 1,
       mountFigure(host) {
         const built = stageOf(host, '从同一点出发的两条积分路径与它们的缺口', 0.5);
@@ -269,10 +266,7 @@ export function createViz() {
             drawB();
           },
         });
-        hint(
-          host,
-          '在平坦度量与常系数对角 $II$ 这一特例中，Gauss 方程要求 $k_1k_2=0$。',
-        );
+        hint(host, '拖两个 $k$，看两段路径的暖色缺口：缺口消失，两条路就接上了。');
         drawB();
       },
       update() {

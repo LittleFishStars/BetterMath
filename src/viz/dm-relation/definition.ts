@@ -59,7 +59,7 @@ function drawMatrix(root: SVGGElement, mat: Matrix, ox: number, oy: number, edit
       g.append(cell);
       g.append(
         text(x + CELL / 2, y + CELL / 2 + 6, v ? '1' : '0', {
-          'font-size': 24, fill: v ? '#fff' : PALETTE.muted, 'font-weight': 700,
+          'font-size': 14, fill: v ? '#fff' : PALETTE.muted, 'font-weight': 700,
         }),
       );
     }
@@ -71,14 +71,14 @@ function drawMatrix(root: SVGGElement, mat: Matrix, ox: number, oy: number, edit
 function matrixLabel(ox: number, oy: number, current: SVGGElement, content: string): void {
   const x = ox + (CELL * N + M_GAP * (N - 1)) / 2;
   current.append(
-    text(x, oy - 18, content, { 'font-size': 15, fill: PALETTE.muted, 'font-weight': 600 }),
+    text(x, oy - 18, content, { 'font-size': 12, fill: PALETTE.muted, 'font-weight': 600 }),
   );
 }
 
 // ── 第一节：可点编辑的关系矩阵 + 性质检查（交互，无时间轴） ──
 function matrixSection() {
   let layer: SVGGElement | null = null;
-  // 初始取一个既有对称性又有传递问题的关系：R = {(0,1),(1,1),(1,2),(2,0)}
+  // 初始关系：R = {(0,1),(1,1),(1,2),(2,0)}，自反/对称/传递均不成立
   let r: Matrix = [
     [false, true, false],
     [false, true, true],
@@ -100,7 +100,7 @@ function matrixSection() {
     const sym = isSymmetric(r);
     const trans = isTransitive(r);
 
-    root.append(text(propX, 60, '性质检查', { 'font-size': 16, fill: PALETTE.muted, 'font-weight': 600 }));
+    root.append(text(propX, 60, '性质检查', { 'font-size': 14, fill: PALETTE.muted, 'font-weight': 600 }));
     const rows = [
       { name: '自反', ok: reflex, desc: '每个 i 都有 iRi' },
       { name: '对称', ok: sym, desc: 'iRj ⇔ jRi' },
@@ -111,21 +111,21 @@ function matrixSection() {
       root.append(
         el('circle', { cx: propX + 10, cy: y + 8, r: 12, fill: row.ok ? PALETTE.accent : PALETTE.warm }),
       );
-      root.append(text(propX + 10, y + 14, row.ok ? '✓' : '✗', { 'font-size': 13, fill: '#fff', 'font-weight': 700 }));
-      root.append(text(propX + 36, y + 6, row.name, { 'font-size': 16, fill: PALETTE.strong, 'font-weight': 600 }));
+      root.append(text(propX + 10, y + 14, row.ok ? '✓' : '✗', { 'font-size': 12, fill: '#fff', 'font-weight': 700 }));
+      root.append(text(propX + 36, y + 6, row.name, { 'font-size': 14, fill: PALETTE.strong, 'font-weight': 600 }));
       root.append(text(propX + 36, y + 24, row.desc, { 'font-size': 12, fill: PALETTE.muted }));
     });
 
     // 下方：三个闭包该补哪些边
-    root.append(text(W / 2, 330, '闭包：补上最少边，使性质成立', { 'font-size': 15, fill: PALETTE.muted, 'font-weight': 600 }));
+    root.append(text(W / 2, 330, '闭包：补上最少边，使性质成立', { 'font-size': 14, fill: PALETTE.muted, 'font-weight': 600 }));
 
     const ref = reflexiveClosure(r);
     const symCl = symmetricClosure(r);
     const transCl = reachabilityClosure(r);
 
-    root.append(text(160, 370, '自反闭包', { 'font-size': 14, fill: PALETTE.muted }));
-    root.append(text(390, 370, '对称闭包', { 'font-size': 14, fill: PALETTE.muted }));
-    root.append(text(620, 370, '传递闭包', { 'font-size': 14, fill: PALETTE.muted }));
+    root.append(text(160, 370, '自反闭包', { 'font-size': 12, fill: PALETTE.muted }));
+    root.append(text(390, 370, '对称闭包', { 'font-size': 12, fill: PALETTE.muted }));
+    root.append(text(620, 370, '传递闭包', { 'font-size': 12, fill: PALETTE.muted }));
     drawMatrix(root, ref, 80, 395, false);
     drawMatrix(root, symCl, 310, 395, false);
     drawMatrix(root, transCl, 540, 395, false);
@@ -189,22 +189,38 @@ function transitiveSection() {
     fig.replaceChildren();
     const root = fig;
 
-    const stage1 = local < 0.35; // 原关系
-    void (local >= 0.35 && local < 0.7); // 加 R²
-    void (local >= 0.7); // 闭包完成
-
     root.append(text(W / 2, 60, '求 R 的传递闭包：加一步、两步…直到可达', {
-      'font-size': 19, fill: PALETTE.strong, 'font-weight': 600,
+      'font-size': 20, fill: PALETTE.strong, 'font-weight': 600,
     }));
 
-    // 原关系
-    matrixLabel(60, 150, root, 'R');
-    drawMatrix(root, base, 60, 170, false);
-    void stage1;
+    // 三幕：R → R∪R²（新边暖色）→ I∪R∪R²（新边暖色）
+    const n = N;
+    const mul = (a: Matrix, b: Matrix): Matrix => {
+      const out: Matrix = Array.from({ length: n }, () => new Array<boolean>(n).fill(false));
+      for (let i = 0; i < n; i += 1)
+        for (let j = 0; j < n; j += 1)
+          for (let k = 0; k < n; k += 1)
+            if (a[i][k] && b[k][j]) { out[i][j] = true; break; }
+      return out;
+    };
+    const orM = (a: Matrix, b: Matrix): Matrix => a.map((row, i) => row.map((v, j) => v || b[i][j]));
+    const r2 = mul(base, base);
+    const stage1M = orM(base, r2); // R ∪ R²
+    const stage2M = reachabilityClosure(base); // I ∪ R ∪ R² ∪ …
+
+    if (local < 0.35) {
+      matrixLabel(60, 150, root, 'R');
+      drawMatrix(root, base, 60, 170, false);
+    } else if (local < 0.7) {
+      matrixLabel(60, 150, root, 'R ∪ R²');
+      drawMatrixDiff(root, base, 60, 170, stage1M, false);
+    } else {
+      matrixLabel(60, 150, root, 'I ∪ R ∪ R²');
+      drawMatrixDiff(root, base, 60, 170, stage2M, false);
+    }
   };
 
-  /** 画两个矩阵但把差异用暖色标出来 */
-  void drawMatrixDiff;
+  /** 画闭包矩阵，并把相对原关系新增的边用深色标出 */
   function drawMatrixDiff(g: SVGGElement, left: Matrix, ox: number, oy: number, right: Matrix, _editable: boolean): void {
     for (let i = 0; i < N; i += 1) {
       for (let j = 0; j < N; j += 1) {
@@ -215,11 +231,11 @@ function transitiveSection() {
         const isNew = !a && b;
         g.append(el('rect', {
           x, y, width: CELL, height: CELL, rx: 10,
-          fill: b ? (isNew ? PALETTE.warmSoft : PALETTE.accent) : PALETTE.surface,
+          fill: b ? (isNew ? PALETTE.accent : PALETTE.accentSoft) : PALETTE.surface,
           opacity: b ? 0.9 : 0.4,
         }));
         g.append(text(x + CELL / 2, y + CELL / 2 + 6, b ? '1' : '0', {
-          'font-size': 24, fill: b ? (isNew ? PALETTE.warm : '#fff') : PALETTE.muted, 'font-weight': 700,
+          'font-size': 14, fill: b ? '#fff' : PALETTE.muted, 'font-weight': 700,
         }));
       }
     }

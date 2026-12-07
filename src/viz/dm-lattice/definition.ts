@@ -218,13 +218,13 @@ export function createViz(): VizDefinition {
       );
 
       addText(g, jx, jy - 30, `${x}∨${y} = ${join}`, {
-        size: 15,
+        size: 14,
         anchor: 'middle',
         color: 'var(--bm-accent)',
         weight: 600,
       });
       addText(g, mx, my + 34, `${x}∧${y} = ${meet}`, {
-        size: 15,
+        size: 14,
         anchor: 'middle',
         color: 'var(--bm-fg-strong)',
         weight: 600,
@@ -272,21 +272,21 @@ export function createViz(): VizDefinition {
 
       drawHasse(g, D6_POS, D6_COVERS, { edgeAlpha: show });
 
-      addText(g, 560, 372, `取 $a=${a}, b=${b}, c=${c}$`, {
+      addText(g, 560, 372, `取 a=${a}, b=${b}, c=${c}`, {
         size: 14,
         anchor: 'start',
         color: 'var(--bm-fg-strong)',
         weight: 600,
         opacity: show,
       });
-      addText(g, 560, 398, `$a∧(b∨c)=${lhs}$，$(a∧b)∨(a∧c)=${rhs}$`, {
-        size: 13,
+      addText(g, 560, 398, `a∧(b∨c)=${lhs}，(a∧b)∨(a∧c)=${rhs}`, {
+        size: 12,
         anchor: 'start',
         color: 'var(--bm-fg-default)',
         opacity: show,
       });
-      addText(g, 560, 420, '两边相等：分配律在 $D_6$ 成立', {
-        size: 13,
+      addText(g, 560, 420, '两边相等：分配律在 D₆ 成立', {
+        size: 12,
         anchor: 'start',
         color: 'var(--bm-accent)',
         weight: 600,
@@ -308,21 +308,21 @@ export function createViz(): VizDefinition {
 
       drawHasse(g, M3_POS, M3_COVERS, { edgeAlpha: show });
 
-      addText(g, 560, 360, `取 $a=${a}, b=${b}, c=${c}$`, {
+      addText(g, 560, 360, `取 a=${a}, b=${b}, c=${c}`, {
         size: 14,
         anchor: 'start',
         color: 'var(--bm-fg-strong)',
         weight: 600,
         opacity: show,
       });
-      addText(g, 560, 386, `$a∧(b∨c)=${lhs}$，$(a∧b)∨(a∧c)=${rhs}$`, {
-        size: 13,
+      addText(g, 560, 386, `a∧(b∨c)=${lhs}，(a∧b)∨(a∧c)=${rhs}`, {
+        size: 12,
         anchor: 'start',
         color: 'var(--bm-fg-default)',
         opacity: show,
       });
-      addText(g, 560, 414, '两边不等：$M_3$ 不满足分配律', {
-        size: 13,
+      addText(g, 560, 414, '两边不等：M₃ 不满足分配律', {
+        size: 12,
         anchor: 'start',
         color: 'var(--bm-status-warning)',
         weight: 600,
@@ -355,21 +355,21 @@ export function createViz(): VizDefinition {
       ];
       drawHasse(g, pos, covers, { edgeAlpha: show });
 
-      addText(g, 560, 372, `取 $a=${a}$，补 $a'=${ap}$`, {
+      addText(g, 560, 372, `取 a=${a}，补 a′=${ap}`, {
         size: 14,
         anchor: 'start',
         color: 'var(--bm-fg-strong)',
         weight: 600,
         opacity: show,
       });
-      addText(g, 560, 398, `$a∨a'=${join}$，$a∧a'=${meet}$`, {
-        size: 13,
+      addText(g, 560, 398, `a∨a′=${join}，a∧a′=${meet}`, {
+        size: 12,
         anchor: 'start',
         color: 'var(--bm-fg-default)',
         opacity: show,
       });
-      addText(g, 560, 420, '补律成立且分配：$B_2$ 是布尔代数', {
-        size: 13,
+      addText(g, 560, 420, '补律成立且分配：B₂ 是布尔代数', {
+        size: 12,
         anchor: 'start',
         color: 'var(--bm-accent)',
         weight: 600,
@@ -421,8 +421,8 @@ export function createViz(): VizDefinition {
           body: '格中任意两个元素都有上确界（并）与下确界（交）。',
           formula: 'a\\vee b,\\quad a\\wedge b',
         });
-        joinRead = readout(host, { label: '上确界 $a\\vee b$', value: '—' });
-        meetRead = readout(host, { label: '下确界 $a\\wedge b$', value: '—' });
+        joinRead = readout(host, { label: '上确界 a∨b', value: '—' });
+        meetRead = readout(host, { label: '下确界 a∧b', value: '—' });
         hint(host, '$D_6$ 里 join 是最小公倍数，meet 是最大公约数。');
         drawPartOne();
       },

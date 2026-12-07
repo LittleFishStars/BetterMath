@@ -71,7 +71,7 @@ function drawRail(plot: Plot, alpha: number): void {
       width: 1.4,
       opacity: alpha,
     });
-    label(plot, v, RAIL - 0.14, v === 0 ? '0' : v.toFixed(2), {
+    label(plot, v, RAIL - 0.14, v === 0 ? '0' : fmt(v, 2), {
       size: 12,
       anchor: 'middle',
       opacity: alpha,
@@ -214,9 +214,7 @@ export function createViz() {
 
   // ── 第二节：自己拖 ε ───────────────────────────────────────
   let eps = 0.08;
-  let readEps2: ReturnType<typeof readout> | null = null;
   let readN2: ReturnType<typeof readout> | null = null;
-  let readTail: ReturnType<typeof readout> | null = null;
 
   const drawB = (): void => {
     const plot = plotB;
@@ -237,7 +235,7 @@ export function createViz() {
       stroke: 'var(--bm-chart-dot)',
       width: 2.4,
     });
-    label(plot, SUP - eps / 2, RAIL + 0.28, `ε = ${fmt(eps, 3)}`, {
+    label(plot, SUP - eps / 2, RAIL + 0.28, `ε = ${fmt(eps, 2)}`, {
       size: 12,
       color: 'var(--bm-accent)',
       weight: 600,
@@ -271,9 +269,7 @@ export function createViz() {
       });
     }
 
-    readEps2?.set(fmt(eps, 3));
     readN2?.set(Number.isFinite(n) ? String(n) : '—');
-    readTail?.set(`x${Math.min(n, N_MAX)} = ${fmt(element(Math.min(n, N_MAX)), 3)}`);
   };
 
   return lesson(
@@ -282,7 +278,7 @@ export function createViz() {
       intro: '$S=\\{1-1/n\\}$ 里的点越排越密，它们到底「停在」哪儿？',
       seconds: SECONDS,
       captions: [
-        '这些点一个个往右挪，可 S 里没有最大的那一个。',
+        '$S=\\{1-1/n\\}$ 的点越排越密，却永远差最后一步 —— 集合里没有最大元。',
         '1 压得住所有点；0.9 压不住 —— 第 10 项取的就是 0.9。',
         '$\\varepsilon$ 压到 0.03：带子这么窄，里面照样有点，取 $n>1/\\varepsilon$ 就行。',
         '所以 1 是最小上界：$\\sup S=1$，而 $1\\notin S$。',
@@ -303,13 +299,12 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '上确界',
-          body: '压得住（是上界），再多压一点就压不住（最小的）。',
-          formula: '\\sup S=\\min\\{M\\mid \\forall x\\in S,\\ x\\leq M\\}',
+          body: '压得住所有点（是上界），再往左挪一点就有集合的点跑出来（最小的上界）。',
         });
         readEps = readout(host, { label: 'ε（邻域半径）', value: '—' });
         readN = readout(host, { label: '第一个进带的 n', value: '—' });
         readInside = readout(host, { label: '带内的点', value: '—' });
-        hint(host, '上确界可以不在集合里 —— 这正是它和「最大值」的区别。');
+        hint(host, '拖进度条：看上界 1 与 $\\varepsilon$ 带一起逼近这个集合。');
         drawA(0);
       },
       update(t) {
@@ -336,18 +331,16 @@ export function createViz() {
           label: 'ε（邻域半径）',
           min: 0.02,
           max: 0.3,
-          step: 0.005,
+          step: 0.01,
           value: eps,
-          format: (v) => v.toFixed(3),
+          format: (v) => v.toFixed(2),
           onInput(value) {
             eps = value;
             drawB();
           },
         });
-        readEps2 = readout(host, { label: 'ε', value: fmt(eps, 3) });
         readN2 = readout(host, { label: '第一个进带的 n', value: String(firstInside(eps)) });
-        readTail = readout(host, { label: '带内第一项 x_n', value: fmt(element(firstInside(eps)), 3) });
-        hint(host, 'ε 减 10 倍，n 差不多就大 10 倍：$n\\approx 1/\\varepsilon$。');
+        hint(host, '拖 $\\varepsilon$：带子越窄，第一个进带的项越靠右。');
         drawB();
       },
       update() {

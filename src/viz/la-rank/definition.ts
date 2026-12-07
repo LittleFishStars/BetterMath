@@ -67,9 +67,9 @@ export function createViz(): VizDefinition {
     s.arrow([0, 0, 0], V1, { color: PALETTE.accent, width: 2.4 });
     s.arrow([0, 0, 0], V2, { color: PALETTE.accentSoft, width: 2.4 });
     s.arrow([0, 0, 0], v3, { color: PALETTE.strong, width: 2.6 });
-    s.label(V1, 'v₁', { color: PALETTE.accent, size: 13 });
-    s.label(V2, 'v₂', { color: PALETTE.accentSoft, size: 13 });
-    s.label(v3, 'v₃', { color: PALETTE.strong, size: 13 });
+    s.label(V1, 'v₁', { color: PALETTE.accent, size: 12 });
+    s.label(V2, 'v₂', { color: PALETTE.accentSoft, size: 12 });
+    s.label(v3, 'v₃', { color: PALETTE.strong, size: 12 });
     s.end();
 
     volumeOut?.set(volume.toFixed(2));
@@ -271,7 +271,7 @@ export function createViz(): VizDefinition {
         readout(host, { label: '向量个数', value: '3' });
         volumeOut = readout(host, { label: '平行六面体体积', value: '0' });
         rankOut = readout(host, { label: '秩', value: '2' });
-        hint(host, '体积为 0 ⇔ 三向量共面 ⇔ 线性相关；拖动画面可以换视角。');
+        hint(host, '拖动画面换视角；把 v₃ 抬离平面，体积就从 0 变大。');
       },
       update(t) {
         drawScene(t);
@@ -279,7 +279,7 @@ export function createViz(): VizDefinition {
     },
     {
       title: '二、在平面里拖三个向量',
-      captions: ['拖动端点：第三个向量永远在前两个张成的平面里，秩最多是 2。'],
+      captions: ['第三个向量始终在前两个张成的平面里：拖动端点，秩最多是 2。'],
       columns: 1,
       mountFigure(host) {
         const svg = el('svg', {

@@ -11,7 +11,7 @@
  *   3 结论   —— 谱轴上的原子：E 在每个特征值处取一个投影，扫过全谱得到 I。
  * 第二节（交互）：拖动滑杆改对称矩阵，实时验证谱分解与残差。
  */
-import { smoothstep, type Phase } from '../kit/anim';
+import { fmt, smoothstep, type Phase } from '../kit/anim';
 import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
 import { card, hint, readout, slider } from '../kit/panel';
@@ -358,8 +358,8 @@ export function createSpectralTheoremViz(): VizDefinition {
 
     p.textAt(24, 498, 'A x = λ₁P₁x + λ₂P₂x', { size: 12, color: 'var(--bm-fg-default)' });
 
-    freeReads?.l1.set(s.l1.toFixed(3));
-    freeReads?.l2.set(s.l2.toFixed(3));
+    freeReads?.l1.set(`≈ ${s.l1.toFixed(2)}`);
+    freeReads?.l2.set(`≈ ${s.l2.toFixed(2)}`);
     freeReads?.res.set(residualText(s.residual));
   };
 
@@ -372,7 +372,7 @@ export function createSpectralTheoremViz(): VizDefinition {
         '对称矩阵把单位圆拉成斜椭圆；只留对角元，只能猜出一个圆。',
         '先只取一个投影：所有点被压到 v₁ 上，残差恰好是另一个投影。',
         '再加一个投影：两个正交分量相加，A x 精确落回椭圆。',
-        '离散谱下，算子是谱上投影按特征值的加权和 —— 这就是谱定理。',
+        '谱测度 $E$ 在每个特征值处取一个投影，扫过全谱正好攒回恒等。',
       ],
       pauseAtSegments: [1, 2],
       columns: 1,
@@ -394,10 +394,10 @@ export function createSpectralTheoremViz(): VizDefinition {
           body: '两个正交投影按特征值加权相加，正好还原算子。',
           formula: 'A = \\lambda_1 P_1 + \\lambda_2 P_2 = \\sum_i \\lambda_i P_i',
         });
-        readout(host, { label: 'λ₁', value: S.l1.toFixed(3) });
-        readout(host, { label: 'λ₂', value: S.l2.toFixed(3) });
+        readout(host, { label: 'λ₁', value: fmt(S.l1, 2) });
+        readout(host, { label: 'λ₂', value: fmt(S.l2, 2) });
         readout(host, { label: '‖A − ΣλᵢPᵢ‖', value: residualText(S.residual) });
-        hint(host, '谱定理：$A=\\int\\lambda\\,dE(\\lambda)$，离散谱下退化成这个有限和。');
+        hint(host, '先看只有一个投影的那一幕：残差正好落在另一条特征方向上。');
       },
       update(_t, phase) {
         drawA(phase);
@@ -469,7 +469,7 @@ export function createSpectralTheoremViz(): VizDefinition {
             drawFree();
           },
         });
-        hint(host, '残差始终 ≈ 0：两个投影确实把算子完整拼了回来。');
+        hint(host, '拖 $b$ 让特征方向转动，残差读数始终停在 0。');
         drawFree();
       },
     },

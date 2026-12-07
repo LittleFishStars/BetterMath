@@ -140,13 +140,13 @@ export function createCompactOperatorViz() {
       p.textAt(A_W - 30, 28, '像 TB', { anchor: 'end', size: 12, color: 'var(--bm-fg-muted)' });
 
       if (index === 0) {
-        p.textAt(A_W / 2, A_H - 10, '64 个点撑满圆盘：有界，但一点也不「小」', {
+        p.textAt(A_W / 2, A_H - 10, '圆盘里 64 个点：有界，却不「小」', {
           anchor: 'middle',
           size: 12,
           color: 'var(--bm-fg-default)',
         });
       } else {
-        p.textAt(A_W / 2, A_H - 10, '第 n 个坐标除以 n：圆盘被压成半轴 1 与 1/2 的椭圆', {
+        p.textAt(A_W / 2, A_H - 10, '像 TB：圆盘被压成椭圆，半轴 1 与 0.50', {
           anchor: 'middle',
           size: 12,
           color: 'var(--bm-fg-default)',
@@ -204,7 +204,7 @@ export function createCompactOperatorViz() {
       });
     }
 
-    readsA?.sup.set('1.000（e₁ 取到）');
+    readsA?.sup.set('≈ 1.00');
     readsA?.tail.set(fmt3(tailBound(dimA + 1)));
   };
 
@@ -279,16 +279,16 @@ export function createCompactOperatorViz() {
         color: 'var(--bm-fg-muted)',
       });
       p.textAt(p.sx(0) + 6, p.sy(0) - 40, '1/5, 1/6, … 全挤在这一小段里', {
-        size: 11,
+        size: 12,
         color: 'var(--bm-fg-muted)',
       });
     } else {
-      p.textAt(B_W - 30, 34, '0 是唯一可能的聚点：所有谱点都聚到 0', {
+      p.textAt(B_W - 30, 34, '0 是唯一可能的聚点', {
         anchor: 'end',
         size: 12,
         color: 'var(--bm-fg-muted)',
       });
-      p.textAt(p.sx(0) + 12, p.sy(0) - 54, '空心的 0 不是特征值：Tx = 0 ⇒ x = 0', {
+      p.textAt(p.sx(0) + 12, p.sy(0) - 54, '空心的 0 不是特征值', {
         size: 12,
         color: 'var(--bm-fg-strong)',
       });
@@ -352,7 +352,7 @@ export function createCompactOperatorViz() {
       color: 'var(--bm-fg-strong)',
     });
 
-    p.textAt(34, 24, '竖线是谱点：逆范数在 1/n 处不存在', {
+    p.textAt(34, 24, '竖线是谱点：逆范数在这里冲顶', {
       size: 12,
       color: 'var(--bm-fg-muted)',
     });
@@ -445,7 +445,7 @@ export function createCompactOperatorViz() {
         });
 
         readsA = {
-          sup: readout(wrap, { label: '首坐标上确界', value: '1.000（e₁ 取到）' }),
+          sup: readout(wrap, { label: '首坐标上确界', value: '≈ 1.00' }),
           tail: readout(wrap, { label: '尾部残余界', value: fmt3(tailBound(dimA + 1)) }),
         };
         card(wrap, {
@@ -453,7 +453,7 @@ export function createCompactOperatorViz() {
           body: '有界集可以有无限维；紧要求它的像能被有限个盒子盖住。这里尾部被 $1/n$ 压平，所以有限秩近似就够。',
           formula: 'T=\\lim_{m\\to\\infty}P_mT,\\qquad \\|(I-P_m)T\\|=\\frac{1}{m+1}',
         });
-        hint(wrap, '拖动 m：前 $m$ 个坐标之外的部分，整体都不超过 $1/(m+1)$。');
+        hint(wrap, '拖 m，看尾部残余界。');
         drawA(0);
       },
       update(t) {
@@ -489,15 +489,15 @@ export function createCompactOperatorViz() {
         host.append(wrap);
 
         readsB = {
-          smallest: readout(wrap, { label: '最小特征值 1/m', value: fmt3(1 / DIM) }),
-          zero: readout(wrap, { label: '0 的角色', value: '唯一的聚点' }),
+          smallest: readout(wrap, { label: '最小特征值', value: `≈ ${fmt3(1 / DIM)}` }),
+          zero: readout(wrap, { label: '0 的角色', value: '聚点，非特征值' }),
         };
         card(wrap, {
           title: '谱 = 特征值 ∪ {0}',
           body: '紧算子的非零谱点全是孤立特征值，唯一可能的聚点是 0。',
           formula: '\\sigma(T)=\\{0\\}\\cup\\{\\lambda_k\\},\\quad \\lambda_k=\\frac{1}{k}\\to 0',
         });
-        hint(wrap, '注意 $0\\in\\sigma(T)$，但 $0\\notin\\sigma_p(T)$ —— 谱不等于特征值。');
+        hint(wrap, '拖 m，看尾部残余界怎么降。');
         drawB(0);
       },
       update(t) {
@@ -555,7 +555,7 @@ export function createCompactOperatorViz() {
           nullity: readout(wrap, { label: '零空间维数', value: String(nullity(DIM, lambda0)) }),
           verdict: readout(wrap, { label: 'λ₀I−T', value: '可逆' }),
         };
-        hint(wrap, '拖到 $1/2$ 附近会被吸住：那一刻 $e_2$ 落进零空间。');
+        hint(wrap, '拖 λ₀，看逆范数与零空间。');
         drawC(0);
       },
       update(t) {

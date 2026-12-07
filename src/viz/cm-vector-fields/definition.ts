@@ -41,7 +41,7 @@ const START: V2 = [1.15, -0.75];
 const LOOP_X: readonly [number, number] = [0.9, 2.0];
 const LOOP_Y: readonly [number, number] = [-1.0, 0.6];
 
-const fmt = (v: number): string => (Math.abs(v) < 5e-4 ? '0' : v.toFixed(3));
+const fmt = (v: number): string => (Math.abs(v) < 5e-4 ? '0' : `≈ ${v.toFixed(2)}`);
 
 export function createViz() {
   /** 面板拖动时用最近的进度重画（不改变 t） */
@@ -277,7 +277,7 @@ export function createViz() {
           body: '光滑地给每一点指定一个切向量；两个场可以相加、可以相乘，但不一定可以交换顺序。',
           formula: 'X=\\partial_x,\\qquad Y=x\\,\\partial_y',
         });
-        hint(host, '箭头长度就是场的模长：$Y$ 在 $x=0$ 上为 0，所以那一条没有箭头。');
+        hint(host, '拖动进度条，看 $X$ 的横流线和 $Y$ 的竖流线怎么从同一点出发。');
       },
       update(t) {
         const { index, local } = phaseOf(t, TIMER_A.ends);

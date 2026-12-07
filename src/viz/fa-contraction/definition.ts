@@ -218,7 +218,7 @@ export function createViz() {
       const alpha = k === 0 ? 1 : smoothstep(0, 0.25, p);
       bar.rect.setAttribute('opacity', String(alpha));
       bar.width.setAttribute('opacity', String(alpha));
-      bar.width.textContent = p > 0.98 ? (to[1] - to[0]).toFixed(3) : '';
+      bar.width.textContent = p > 0.98 ? (to[1] - to[0]).toFixed(2) : '';
       if (p >= 0.5) current = k;
     });
 
@@ -352,7 +352,7 @@ export function createViz() {
           formula: '|f(x)-f(y)|\\le q\\,|x-y|',
         });
         widthRead = readout(host, { label: '最新一层的宽度' });
-        hint(host, '层数越多，区间越窄；宽度按 $q^{k}$ 掉下去。');
+        hint(host, '看宽度读数：每层都乘以 $q=0.6$，越来越窄。');
       },
       update(t) {
         drawSectionOne(t);
@@ -435,10 +435,7 @@ export function createViz() {
             setInitial(value, false);
           },
         });
-        hint(
-          host,
-          'q 越小，阶梯拐得越快；$q$ 逼近 1，收敛就慢得多。本页的 $|f\'|\\le q+2\\pi\\varepsilon<1$。',
-        );
+        hint(host, 'q 越小，阶梯拐得越快；q 逼近 1，收敛就慢得多。');
         drawCobweb();
       },
     },

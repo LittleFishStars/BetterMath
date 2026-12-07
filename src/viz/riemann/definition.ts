@@ -244,7 +244,7 @@ export function createRiemannViz(): VizDefinition {
     if (t <= T_KF_FINE) return '用矩形去填。填得越细，露出来的那道缝就越窄。';
     if (t <= T_KF_BOUNDS) {
       return '缝窄到一定程度，真实值就被夹在中间：' +
-        '$\\sum m_i\\Delta x_i \\le \\int_0^a f \\le \\sum M_i\\Delta x_i$';
+        '$\\sum m_i\\Delta x_i \\le \\int_0^a f(x)\\,dx \\le \\sum M_i\\Delta x_i$';
     }
     return '两条边界合拢，这个极限就是 $\\int_0^a f(x)\\,dx$';
   };

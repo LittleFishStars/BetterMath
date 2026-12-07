@@ -106,7 +106,7 @@ export function createViz(): VizDefinition {
           title: '行波方程',
           formula: 'y=A\\cos(kx-\\omega t),\\quad v=\\frac{\\omega}{k}',
         });
-        hint(host, 'λ=1、T=1 的示意波：一个周期波形前进一个波长。');
+        hint(host, '播放看波峰右移，盯住固定的质点：它只在原地上下动。');
       },
       update(t) {
         drawWave(t);
@@ -142,7 +142,7 @@ export function createViz(): VizDefinition {
           },
         });
         outAmp = readout(host, { label: '合振幅' });
-        hint(host, '拖到 0 或 1：波峰对波峰，振幅 2A；拖到 0.5：波峰对波谷，振幅为 0。');
+        hint(host, '拖程差 Δ：0 处两波对齐、0.5 处反相，看合振幅读数怎么变。');
         card(host, {
           title: '干涉公式',
           formula: 'A_{\\rm res}=2A\\left|\\cos\\frac{k\\Delta}{2}\\right|',

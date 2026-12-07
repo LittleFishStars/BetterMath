@@ -97,7 +97,7 @@ export function createViz() {
     // 右端标注
     plot.textAt(plot.sx(X_MAX) - 4, plot.sy(exact(X_MAX)) - 12, 'eˣ', {
       anchor: 'end',
-      size: 13,
+      size: 12,
       color: 'var(--bm-chart-line)',
     });
 
@@ -136,8 +136,8 @@ export function createViz() {
       });
 
       nRead = readout(host, { label: '当前逼近次数 n', value: '0' });
-      valRead = readout(host, { label: '$y_n(1)$', value: '1' });
-      errRead = readout(host, { label: '误差 $|y_n(1)-e|$', value: '—' });
+      valRead = readout(host, { label: '逼近值 y_n(1)', value: '1' });
+      errRead = readout(host, { label: '误差 |y_n(1)−e|', value: '—' });
 
       slider(host, {
         label: '迭代次数 n',
@@ -155,7 +155,7 @@ export function createViz() {
 
       hint(
         host,
-        '收敛的保证：$f(t,y)=y$ 关于 $y$ 满足 Lipschitz 条件 $|f(t,u)-f(t,v)|\\le L|u-v|$，这里 $L=1$。Lipschitz 条件保证迭代列收敛，且解唯一。',
+        '拖迭代次数 $n$，看逼近曲线怎样贴住真解，暖色带随 $n$ 收窄。',
       );
     },
     update(t) {

@@ -75,8 +75,7 @@ export function createViz() {
     // p = 1 是纬线，p = 0 是大圆
     const p = index === 0 ? 1 : index === 1 ? 1 - smoothstep(0.06, 0.92, local) : 0;
     const arc = familyArc(A, B, p * PARALLEL_ALPHA);
-    const mid = arc.points[Math.floor(arc.points.length / 2)];
-
+    
     sceneA.begin();
     sphere(sceneA);
 
@@ -95,23 +94,17 @@ export function createViz() {
     sceneA.point(B, { color: PALETTE.strong, radius: 4.2 });
     sceneA.label([A[0] * 1.1, A[1] * 1.1, A[2] * 1.1 + 0.05], 'A', { color: PALETTE.strong });
     sceneA.label([B[0] * 1.1, B[1] * 1.1, B[2] * 1.1 + 0.05], 'B', { color: PALETTE.strong });
-    sceneA.label([mid[0] * 1.12, mid[1] * 1.12, mid[2] * 1.12], arc.length.toFixed(3), {
-      color: PALETTE.default,
-      size: 12,
-    });
     sceneA.end();
 
-    readsA?.path.set(arc.length.toFixed(3));
-    readsA?.great.set(SIGMA.toFixed(3));
-    readsA?.parallel.set(PARALLEL_LEN.toFixed(3));
+    readsA?.path.set(arc.length.toFixed(2));
+    readsA?.great.set(SIGMA.toFixed(2));
+    readsA?.parallel.set(PARALLEL_LEN.toFixed(2));
   };
 
   // ── 第二节：从一点发出的测地线（交互，无时间轴）────────
   const params = { s: 0.9 };
   let sceneB: Scene3D | null = null;
   let readsB: {
-    walked: ReturnType<typeof readout>;
-    full: ReturnType<typeof readout>;
     meet: ReturnType<typeof readout>;
   } | null = null;
 
@@ -142,8 +135,6 @@ export function createViz() {
     if (s > Math.PI) sceneB.label([0, 0, -1.14], '对径点', { color: PALETTE.strong, size: 12 });
     sceneB.end();
 
-    readsB?.walked.set(s.toFixed(2));
-    readsB?.full.set(TAU.toFixed(2));
     readsB?.meet.set(`${((Math.min(s, Math.PI) / Math.PI) * 100).toFixed(0)}%`);
   };
 
@@ -153,9 +144,9 @@ export function createViz() {
       intro: '两个城市都在 70° 纬线上。直觉是沿着纬线飞，可最短的航线并不这么走。',
       seconds: [4.4, 5.0, 4.2],
       captions: [
-        '沿纬线走要 0.836 —— 这条线绕开了两点之间最短的方向。',
+        '沿纬线走要 0.84 —— 这条线绕开了两点之间最短的方向。',
         '把弧往内压：鼓出来的那一段，正是多走的路。',
-        '压成大圆：长度 0.654，正好等于两点的球心角 —— 再压也不会更短。',
+        '压成大圆：长度 0.65，正好等于两点的球心角 —— 再压也不会更短。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -173,11 +164,11 @@ export function createViz() {
           formula: '\\cos\\sigma=\\sin\\varphi_1\\sin\\varphi_2+\\cos\\varphi_1\\cos\\varphi_2\\cos(\\Delta\\lambda)',
         });
         readsA = {
-          path: readout(host, { label: '当前路径长度', value: '0.836' }),
-          great: readout(host, { label: '大圆弧长 = 球心角', value: SIGMA.toFixed(3) }),
-          parallel: readout(host, { label: '沿纬线 70°N', value: PARALLEL_LEN.toFixed(3) }),
+          path: readout(host, { label: '当前路径长度', value: '0.84' }),
+          great: readout(host, { label: '大圆弧长 = 球心角', value: SIGMA.toFixed(2) }),
+          parallel: readout(host, { label: '沿纬线 70°N', value: PARALLEL_LEN.toFixed(2) }),
         };
-        hint(host, '把 $\\cos\\sigma$ 代进两点（同纬度 $\\varphi$、经度差 $140^\\circ$）：$\\sigma=0.654$，比纬线的 0.836 短 22%。');
+        hint(host, '拖动时间轴或旋转视角，看弧被压向大圆时长度最短。');
         drawA(stateA.index, stateA.local);
       },
       update(t) {
@@ -198,7 +189,7 @@ export function createViz() {
     {
       title: '「直」的另一种说法',
       intro: '从一点向各个方向走测地线，它们本该越走越远 —— 在球面上却会重逢。',
-      captions: ['走 π 之后，所有测地线都在对径点重逢：球面在往内收，这正是 $K>0$ 的效果。'],
+      captions: ['从一点出发的测地线走 $\\pi$ 后，在球面上汇回对径点：球面在往内收，这正是 $K>0$ 的效果。'],
       columns: 1,
       mountFigure(host) {
         const built = stage(host, '从北极向各方向发射的测地线，在球面上重新汇聚', 0.34);
@@ -209,9 +200,7 @@ export function createViz() {
       },
       mountPanel(host) {
         readsB = {
-          walked: readout(host, { label: '已走的弧长 s' }),
-          full: readout(host, { label: '绕一整圈 2π' }),
-          meet: readout(host, { label: '走到对径点的进度' }),
+          meet: readout(host, { label: '到对径点的进度' }),
         };
         slider(host, {
           label: '走多远 s',
@@ -225,7 +214,7 @@ export function createViz() {
             drawB();
           },
         });
-        hint(host, '平面上从一点发出的直线越走越散；球面上 $K>0$，它们走 $\\pi$ 就聚回一点。');
+        hint(host, '拖动 s，看所有测地线在 $s=\\pi$ 时汇到对径点。');
         drawB();
       },
     },

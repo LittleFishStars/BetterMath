@@ -15,6 +15,9 @@ import { chainRatios, inverseSlopes } from './math';
 const TIMER = timing([2.8, 3.8, 2.6]);
 const ENDS = TIMER.ends;
 
+/** 去掉浮点尾巴的干净读数（保留两位） */
+const fmt = (v: number): string => String(Number(v.toFixed(2)));
+
 /** 把斜率 m、过 (x0,y0) 的直线裁到矩形里 */
 function tangentSpan(
   x0: number,
@@ -106,13 +109,13 @@ export function createViz() {
     ] as const) {
       plot1.dot(h, value, { r: 4, fill: color });
     }
-    plot1.textAt(plot1.sx(h) + 8, plot1.sy(now.total) - 8, `Δy/Δx=${now.total.toFixed(3)}`, {
+    plot1.textAt(plot1.sx(h) + 8, plot1.sy(now.total) - 8, `Δy/Δx=${now.total.toFixed(2)}`, {
       size: 12,
     });
 
-    readDu?.set(now.du.toFixed(4));
-    readDy?.set(now.dy.toFixed(4));
-    readTotal?.set(now.total.toFixed(4));
+    readDu?.set(now.du.toFixed(3));
+    readDy?.set(now.dy.toFixed(3));
+    readTotal?.set(now.total.toFixed(3));
   };
 
   // ── 第二节：反函数 ───────────────────────────────────────
@@ -161,9 +164,9 @@ export function createViz() {
     plot2.dot(P[0], P[1], { r: 4.5, fill: 'var(--bm-chart-dot)' });
     plot2.dot(Q[0], Q[1], { r: 4.5, fill: 'var(--bm-chart-outline)' });
 
-    readM?.set(atCurve.toFixed(3));
-    readR?.set(atInverse.toFixed(3));
-    readP?.set((atCurve * atInverse).toFixed(3));
+    readM?.set(fmt(atCurve));
+    readR?.set(fmt(atInverse));
+    readP?.set(fmt(atCurve * atInverse));
   };
 
   return lesson(
@@ -191,7 +194,7 @@ export function createViz() {
         readDu = readout(host, { label: 'Δu/Δx（内层）' });
         readDy = readout(host, { label: 'Δy/Δu（外层）' });
         readTotal = readout(host, { label: 'Δy/Δx（复合）' });
-        hint(host, '这里 $u=x^2$、$y=u^2$，在 $x=1$ 处两层倍率都是 2。');
+        hint(host, '拖进度条：三条曲线会同时贴近右侧的 2、2、4。');
       },
       update(t) {
         drawFirst(t);
@@ -228,7 +231,7 @@ export function createViz() {
         readM = readout(host, { label: '原函数切线斜率 2x₀' });
         readR = readout(host, { label: '反函数切线斜率' });
         readP = readout(host, { label: '两者乘积' });
-        hint(host, '点 $(x_0,x_0^2)$ 翻到 $(x_0^2,x_0)$，横纵坐标互换，斜率取倒数。');
+        hint(host, '拖 $x_0$：看「两者乘积」是否始终为 1。');
         drawSecond();
       },
       update() {

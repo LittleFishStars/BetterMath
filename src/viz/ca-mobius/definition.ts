@@ -347,7 +347,7 @@ export function createViz() {
       mountPanel(host) {
         hint(
           host,
-          '$w=\\dfrac{az+b}{cz+d}$，$ad-bc\\ne 0$。分子分母都是一次的，所以它把圆和直线混成一体。',
+          '拖动左图三个点，看右图的圆族与夹角读数怎么变。',
         );
         card(host, {
           title: '广义圆',
@@ -391,7 +391,7 @@ export function createViz() {
         readABCD.node = readout(host, { label: 'a / b / c / d' });
         readDet.node = readout(host, { label: 'ad − bc' });
         readAngle.node = readout(host, { label: '夹角：原像 → 像' });
-        hint(host, '三点不重合时圆族会整体变形，但夹角读数始终不变。');
+        hint(host, '夹角读数应该始终不变。');
         card(host, {
           title: '为什么唯一',
           body: '交比在分式线性变换下不变。固定三个点就定死交比，也就定死了变换本身。',

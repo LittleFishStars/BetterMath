@@ -35,7 +35,7 @@ const DEFAULT_B1: Vec2 = { x: 0.8, y: -0.55 };
 const DEFAULT_B2: Vec2 = { x: 0.35, y: 0.9 };
 
 const HINT_TEXT =
-  '拖动四个圆点改变两个矩阵；三套网格分别是 $B$、$A$ 与复合出来的 $AB$ 的坐标系。';
+  '拖动四个圆点改变 $A$ 与 $B$；第三套网格与 $c_1,c_2$ 会跟着重算。';
 
 export function createProductPart(): VizPart {
   let a1: Vec2 = { ...DEFAULT_A1 };
@@ -96,7 +96,7 @@ export function createProductPart(): VizPart {
     const note =
       Math.abs(detC) < 0.08
         ? '乘积把平面压扁了：两个矩阵里至少有一个不可逆'
-        : `面积倍率相乘：${Math.abs(detA).toFixed(2)} × ${Math.abs(detB).toFixed(2)} = ${Math.abs(detC).toFixed(2)}`;
+        : `面积倍率：${Math.abs(detA).toFixed(2)} × ${Math.abs(detB).toFixed(2)} ≈ ${Math.abs(detC).toFixed(2)}`;
     return (
       `<span class="mm__det-tex">${renderMathText(`$${tex}$`)}</span>` +
       `<span class="mm__det-note">${renderMathText(note)}</span>`
@@ -240,7 +240,7 @@ export function createProductPart(): VizPart {
       const TEX_MAIN = '(AB)\\mathbf{x}=A(B\\mathbf{x})';
       const NOTE_A = '先做 $B$ 再做 $A$ —— 矩阵乘法就是「复合」这两个变换。';
       const NOTE_KEY =
-        '$AB$ 的两列就是 $A$ 作用在 $B$ 的两列上：$\\mathbf c_i=A\\mathbf b_i$。图上的三套网格也是这么套起来的。';
+        '$AB$ 的两列就是 $A$ 作用在 $B$ 的两列上：$\\mathbf c_i=A\\mathbf b_i$。';
 
       formulaA.innerHTML = renderMathBlock(TEX_MAIN);
       noteA.innerHTML = renderMathText(NOTE_A);

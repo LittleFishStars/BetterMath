@@ -6,16 +6,16 @@
  * 所以这里量一次：把字号按住基线试排，读出内容实际要多少宽，
  * 再按「容器宽 ÷ 内容宽」缩放，最后夹在上下限之间。
  *
- * 上限取 17px：再大就比正文（0.86rem ≈ 13.8px）还抢眼，也不像公式像标题。
- * 下限 10px：真的窄到放不下就让它横向滚动，而不是缩成看不清的一团。
+ * 上限取 16px：再大就和正文抢眼，也不像公式像标题。
+ * 下限 11px：真的窄到放不下就让它横向滚动，而不是缩成看不清的一团。
  *
  * 注意：**必须在 KaTeX 渲染完成之后调**（此时 .katex 才有宽度），
  * 并且字体迟到、面板宽度变化时都要重测一次 —— 两个来源都挂在 ResizeObserver 上。
  */
 
 const BASELINE = 16;
-const MAX_PX = 17;
-const MIN_PX = 10;
+const MAX_PX = 16;
+const MIN_PX = 11;
 
 export function fitFormula(host: HTMLElement | null): void {
   if (!host) return;

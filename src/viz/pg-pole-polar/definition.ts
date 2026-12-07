@@ -95,7 +95,7 @@ export function createViz() {
       seconds: [2.6, 3.2, 3.2],
       captions: [
         '椭圆外一点 $P$，对应一条极线 $p$。',
-        '极线由 $p=CP$ 给出，即 $p^{\\mathsf T}x=0$。',
+        '极线 $p=CP$，即点 $P$ 关于椭圆的对偶直线。',
         '极线的极点又是 $P$：配对是互反的。',
       ],
       pauseAtSegments: [1],
@@ -115,7 +115,7 @@ export function createViz() {
           body: '同一矩阵 $C$ 把点送到线，也把线送回点。',
           formula: 'p=C P,\\quad P=C^{-1}p',
         });
-        hint(host, '下一节拖动两个点，看互反性如何保持。');
+        hint(host, '下一节拖 $P$、$Q$，看两条极线怎样交换位置。');
       },
       update(_t, phase) {
         const plot = stage;
@@ -154,7 +154,7 @@ export function createViz() {
     {
       title: '互反，亲手验',
       intro: '拖动两个点，看两个「在极线上」是否同时成立。',
-      captions: ['$Q\\in p$ 当且仅当 $P\\in q$，两个残差始终相等。'],
+      captions: ['$Q$ 在 $p$ 上，当且仅当 $P$ 在 $q$ 上 —— 两个残差始终相等。'],
       mountFigure(host) {
         lab = new Plot(host, {
           width: 760,

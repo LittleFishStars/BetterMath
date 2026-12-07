@@ -172,7 +172,6 @@ export function createViz() {
       readH?.set(`1/${n}`);
     }
 
-    // 图例
     // 图例：线上屏后再标
     if (index >= 1) {
       p.textAt(p.sx(x0) + 16, 24, '梯形上界 $O(h^2)$', {
@@ -196,7 +195,7 @@ export function createViz() {
     // 标题角标
     p.textAt(p.width - 34, 30, `精确值 $\\int_0^1 e^x\\,dx=${fmt(EXACT, 5)}`, {
       anchor: 'end',
-      size: 13,
+      size: 14,
       color: 'var(--bm-fg-strong)',
     });
   };
@@ -206,7 +205,7 @@ export function createViz() {
     intro: '余项公式先写出误差上界，再拿实算误差去核对 —— 它始终落在界下。',
     seconds: SECONDS,
     captions: [
-      '余项是两条上界线：$|E_T|\\le \\frac{e\\,h^2}{12}$，$|E_S|\\le\\frac{e\\,h^4}{180}$。',
+      '余项先把误差上界写出来，实算误差都得落在它下面。',
       '双对数图上两条直线，斜率分别是 $-2$ 与 $-4$。',
       '每个 $h$ 的实算误差都落在上界之下，差距就是余项的松弛。',
       '拖动步长 $h$：上界与实算一起读，$h$ 越小两条线越低。',

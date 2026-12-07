@@ -109,8 +109,8 @@ export function createViz() {
     });
 
     readZoom?.set(`×${Math.round(zoom)}`);
-    readWindow?.set(halfW.toFixed(4));
-    readGap?.set((halfW * halfW).toExponential(2));
+    readWindow?.set(`≈ ${halfW >= 0.01 ? halfW.toFixed(2) : halfW.toExponential(1)}`);
+    readGap?.set(`≈ ${(halfW * halfW).toExponential(1)}`);
   };
 
   // ── 第二节：线性近似 ─────────────────────────────────────
@@ -186,8 +186,8 @@ export function createViz() {
 
     const dy = sqrtLinear(x0, dx);
     const delta = sqrtDelta(x0, dx);
-    readDy?.set(dy.toFixed(4));
-    readDelta?.set(delta.toFixed(4));
+    readDy?.set(dy.toFixed(3));
+    readDelta?.set(delta.toFixed(3));
     readErr?.set(delta === 0 ? '—' : `${(((delta - dy) / delta) * 100).toFixed(2)}%`);
   };
 
@@ -199,7 +199,7 @@ export function createViz() {
       captions: [
         '正常尺度下，曲线与它的切线明显不同。',
         '放大窗口：曲线开始贴上切线。',
-        '再放大，差按 Δx² 缩小 —— 这就是「局部变直」。',
+        '再放大：误差按 $\\Delta x^2$ 缩小 —— 这就是「局部变直」。',
       ],
       pauseAtSegments: [0, 1],
       columns: 1,
@@ -259,7 +259,7 @@ export function createViz() {
         readDy = readout(host, { label: '微分 dy' });
         readDelta = readout(host, { label: '真实增量 Δy' });
         readErr = readout(host, { label: '相对误差' });
-        hint(host, '$dy=\\Delta x/(2\\sqrt{x_0})$，误差是 $\\Delta x$ 的二阶小量。');
+        hint(host, '拖 $x_0$ 与 $\\Delta x$：看暖色误差区随 $\\Delta x$ 变窄。');
         drawSecond();
       },
       update() {

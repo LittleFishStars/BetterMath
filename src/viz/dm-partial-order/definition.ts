@@ -20,7 +20,6 @@
 import {
   DIVISIBILITY,
   DIVISIBILITY_SMALL,
-  checkOrder,
   closure,
   extrema,
   mod3Classes,
@@ -104,8 +103,7 @@ const A1_END = HASSE_TIMING.ends[1];
 function hassePart() {
   const size = DIVISIBILITY.elements.length;
   const fullPairs = closure(DIVISIBILITY.covers, size);
-  const check = checkOrder(fullPairs, size);
-  void check;
+  // fullPairs 供 Hasse 图绘制
 
   let edgeLayer: SVGGElement;
   let nodeLayer: SVGGElement;
@@ -260,8 +258,6 @@ function extremaPart() {
   let panelEl: HTMLElement;
   let reading: ReturnType<typeof readout>;
 
-  const fullPairs = closure(poset.covers, poset.elements.length);
-
   const drawPoset = (highlight: number): void => {
     const size = poset.elements.length;
     const pairs = closure(poset.covers, size);
@@ -303,7 +299,6 @@ function extremaPart() {
     }
     nodeLayer.replaceChildren(nodes);
     labelLayer.replaceChildren();
-    void fullPairs;
   };
 
   /** 模 3 同余：0..8 分成三个等价类，每类用一条浅色带包住 */
@@ -458,7 +453,7 @@ function extremaPart() {
         card(panelEl, {
           title: '极大 ≠ 最大',
           body: '极大元可以有多个；最大元要比全图都大，至多一个。',
-          formula: 'a\\text{ 极大} \\nRightarrow a\\text{ 最大}',
+          formula: 'a\\text{ 最大} \\Rightarrow a\\text{ 极大}',
         }),
       );
 

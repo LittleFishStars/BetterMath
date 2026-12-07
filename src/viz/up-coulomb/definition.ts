@@ -54,12 +54,6 @@ export function createViz(): VizDefinition {
       dash: '4 4',
     });
     p.dot(rNow, f, { r: 6, fill: 'var(--bm-accent)' });
-    p.text(
-      Math.min(rNow + 0.08, R_MAX - 0.5),
-      f + fMax * 0.05,
-      `F=${fmt(f, 3)}N`,
-      { size: 12, color: 'var(--bm-fg-strong)' },
-    );
 
     // 距离加倍 → 力变 1/4 的对照竖线
     const r2 = rNow * 2;
@@ -68,7 +62,7 @@ export function createViz(): VizDefinition {
       p.text(r2, fAt(r2) + fMax * 0.05, '¼F', { size: 11, color: 'var(--bm-fg-muted)' });
     }
 
-    outF?.set(`${fmt(f, 3)} N`);
+    outF?.set(`≈${fmt(f, 2)} N`);
     outE?.set(`${fieldStrength(q1 * MICRO, rNow).toExponential(2).replace('e+', 'e')} N/C`);
     outRel?.set(opposite ? '相吸（异号）' : '相斥（同号）');
   };
@@ -187,14 +181,14 @@ export function createViz(): VizDefinition {
         outF = readout(host, { label: '库仑力 F' });
         outE = readout(host, { label: '该处电场 E' });
         outRel = readout(host, { label: '相互作用' });
-        hint(host, 'q=2μC、r=0.5m 时 F≈0.144N；r 加倍，F 变 ¼。');
+        hint(host, '拖距离 r 与电荷 q₁、q₂，看工作点怎么移；¼F 标记就是距离加倍后的力。');
         card(host, { title: '库仑定律', formula: 'F=k\\frac{q_1q_2}{r^2} \\qquad E=\\frac{F}{q}' });
         drawForce();
       },
       update() {
         // 无时间轴：滑杆驱动
       },
-      captions: ['$F=k\\frac{q_1q_2}{r^2}$：距离翻倍，力降到四分之一。'],
+      captions: ['距离翻倍，力降到四分之一——这就是平方反比 $F=k\\frac{q_1q_2}{r^2}$。'],
     },
     {
       title: '二、电场线从正电荷发出',

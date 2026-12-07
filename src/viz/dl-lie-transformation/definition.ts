@@ -142,16 +142,16 @@ export function createViz() {
     }
 
     // 生成元公式放在图上角（走 KaTeX 由面板 card 处理，这里只画名称）
-    plotB.text(0, 2.35, meta.name, { size: 13, color: 'var(--bm-fg-muted)' });
+    plotB.text(0, 2.35, meta.name, { size: 12, color: 'var(--bm-fg-muted)' });
   };
 
   return lesson(
     {
       title: '一族变换，把点推着走',
-      intro: '单参数变换群 $\varphi_t$ 满足 $\varphi_0=\mathrm{id}$ 与 $\varphi_{s+t}=\varphi_s\circ\varphi_t$。先看旋转群。',
+      intro: '单参数变换群 $\\varphi_t$ 满足 $\\varphi_0=\\mathrm{id}$ 与 $\\varphi_{s+t}=\\varphi_s\\circ\\varphi_t$。先看旋转群。',
       seconds: [4.4, 4.6],
       captions: [
-        '每点沿自己的流线被推进，一圈正好回到原位。',
+        '旋转群把每个点沿以原点为心的圆周推着走，一圈正好回到原位。',
         '先走 $t$ 再走 $s$，等于直接走 $s+t$：这就是群性质。',
       ],
       pauseAtSegments: [1],
@@ -169,13 +169,13 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '单参数变换群',
-          body: '旋转 $\varphi_t(x,y)=(x\cos t-y\sin t,\, x\sin t+y\cos t)$。',
+          body: '旋转 $\\varphi_t(x,y)=(x\\cos t-y\\sin t, x\\sin t+y\\cos t)$。',
           formula: '\\varphi_{s+t}=\\varphi_s\\circ\\varphi_t',
         });
         readsA = {
           law: readout(host, { label: 'φ_{s+t} 与 φ_s∘φ_t 的距离', value: '0.0e+0' }),
         };
-        hint(host, '误差始终在浮点精度量级，说明群性质精确成立。');
+        hint(host, '拖动进度看两条走法的终点重合；右侧读数是两者之差。');
       },
       update(t, phase) {
         void t;
@@ -239,7 +239,7 @@ export function createViz() {
         slider(host, {
           label: '群参数 t',
           min: 0,
-          max: 3.14,
+          max: Math.PI,
           step: 0.02,
           value: params.t,
           format: (v) => v.toFixed(2),
@@ -262,7 +262,7 @@ export function createViz() {
           drawB();
         });
         host.append(showField);
-        hint(host, '生成元 $X$ 在每点给出速度；沿它的积分曲线就是轨道。');
+        hint(host, '拖 $t$、切换群种类，打开向量场看生成元 $X$。');
         drawB();
       },
       update() {

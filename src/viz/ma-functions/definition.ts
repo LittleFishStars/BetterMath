@@ -7,7 +7,7 @@
  * 第二节：把 a、b 交给读者，翻折就是按键；
  * 第三节：只保留「关于 y = x 照镜子」，拖 y₀ 看点对 (x, y) 与 (y, x)。
  */
-import { fmt, lerp, phaseOf, smoothstep, timing } from '../kit/anim';
+import { lerp, phaseOf, smoothstep, timing } from '../kit/anim';
 import { lesson } from '../kit/lesson';
 import { Plot } from '../kit/plot';
 import { card, hint, readout, slider, toggle } from '../kit/panel';
@@ -26,6 +26,11 @@ import {
 const SECONDS = [3.2, 4.0, 4.2, 3.6];
 const TIMER = timing(SECONDS);
 const ENDS = TIMER.ends;
+
+/** 去尾零：toPrecision 后转回数字，最多保留 digits 位有效数字 */
+function clean(v: number, digits = 3): string {
+  return String(Number(v.toPrecision(digits)));
+}
 
 // 舞台给图的宽度约 900px：viewBox 的宽高比要够扁（≈1.6），否则 SVG 会顶出页面
 const WIDTH = 760;
@@ -137,8 +142,7 @@ export function createViz() {
         dash: '5 5',
         opacity: arrowIn,
       });
-      label(plot, h / 2 + 0.22, k / 2 + 0.45, `(${fmt(h, 1)}, ${fmt(k, 1)})`, {
-        size: 12,
+      label(plot, h / 2 + 0.22, k / 2 + 0.45, `(${clean(h)}, ${clean(k)})`, {
         anchor: 'start',
         color: 'var(--bm-accent)',
         weight: 600,
@@ -160,23 +164,17 @@ export function createViz() {
       opacity: intro,
     });
     if (noteIn > 0.01) {
-      label(plot, x1 - 0.3, y0 + 0.6, `g(x) = f(x − ${fmt(h, 0)}) + ${fmt(k, 0)}`, {
+      label(plot, x1 - 0.3, y0 + 0.6, `g(x) = f(x − ${clean(h)}) + ${clean(k)}`, {
         size: 14,
         anchor: 'end',
         color: 'var(--bm-accent)',
         weight: 600,
         opacity: noteIn,
       });
-      label(plot, x1 - 0.3, y0 + 1.1, '形状没变，只是挪了位置', {
-        size: 12,
-        anchor: 'end',
-        color: 'var(--bm-fg-muted)',
-        opacity: noteIn,
-      });
     }
 
-    readH?.set(fmt(h, 2));
-    readK?.set(fmt(k, 2));
+    readH?.set(clean(h));
+    readK?.set(clean(k));
   };
 
   // ── 第二节：伸缩与翻折 ─────────────────────────────────────
@@ -220,21 +218,20 @@ export function createViz() {
     plot.dot(1, transform(IDENTITY, 1), { r: 4, fill: 'var(--bm-chart-outline)' });
     if (value > plot.yRange[0] + 0.2 && value < plot.yRange[1] - 0.2) {
       plot.dot(1, value, { r: 5.5, fill: 'var(--bm-chart-dot)' });
-      label(plot, 1.18, value + 0.3, `g(1) = ${fmt(value, 2)}`, {
+      label(plot, 1.18, value + 0.3, `g(1) = ${clean(value)}`, {
         size: 12,
         anchor: 'start',
         color: 'var(--bm-fg-strong)',
       });
     }
 
-    readG1?.set(fmt(value, 2));
+    readG1?.set(clean(value));
   };
 
   // ── 第三节：反函数 ─────────────────────────────────────────
   let plotC: Plot | null = null;
   let y0 = 3;
   let readX: ReturnType<typeof readout> | null = null;
-  let readSpan: ReturnType<typeof readout> | null = null;
 
   const drawInverse = (): void => {
     const plot = plotC;
@@ -302,8 +299,7 @@ export function createViz() {
       weight: 600,
     });
 
-    readX?.set(fmt(x, 2));
-    readSpan?.set(fmt(Math.abs(y0 - x) * Math.SQRT2, 2));
+    readX?.set(clean(x));
   };
 
   return lesson(
@@ -314,8 +310,8 @@ export function createViz() {
       captions: [
         '$f(x)=x^3/4$：曲线过原点，两边一升一降。',
         '把每个 $x$ 换成 $x-2$：整条曲线右移 2 格，形状一点没变。',
-        '再整体上移 1 格：$g(x)=f(x-2)+1$。',
-        '拐点从 $(0,0)$ 挪到 $(2,1)$ —— 平移不改变形状。',
+        '再整体上移 1 格：整条曲线抬起来。',
+        '拐点从 $(0,0)$ 挪到 $(2,1)$。',
       ],
       pauseAtSegments: [1, 2],
       columns: 1,
@@ -331,7 +327,7 @@ export function createViz() {
         });
         readH = readout(host, { label: '右移 h', value: '0' });
         readK = readout(host, { label: '上移 k', value: '0' });
-        hint(host, '注意箭头：它同时走了水平 2 格、竖直 1 格。');
+        hint(host, '对照虚线原图：实线水平错开 2 格、竖直抬高 1 格。');
         drawShift(0);
       },
       update(t) {
@@ -386,9 +382,9 @@ export function createViz() {
             drawScale();
           },
         });
-        readG1 = readout(host, { label: 'g(1)', value: fmt(transform(effective(), 1), 2) });
+        readG1 = readout(host, { label: 'g(1)', value: clean(transform(effective(), 1)) });
         hint(host, '$b$ 越大，曲线在横向被压得越扁：它作用在 $x$ 上。');
-        drawScale();
+        hint(host, '先拖 $b$，再看 $x=1$ 处那个点的高度变不变。');
       },
       update() {
         drawScale();
@@ -411,18 +407,14 @@ export function createViz() {
           max: 2.9,
           step: 0.05,
           value: y0,
-          format: (v) => v.toFixed(2),
+          format: (v) => clean(v),
           onInput(value) {
             y0 = value;
             drawInverse();
           },
         });
-        readX = readout(host, { label: 'P 的横坐标 g⁻¹(y₀)', value: fmt(inverseAt(IDENTITY, y0), 2) });
-        readSpan = readout(host, {
-          label: 'P 到 P′ 的距离',
-          value: fmt(Math.abs(y0 - inverseAt(IDENTITY, y0)) * Math.SQRT2, 2),
-        });
-        hint(host, '把 $g(x)=x^3/4$ 解出 $x$，得到 $g^{-1}(y)=\\sqrt[3]{4y}$。');
+        readX = readout(host, { label: 'P 的横坐标 g⁻¹(y₀)', value: clean(inverseAt(IDENTITY, y0)) });
+        hint(host, '拖 $y_0$：P 与 P′ 始终关于 $y=x$ 对称。');
         drawInverse();
       },
       update() {

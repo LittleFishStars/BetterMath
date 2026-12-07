@@ -9,7 +9,7 @@
  * 第二节：一维叠加。f ≡ 1 拆成越来越密的点源，帐篷越叠越接近抛物拱
  *        x(1−x)/2（误差落进暖色区）。拖动 f 的系数，解随之整体缩放。
  * 第三节：二维圆盘。把常数源拆成同心圆环，一圈圈加密；等值线从偏离
- *        逐渐贴住精确解 u = (1−r²)/4（环数 12 时偏差仅 0.17%）。
+ * 逐渐贴住精确解 u = (1−r²)/4（环数 12 时相对偏差仅 0.7%）。
  */
 import { clamp, easeInOutCubic, lerp, phaseOf, smoothstep, timing } from '../kit/anim';
 import { lesson } from '../kit/lesson';
@@ -17,7 +17,6 @@ import { card, hint, legend, readout, slider } from '../kit/panel';
 import { el } from '../svg';
 import type { VizContext } from '../types';
 import {
-  convolveRings,
   green1d,
   levelRadius,
   ringDeviation,
@@ -70,7 +69,7 @@ function polyline(points: readonly (readonly [number, number])[], attrs: Record<
   });
 }
 
-const fmt3 = (value: number): string => value.toFixed(3);
+const fmt3 = (value: number): string => String(Number(value.toFixed(3)));
 
 /* ────────────────────────── 第一节：一维点源 ────────────────────────── */
 
@@ -146,7 +145,6 @@ function buildSectionA(host: HTMLElement): SectionA {
 }
 
 function drawSectionA(sec: SectionA, y: number): void {
-  const alpha = 1;
 
   const points: Array<[number, number]> = [];
   for (let i = 0; i <= 160; i += 1) {
@@ -157,7 +155,6 @@ function drawSectionA(sec: SectionA, y: number): void {
     'd',
     points.map(([px, py], i) => `${i === 0 ? 'M' : 'L'} ${px.toFixed(2)} ${py.toFixed(2)}`).join(' '),
   );
-  sec.curve.setAttribute('opacity', String(alpha));
 
   sec.guide.setAttribute('x1', String(axOf(y)));
   sec.guide.setAttribute('x2', String(axOf(y)));
@@ -166,7 +163,6 @@ function drawSectionA(sec: SectionA, y: number): void {
   // 箭头：从轴下方指到轴上的源点
   const px = axOf(y);
   const head = 7;
-  sec.source.setAttribute('opacity', String(alpha));
   sec.source.replaceChildren(
     el('line', {
       x1: px,
@@ -246,7 +242,7 @@ function buildSectionB(host: HTMLElement): SectionB {
       width: B_X1 - B_X0,
       height: 14,
       rx: 7,
-      fill: 'rgba(28, 111, 196, 0.16)',
+      fill: 'var(--bm-brand-a18)',
     }),
   );
   svg.append(text(B_X0, B_Y0 + 36, 'f ≡ 1（常数源）', { anchor: 'start', size: 11 }));
@@ -321,7 +317,8 @@ function drawSectionB(sec: SectionB, t: number, f: number): void {
         width: Math.max(0.8, blockWidth - (n > 30 ? 0 : 1.6)),
         height: 14,
         rx: n > 12 ? 1.5 : 5,
-        fill: `rgba(28, 111, 196, ${blockAlpha.toFixed(3)})`,
+        fill: 'var(--bm-accent)',
+        opacity: blockAlpha,
       }),
     );
   }
@@ -379,14 +376,15 @@ function buildSectionC(host: HTMLElement): SectionC {
   });
 
   // 圆盘：用极浅的填充表达「区域」，不描边框
-  svg.append(el('circle', { cx: C_C, cy: C_C, r: C_R, fill: 'rgba(28, 111, 196, 0.05)' }));
+  svg.append(el('circle', { cx: C_C, cy: C_C, r: C_R, fill: 'var(--bm-bg-surface)' }));
   svg.append(
     el('circle', {
       cx: C_C,
       cy: C_C,
       r: C_R,
       fill: 'none',
-      stroke: 'rgba(28, 111, 196, 0.28)',
+      stroke: 'var(--bm-accent)',
+      opacity: 0.28,
       'stroke-width': 1.4,
     }),
   );
@@ -397,7 +395,8 @@ function buildSectionC(host: HTMLElement): SectionC {
       y1: C_C,
       x2: C_C + C_R,
       y2: C_C,
-      stroke: 'rgba(90, 107, 130, 0.16)',
+      stroke: 'var(--bm-chart-axis)',
+      opacity: 0.16,
       'stroke-width': 1,
     }),
     el('line', {
@@ -405,8 +404,9 @@ function buildSectionC(host: HTMLElement): SectionC {
       y1: C_C - C_R,
       x2: C_C,
       y2: C_C + C_R,
-      stroke: 'rgba(90, 107, 130, 0.16)',
+      stroke: 'var(--bm-chart-axis)',
       'stroke-width': 1,
+      opacity: 0.16,
     }),
   );
   svg.append(text(C_C + C_R - 6, C_C - 10, '∂Ω：u = 0', { anchor: 'end', size: 11 }));
@@ -462,9 +462,9 @@ function drawSectionC(sec: SectionC, t: number, ringN: number, animateRing: numb
           cy: C_C,
           r: rho * C_R,
           fill: 'none',
-          stroke: 'rgba(28, 111, 196, 0.42)',
+          stroke: 'var(--bm-accent)',
           'stroke-width': 1.2,
-          opacity: alpha,
+          opacity: alpha * 0.42,
         }),
       );
     }
@@ -555,7 +555,7 @@ export function createViz() {
     drawSectionC(secC, lastTC, n, ringOverride === null ? 1 : ringOverride / 12);
     if (n > 0) {
       const dev = ringDeviation(n);
-      readMismatchC?.set(`${n} 环 · 偏差 ${(dev * 100).toFixed(1)}% · u(0.5)=${fmt3(convolveRings(0.5, n))}/${fmt3(solutionConstantDisk(0.5))}`);
+      readMismatchC?.set(`${n} 环 · 偏差 ${((dev / solutionConstantDisk(0)) * 100).toFixed(1)}%`);
     } else {
       readMismatchC?.set('0 环 · 无等值线');
     }
@@ -592,7 +592,7 @@ export function createViz() {
           max: 0.94,
           step: 0.005,
           value: sourceY,
-          format: (v) => v.toFixed(3),
+          format: (v) => String(Number(v.toFixed(3))),
           onInput(value) {
             sourceY = value;
             redrawA();
@@ -637,14 +637,14 @@ export function createViz() {
           max: 1.6,
           step: 0.05,
           value: coeffF,
-          format: (v) => v.toFixed(2),
+          format: (v) => String(Number(v.toFixed(2))),
           onInput(value) {
             coeffF = value;
             redrawB();
             if (ctxRef && ctxRef.progress < TIMER_B.ends[1]) ctxRef.setProgress(TIMER_B.ends[1]);
           },
         });
-        hint(host, '偏差是叠加与精确解的最大差，暖色缝就是它。');
+        hint(host, '拖强度滑杆 $f$，看解整体缩放、相对偏差不变。');
       },
       update(t) {
         lastTB = t;
@@ -656,7 +656,7 @@ export function createViz() {
     {
       title: '二维圆盘',
       intro:
-        '换到圆盘上：$f\\equiv1$ 的精确解是 $u=(1-r^{2})/4$，虚线是它的等值线。把一个点源从 $0$ 加厚到 $1.6$。',
+        '换到圆盘上：$f\\equiv1$ 的精确解是 $u=(1-r^{2})/4$，虚线是它的等值线。',
       seconds: [2.6, 4.4, 3.0],
       captions: [
         '还没有源，圆盘里一片空白，等值线无处可画。',
@@ -676,7 +676,7 @@ export function createViz() {
           body: '镜像法：源 $\\xi$ 与镜像点 $\\xi/|\\xi|^{2}$ 的距离相除，圆周上正好抵消；角向平均后得到环源响应。',
           formula: '\\bar G(r,\\rho)=-\\tfrac{1}{2\\pi}\\ln\\max(r,\\rho)',
         });
-        readMismatchC = readout(host, { label: '叠加 / 精确（r = 0.5）' });
+        readMismatchC = readout(host, { label: '环数 · 相对偏差' });
         slider(host, {
           label: '环数 N',
           min: 1,
@@ -694,7 +694,7 @@ export function createViz() {
           { color: 'var(--bm-chart-line)', label: '叠加等值线' },
           { color: 'var(--bm-chart-outline)', label: '精确解等值线' },
         ]);
-        hint(host, '拖滑杆改环数：偏差读数随 $N$ 实时变，$N=12$ 时只剩 $0.17\%$。');
+        hint(host, '拖滑杆改环数 $N$，看偏差读数怎么变小。');
       },
       update(t) {
         lastTC = t;

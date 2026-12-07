@@ -35,7 +35,7 @@ const T_STAIR_MANUAL = T_STAIR_END[1];
 const N_MIN = 1;
 const N_MAX = 6;
 
-const f3 = (v: number): string => v.toFixed(3);
+const f3 = (v: number): string => v.toFixed(2);
 
 /* ══ 绘制 ══════════════════════════════════════════════════ */
 
@@ -81,16 +81,6 @@ function drawLevel(plot: Plot, c: number): void {
     }
   }
 
-  const m = levelMeasure(c);
-  plot.textAt(70, 22, `|{ f < c }| = ${f3(m)}`, {
-    size: 12,
-    color: 'var(--bm-accent)',
-    weight: 600,
-  });
-  plot.textAt(70, 40, `两段的端点：x = ${f3(a)} 与 ${f3(1 - a)}`, {
-    size: 11,
-    color: 'var(--bm-fg-muted)',
-  });
 }
 
 function drawStair(plot: Plot, n: number): void {
@@ -135,12 +125,6 @@ function drawStair(plot: Plot, n: number): void {
     }
   }
 
-  plot.textAt(70, 22, `φ 的台阶高度 2⁻ⁿ = ${f3(step)}`, { size: 12, color: 'var(--bm-fg-default)' });
-  plot.textAt(70, 40, `最大缝隙 ${f3(maxGap(n))}　面积差 ≈ ${f3(gapArea(n))}`, {
-    size: 12,
-    color: 'var(--bm-status-warning)',
-    weight: 600,
-  });
 }
 
 /* ══ 主实现 ════════════════════════════════════════════════ */
@@ -189,7 +173,7 @@ export function createViz() {
       seconds: LEVEL_SECONDS,
       captions: [
         '水平线从顶上扫下来：$c<0.18$ 时什么也没有，越过最小值就开始出现两段。',
-        '继续往下扫，两段越拉越长 —— 每段的长度都是 $\\arcsin\\sqrt{s}/\\pi$。',
+        '继续往下扫，两段越拉越长。',
         '过了最大值 $0.73$，整个 $[0,1]$ 都进来。每个水平集都可测。',
       ],
       pauseAtSegments: [1],
@@ -204,8 +188,8 @@ export function createViz() {
           body: '把每个区间拉回来，得到的集合都可测：',
           formula: 'f^{-1}\\big([a,b)\\big)=\\{f<b\\}\\setminus\\{f<a\\}',
         });
-        readLevel = readout(host, { label: '|{ f < c }|', value: '0.000' });
-        hint(host, '例子是 $f=0.18+0.55\\sin^2(\\pi x)$，值域 $[0.18,\\,0.73]$。');
+        readLevel = readout(host, { label: '|{ f < c }|', value: '0.00' });
+        hint(host, '看水平线下扫：亮起的蓝段就是 $\\{f<c\\}$。');
       },
       update(t) {
         renderLevel(t);
@@ -227,8 +211,8 @@ export function createViz() {
         renderStair(0);
       },
       mountPanel(host) {
-        readGap = readout(host, { label: '最大缝隙', value: '0.500' });
-        readArea = readout(host, { label: '面积差', value: '0.000' });
+        readGap = readout(host, { label: '最大缝隙', value: '0.50' });
+        readArea = readout(host, { label: '面积差', value: '0.00' });
         slider(host, {
           label: '层数 2ⁿ',
           min: N_MIN,
@@ -242,7 +226,7 @@ export function createViz() {
             setProgress?.(Math.max(currentT, T_STAIR_MANUAL + 0.01));
           },
         });
-        hint(host, '$\\int_0^1 f = 0.455$；台阶的积分总比它小，差值就是画面里那块暖色。');
+        hint(host, '拖层数 $2^n$，看暖色缝隙变薄。');
       },
       update(t) {
         currentT = t;

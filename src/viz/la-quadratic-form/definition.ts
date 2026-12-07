@@ -73,10 +73,10 @@ export function createViz() {
         dash: '6 6',
         opacity: 0.85 * axesAlpha,
       });
-      target.text(1.44, 0.16, 'u', { anchor: 'end', size: 15, color: 'var(--bm-fg-muted)' });
+      target.text(1.44, 0.16, 'u', { anchor: 'end', size: 14, color: 'var(--bm-fg-muted)' });
       target.text(vx1[0] - 0.05, vx1[1] - 0.05, 'v', {
         anchor: 'end',
-        size: 15,
+        size: 14,
         color: 'var(--bm-fg-muted)',
       });
     }
@@ -108,12 +108,12 @@ export function createViz() {
       });
       target.text(SEMI_U + 0.04, -0.2, `1/√2 ≈ ${SEMI_U.toFixed(2)}`, {
         anchor: 'end',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
       target.text(-0.09, SEMI_V + 0.14, `1/√3 ≈ ${SEMI_V.toFixed(2)}`, {
         anchor: 'end',
-        size: 13,
+        size: 12,
         color: 'var(--bm-fg-strong)',
       });
     }
@@ -162,7 +162,7 @@ export function createViz() {
         });
         target.text(p1[0] * 0.92, p1[1] * 0.92 - 0.12, name, {
           anchor: 'middle',
-          size: 13,
+          size: 12,
           color: 'var(--bm-fg-muted)',
         });
       }
@@ -180,9 +180,9 @@ export function createViz() {
       intro: '二次型的等值线被交叉项 $xy$ 拧斜了。配方就是在换一对坐标轴。',
       seconds: SEC1,
       captions: [
-        '$2x^2+4xy+5y^2=1$ 的等值线是一个斜着的椭圆。',
-        '配方：$2(x+y)^2+3y^2$。令 $u=x+y$、$v=y$，换到这对轴上。',
-        '在新坐标里它是 $2u^2+3v^2=1$ —— 半轴 $1/\\sqrt2$ 与 $1/\\sqrt3$。',
+        '斜椭圆的等值线：交叉项 $xy$ 把椭圆拧斜了。',
+        '配方吸收交叉项：令 $u=x+y$、$v=y$，换到这对轴上。',
+        '新坐标下的正椭圆：$2u^2+3v^2=1$，半轴 $1/\\sqrt2$ 与 $1/\\sqrt3$。',
       ],
       columns: 1,
       mountFigure(host) {
@@ -202,7 +202,7 @@ export function createViz() {
           formula: '2x^2+4xy+5y^2=2(x+y)^2+3y^2',
         });
         readout(host, { label: '配方后的系数', value: `${CS.alpha} 与 ${CS.beta}` });
-        hint(host, '替换矩阵 $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ 可逆，所以形状没变。');
+        hint(host, '看两条虚线轴：v 轴转成竖直，斜椭圆跟着摆正。');
       },
       update(t) {
         drawStraighten(t);
@@ -210,7 +210,7 @@ export function createViz() {
     },
     {
       title: '拖三个系数',
-      captions: ['拖 a、b、c：交叉项越强，椭圆越斜；越过临界值就变成双曲线。'],
+      captions: ['等值线在椭圆与双曲线之间切换：拖 a、b、c。'],
       columns: 1,
       mountFigure(host) {
         quadPlot = new Plot(host, {
@@ -266,7 +266,7 @@ export function createViz() {
             drawQuad();
           },
         });
-        hint(host, '配方给 $(2,3)$，正交变换给特征值 $(6,1)$：系数不同，正负个数一样。');
+        hint(host, '拖 b 看交叉项：椭圆越斜，越过临界值就成了双曲线。');
         drawQuad();
       },
     },

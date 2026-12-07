@@ -13,7 +13,7 @@
  */
 import { el } from '../svg';
 import { part, lesson } from '../kit/lesson';
-import { card, hint, readout } from '../kit/panel';
+import { card, hint } from '../kit/panel';
 import { PALETTE, shade } from '../kit/tokens';
 import { forAll, exists, negationEquivalence, type Predicate } from './math';
 
@@ -29,7 +29,7 @@ function text(x: number, y: number, content: string, attrs: Record<string, strin
 
 function truthText(x: number, y: number, v: boolean, attrs: Record<string, string | number> = {}): SVGTextElement {
   return text(x, y, v ? '真' : '假', {
-    'font-size': 19,
+    'font-size': 14,
     fill: v ? PALETTE.strong : PALETTE.warm,
     'font-weight': v ? 700 : 600,
     ...attrs,
@@ -69,21 +69,21 @@ function interactiveSection() {
           fill: on ? PALETTE.accent : PALETTE.warm,
         }),
       );
-      root.append(text(x + cardW / 2, y + 41, DOMAIN[i], { 'font-size': 18, fill: '#fff', 'font-weight': 700 }));
+      root.append(text(x + cardW / 2, y + 41, DOMAIN[i], { 'font-size': 16, fill: '#fff', 'font-weight': 700 }));
 
       // P(x) 是否成立
       root.append(
-        text(x + cardW / 2, y + 74, `P(${DOMAIN[i]})`, { 'font-size': 17, fill: on ? PALETTE.strong : PALETTE.warm, 'font-weight': 600 }),
+        text(x + cardW / 2, y + 74, `P(${DOMAIN[i]})`, { 'font-size': 14, fill: on ? PALETTE.strong : PALETTE.warm, 'font-weight': 600 }),
       );
       root.append(
-        truthText(x + cardW / 2, y + 104, on, { 'font-size': 16 }),
+        truthText(x + cardW / 2, y + 104, on, { 'font-size': 14 }),
       );
     }
 
     // 中间的判定结果
     const pred: Predicate = state;
     root.append(
-      text(W / 2, 210, '对域中 4 个元素分别判定 P(x)：', { 'font-size': 16, fill: PALETTE.muted }),
+        text(W / 2, 210, '对域中 4 个元素分别判定 P(x)：', { 'font-size': 14, fill: PALETTE.muted }),
     );
     const fAll = forAll(pred);
     const ex = exists(pred);
@@ -92,19 +92,19 @@ function interactiveSection() {
     root.append(
       el('rect', { x: 80, y: 232, width: 260, height: 54, rx: 16, fill: fAll ? PALETTE.surface : shade(PALETTE.warm, 0.75) }),
     );
-    root.append(text(210, 262, '∀x P(x)', { 'font-size': 18, fill: PALETTE.strong, 'font-weight': 600 }));
+    root.append(text(210, 262, '∀x P(x)', { 'font-size': 16, fill: PALETTE.strong, 'font-weight': 600 }));
     root.append(truthText(210, 272, fAll));
 
     // ∃x P(x)
     root.append(
       el('rect', { x: 380, y: 232, width: 260, height: 54, rx: 16, fill: ex ? PALETTE.surface : shade(PALETTE.warm, 0.75) }),
     );
-    root.append(text(510, 262, '∃x P(x)', { 'font-size': 18, fill: PALETTE.strong, 'font-weight': 600 }));
+    root.append(text(510, 262, '∃x P(x)', { 'font-size': 16, fill: PALETTE.strong, 'font-weight': 600 }));
     root.append(truthText(510, 272, ex));
 
     // 恒等式行
     root.append(
-      text(W / 2, 322, '恒有 ¬∀x P(x) ≡ ∃x ¬P(x)：', { 'font-size': 14, fill: PALETTE.muted }),
+      text(W / 2, 322, '恒有 ¬∀x P(x) ≡ ∃x ¬P(x)', { 'font-size': 14, fill: PALETTE.muted }),
     );
   };
 
@@ -148,7 +148,6 @@ function interactiveSection() {
         title: '量词含义',
         body: '∀：每个元素都成立；∃：至少一个元素成立。',
       });
-      readout(host, { label: '当前：∀x P(x)', value: '真' });
     },
     update() {
       draw();
@@ -181,14 +180,14 @@ function negationSection() {
       }),
     );
     fig.append(
-      text(240, 162, '¬∀x P(x)', { 'font-size': 22, fill: PALETTE.strong, 'font-weight': 700, opacity: leftOpacity }),
+      text(240, 162, '¬∀x P(x)', { 'font-size': 16, fill: PALETTE.strong, 'font-weight': 700, opacity: leftOpacity }),
     );
     fig.append(
-      text(240, 200, '并非所有元素都满足 P', { 'font-size': 15, fill: PALETTE.muted, opacity: leftOpacity }),
+      text(240, 200, '并非所有元素都满足 P', { 'font-size': 14, fill: PALETTE.muted, opacity: leftOpacity }),
     );
 
     // 等号
-    fig.append(text(W / 2, 190, '≡', { 'font-size': 26, fill: PALETTE.muted, 'font-weight': 700 }));
+    fig.append(text(W / 2, 190, '≡', { 'font-size': 20, fill: PALETTE.muted, 'font-weight': 700 }));
 
     // 右侧
     const rightOpacity = showRight ? 1 : 0.18;
@@ -199,26 +198,24 @@ function negationSection() {
       }),
     );
     fig.append(
-      text(540, 162, '∃x ¬P(x)', { 'font-size': 22, fill: PALETTE.strong, 'font-weight': 700, opacity: rightOpacity }),
+      text(540, 162, '∃x ¬P(x)', { 'font-size': 16, fill: PALETTE.strong, 'font-weight': 700, opacity: rightOpacity }),
     );
     fig.append(
-      text(540, 200, '至少有一个元素不满足 P', { 'font-size': 15, fill: PALETTE.muted, opacity: rightOpacity }),
+      text(540, 200, '至少有一个元素不满足 P', { 'font-size': 14, fill: PALETTE.muted, opacity: rightOpacity }),
     );
 
     // 下方例子：域 4 元素，一段假
     if (local > 0.55) {
       const pred = [true, true, false, true] as const;
       const eq = negationEquivalence(pred);
-      const r = 0.85;
       fig.append(
-        text(W / 2, 270, '例：P = (真, 真, 假, 真)', { 'font-size': 15, fill: PALETTE.muted }),
+        text(W / 2, 270, '例：P = (真, 真, 假, 真)', { 'font-size': 14, fill: PALETTE.muted }),
       );
       fig.append(
         text(W / 2, 302, `¬∀x P(x) = ${eq.left ? '真' : '假'}　，　∃x ¬P(x) = ${eq.right ? '真' : '假'}`, {
-          'font-size': 16, fill: eq.left === eq.right ? PALETTE.strong : PALETTE.warm, 'font-weight': 600,
+          'font-size': 14, fill: eq.left === eq.right ? PALETTE.strong : PALETTE.warm, 'font-weight': 600,
         }),
       );
-      void r;
     }
   };
 

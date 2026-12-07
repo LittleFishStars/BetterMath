@@ -34,7 +34,6 @@ export function createViz() {
   let plotA: Plot | null = null;
   let readRA: ReturnType<typeof readout> | null = null;
   let readAreaA: ReturnType<typeof readout> | null = null;
-  let readLimA: ReturnType<typeof readout> | null = null;
 
   const drawA = (t: number): void => {
     const plot = plotA;
@@ -80,7 +79,7 @@ export function createViz() {
     });
 
     const area = partialIntegral(p, R);
-    plot.textAt(plot.width - 34, 30, `∫₁^R x^{-p} dx = ${fmt(area, 3)}`, {
+    plot.textAt(plot.width - 34, 30, `面积 ≈ ${fmt(area, 2)}`, {
       anchor: 'end',
       size: 14,
       color: 'var(--bm-accent)',
@@ -90,14 +89,13 @@ export function createViz() {
       plot.text(
         R + (R_MAX - R) / 2,
         Math.max(power(p, R) * 0.5, 0.12),
-        `尾巴 = 1/R = ${fmt(tail, 3)}`,
+        `尾巴 ≈ ${fmt(tail, 2)}`,
         { size: 12, color: 'var(--bm-status-warning)' },
       );
     }
 
     readRA?.set(fmt(R, 2));
-    readAreaA?.set(fmt(area, 3));
-    readLimA?.set(p > 1.0001 ? fmt(limitValue(p), 3) : '发散');
+    readAreaA?.set(fmt(area, 2));
   };
 
   // ── 二、p 决定生死 ─────────────────────────────────────
@@ -140,7 +138,7 @@ export function createViz() {
           width: 1.4,
           dash: '6 5',
         });
-        plot.text(11.6, lim + 0.2, `收敛值 ${fmt(lim, 2)}`, {
+        plot.text(11.6, lim + 0.2, `收敛值 ≈ ${fmt(lim, 2)}`, {
           anchor: 'end',
           size: 12,
           color: 'var(--bm-fg-muted)',
@@ -167,7 +165,6 @@ export function createViz() {
         width: 3,
         steps: 260,
       });
-      plot.text(2.7, 1.15, '1/(p−1)', { size: 12, color: 'var(--bm-chart-line)' });
 
       if (pSel > 1.02) {
         const lim = limitValue(pSel);
@@ -181,6 +178,7 @@ export function createViz() {
 
     readPB?.set(fmt(pSel, 2));
     readLB?.set(pSel > 1 ? fmt(limitValue(pSel), 3) : '发散');
+    readLB?.set(pSel > 1 ? fmt(limitValue(pSel), 2) : '发散');
   };
 
   return lesson(
@@ -214,11 +212,7 @@ export function createViz() {
         });
         readRA = readout(host, { label: '当前上限 R', value: '—' });
         readAreaA = readout(host, { label: '积到 R 为止的面积', value: '—' });
-        readLimA = readout(host, { label: '极限（收敛值）', value: '—' });
-        hint(
-          host,
-          `$p=2$ 时尾巴是 $1/R$：要让误差小于 $\\varepsilon$，取 $R>1/\\varepsilon$ 就够。`,
-        );
+        hint(host, '把进度条拖到第三幕：$R$ 右侧的暖色尾巴，就是还没积到的那一截。');
         drawA(0);
       },
       update(t) {
@@ -250,7 +244,6 @@ export function createViz() {
         card(host, {
           title: 'p-积分',
           body: '$\\int_1^{\\infty}x^{-p}\\,dx$ 在 $p>1$ 时收敛到 $\\dfrac{1}{p-1}$，$p\\le 1$ 时发散。',
-          formula: '\\int_1^{\\infty}\\frac{\\mathrm{d}x}{x^{p}}=\\frac{1}{p-1}\\;(p>1)',
         });
         slider(host, {
           label: '指数 p',

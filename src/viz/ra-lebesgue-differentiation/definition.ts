@@ -54,9 +54,9 @@ export function createViz() {
     });
     p.dot(x, F(x), { r: 5, fill: 'var(--bm-chart-dot)' });
 
-    slopeRead?.set(slope.toFixed(4));
-    derivRead?.set(d.toFixed(4));
-    gapRead?.set(Math.abs(slope - d).toFixed(4));
+    slopeRead?.set(slope.toFixed(2));
+    derivRead?.set(d.toFixed(2));
+    gapRead?.set(Math.abs(slope - d).toFixed(2));
   };
 
   const drawCantor = (reveal: number): void => {
@@ -76,7 +76,6 @@ export function createViz() {
       dash: '4 4',
       opacity: reveal,
     });
-    p.textAt(10, 20, 'C(1) − C(0) = 1，而 C′ = 0 a.e.', { size: 12, color: 'var(--bm-fg-muted)' });
   };
 
   const draw = (t: number): void => {
@@ -122,8 +121,8 @@ export function createViz() {
       dash: '6 5',
     });
     p.dot(x, F(x), { r: 5, fill: 'var(--bm-chart-dot)' });
-    freeSlope?.set(slope.toFixed(4));
-    freeDeriv?.set(d.toFixed(4));
+    freeSlope?.set(slope.toFixed(2));
+    freeDeriv?.set(d.toFixed(2));
   };
 
   return lesson(
@@ -156,7 +155,7 @@ export function createViz() {
         slopeRead = readout(host, { label: '平均斜率（弦）' });
         derivRead = readout(host, { label: 'F′(x)（切线）' });
         gapRead = readout(host, { label: '差', hint: '随 h → 0 趋于 0' });
-        hint(host, '橙色虚线标出 $C(1)-C(0)=1$；Cantor 函数虽 a.e. 导数为 0，却涨了整整 1。');
+        hint(host, '顺着三幕看：弦收拢、读数靠近，最后 Cantor 反例。');
         draw(0);
       },
       update(t) {
@@ -201,7 +200,7 @@ export function createViz() {
             drawFree();
           },
         });
-        hint(host, '把 $h$ 拖到最小，两个读数应当只差千分位。');
+        hint(host, '把 $h$ 拖小，看两个读数靠近。');
         drawFree();
       },
     },

@@ -13,6 +13,12 @@ import { el, scale } from '../svg';
 import type { VizDefinition } from '../types';
 import { absXLogX, logAbsXLogX, squareOverXLogX, xLogXOverX } from './math';
 
+/** 读数格式：两位小数并标 ≈；绝对值小于 0.01 时用科学计数法，免得一路显示 0.00 */
+function num(v: number): string {
+  if (v === 0 || Math.abs(v) >= 0.01) return `≈${v.toFixed(2)}`;
+  return `≈${v.toExponential(2).replace('e', '×10^')}`;
+}
+
 const X_LOG: [number, number] = [-3, -0.3];
 const Y_LOG: [number, number] = [-7, 0.2];
 const W = 720;
@@ -157,18 +163,18 @@ export function createViz(): VizDefinition {
     const probeX = 10 ** (-1 - 2 * smoothstep(0, 0.92, t));
     const stage = t < 0.33 ? 0 : t < 0.66 ? 1 : 2;
     renderScene(gA, probeX, stage);
-    outX?.set(probeX.toPrecision(2));
-    outSquare?.set((probeX * probeX).toPrecision(2));
-    outLog?.set(absXLogX(probeX).toPrecision(2));
+    outX?.set(num(probeX));
+    outSquare?.set(num(probeX * probeX));
+    outLog?.set(num(absXLogX(probeX)));
   };
 
   const drawB = (): void => {
     if (!gB) return;
     const x = 10 ** probeLog;
     renderScene(gB, x, 2);
-    outXb?.set(x.toPrecision(2));
-    outRatioA?.set(squareOverXLogX(x).toPrecision(3));
-    outRatioB?.set(xLogXOverX(x).toPrecision(3));
+    outXb?.set(num(x));
+    outRatioA?.set(num(squareOverXLogX(x)));
+    outRatioB?.set(num(xLogXOverX(x)));
   };
 
   return lesson(
@@ -177,9 +183,9 @@ export function createViz(): VizDefinition {
       intro: '两个无穷小谁掉得更快？取对数之后，幂函数变成直线，斜率就是答案。',
       seconds: [3.2, 3.6, 3.2],
       captions: [
-        '双对数里幂函数是直线：$x^2$ 的斜率是 $x$ 的两倍。',
+        '两条幂函数曲线在双对数里都是直线，$x^2$ 的斜率是 $x$ 的两倍。',
         '加上 $|x\\ln x|$：它比 $x$ 掉得快，比 $x^2$ 掉得慢。',
-        '$x^2/(x\\ln x)=\\frac{x}{\\ln x}\\to0$，所以 $x^2$ 更高阶。',
+        '两条比值的走势：$x^2/(x\\ln x)\\to0$，所以 $x^2$ 是更高阶的无穷小。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -199,7 +205,7 @@ export function createViz(): VizDefinition {
         outX = readout(host, { label: 'x' });
         outSquare = readout(host, { label: 'x²' });
         outLog = readout(host, { label: '|x ln x|' });
-        hint(host, '直线在双对数里斜率越大，趋于 0 越快。');
+        hint(host, '拖动进度条让竖线移近 $x=0$：看三条线谁先贴近底部。');
         drawA(0);
       },
       update(t) {
@@ -229,7 +235,7 @@ export function createViz(): VizDefinition {
           max: -0.5,
           step: 0.005,
           value: probeLog,
-          format: (v) => (10 ** v).toPrecision(2),
+          format: (v) => num(10 ** v),
           onInput: (value) => {
             probeLog = value;
             drawB();
@@ -238,13 +244,13 @@ export function createViz(): VizDefinition {
         outXb = readout(host, { label: 'x' });
         outRatioA = readout(host, { label: 'x² / (x|ln x|)' });
         outRatioB = readout(host, { label: '|x ln x| / x' });
-        hint(host, '比值 → 0：分子更高阶；比值 → ∞：分子更低阶。');
+        hint(host, '把竖线往左拖：一个比值趋 0、另一个不断变大。');
         drawB();
       },
       update() {
         // 无时间轴：滑杆驱动
       },
-      captions: ['x 越小时，$x^2$ 相对 $x\\ln x$ 缩得越狠：前者是更高阶的无穷小。'],
+      captions: ['两个比值随 $x\\to0$ 分开：一个趋 0、一个发散，$x^2$ 是更高阶的无穷小。'],
     },
   );
 }

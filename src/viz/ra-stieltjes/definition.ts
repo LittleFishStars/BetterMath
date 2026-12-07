@@ -59,8 +59,8 @@ export function createViz() {
       p.text(jump.at, f(jump.at) + 0.06, `Δg=${jump.size}`, { size: 11, color: 'var(--bm-fg-muted)' });
     }
     p.textAt(8, 18, '柱宽 = Δg，柱高 = f(tₖ)', { size: 12, color: 'var(--bm-fg-muted)' });
-    valueRead?.set(STEP_VALUE.toFixed(3));
-    refRead?.set(LENGTH_VALUE.toFixed(3));
+    valueRead?.set(STEP_VALUE.toFixed(2));
+    refRead?.set(LENGTH_VALUE.toFixed(2));
   };
 
   const drawSmooth = (n: number): void => {
@@ -79,9 +79,8 @@ export function createViz() {
         rx: 1,
       });
     }
-    p.textAt(8, 18, 'Δg ≈ g′(x)·Δx，柱宽随 g 变', { size: 12, color: 'var(--bm-fg-muted)' });
-    valueRead?.set(rsSum(smoothG, n).toFixed(3));
-    refRead?.set(SMOOTH_VALUE.toFixed(3));
+    valueRead?.set(rsSum(smoothG, n).toFixed(2));
+    refRead?.set(SMOOTH_VALUE.toFixed(2));
   };
 
   const drawCantor = (): void => {
@@ -95,9 +94,8 @@ export function createViz() {
     });
     p.curve(pts, { color: 'var(--bm-chart-line)', width: 2.6 });
     // 平台都是重量：把 Cantor 集所在的位置标出来
-    p.textAt(8, 18, '重量堆在零长度的 Cantor 集上', { size: 12, color: 'var(--bm-fg-muted)' });
-    valueRead?.set(CANTOR_VALUE.toFixed(3));
-    refRead?.set(LENGTH_VALUE.toFixed(3));
+    valueRead?.set(CANTOR_VALUE.toFixed(2));
+    refRead?.set(LENGTH_VALUE.toFixed(2));
   };
 
   const draw = (t: number): void => {
@@ -136,8 +134,8 @@ export function createViz() {
       });
     }
     const s = rsSum(smoothG, n);
-    fineRead?.set(s.toFixed(4));
-    fineGap?.set(Math.abs(s - SMOOTH_VALUE).toFixed(4));
+    fineRead?.set(s.toFixed(2));
+    fineGap?.set(Math.abs(s - SMOOTH_VALUE).toFixed(3));
   };
 
   return lesson(
@@ -168,8 +166,8 @@ export function createViz() {
           formula: '\\int_a^b f\\,dg=\\lim\\sum_i f(\\xi_i)\\,[g(x_i)-g(x_{i-1})]',
         });
         valueRead = readout(host, { label: '∫ f dg' });
-        refRead = readout(host, { label: '对照 ∫ f dx', hint: '按长度加权得 1/3' });
-        hint(host, '三种 $g$ 的总增量都是 1，积分却各不相同。');
+        refRead = readout(host, { label: '对照 ∫ f dx = 1/3' });
+        hint(host, '顺着三幕换 $g$：阶梯、光滑、Cantor。');
         draw(0);
       },
       update(t) {
@@ -200,7 +198,7 @@ export function createViz() {
           value: 4,
           onInput: drawFine,
         });
-        hint(host, '把 $g$ 换成阶梯，柱宽会集中成几根 —— 那几根就是全部重量。');
+        hint(host, '拖分点数 $n$，看柱子变细、和接近 $0.5$。');
         drawFine(4);
       },
     },

@@ -121,10 +121,10 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '配极关系',
-          body: '点 $P$ 的极线由 $p^{\\mathsf T}x=0$ 定义。',
+          body: '点 $P$ 对应一条极线 $p$；$P$ 在椭圆外时，它是两个切点的连线。',
           formula: 'p=C\\,P',
         });
-        hint(host, '把 $P$ 推到椭圆上，看看极线怎样变成切线。');
+        hint(host, '拖 $P$ 到椭圆边界上，看极线怎样变化。');
       },
       update(_t, phase) {
         const plot = stage;
@@ -174,7 +174,7 @@ export function createViz() {
     {
       title: '拖点，看极线转动',
       intro: '点动，极线跟着动；点的幂决定切点个数。',
-      captions: ['极线 $p$ 满足 $p^{\\mathsf T}x=0$；点落回曲线时它就是切线。'],
+      captions: ['极线 $p$ 跟着点 $P$ 转动；点落回椭圆时它就是切线。'],
       mountFigure(host) {
         lab = new Plot(host, {
           width: 760,

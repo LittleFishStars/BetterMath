@@ -15,7 +15,6 @@ import { Scene3D } from '../kit/three';
 import { PALETTE, shade } from '../kit/tokens';
 import {
   spherePoint,
-  sphereTotalCurvature,
   torusNegativePart,
   torusPoint,
   torusPositivePart,
@@ -113,15 +112,15 @@ export function createViz() {
         alpha: 0.34,
         seam: true,
       });
-      sceneSphere.label([0, 0, 1.45], 'χ=2', { color: PALETTE.strong, size: 15 });
-      sceneSphere.label([0, 0, -1.55], '∫K dA = 4π', { color: PALETTE.line, size: 13 });
+      sceneSphere.label([0, 0, 1.45], 'χ=2', { color: PALETTE.strong, size: 14 });
+      sceneSphere.label([0, 0, -1.55], '∫K dA = 4π', { color: PALETTE.line, size: 12 });
       sceneSphere.end();
     }
     if (sceneTorus) {
       sceneTorus.begin();
       drawTorus(sceneTorus, 0.34, 0.34);
-      sceneTorus.label([0, 0, r + 0.55], 'χ=0', { color: PALETTE.strong, size: 15 });
-      sceneTorus.label([0, 0, -(r + 0.7)], '∫K dA = 0', { color: PALETTE.line, size: 13 });
+      sceneTorus.label([0, 0, r + 0.55], 'χ=0', { color: PALETTE.strong, size: 14 });
+      sceneTorus.label([0, 0, -(r + 0.7)], '∫K dA = 0', { color: PALETTE.line, size: 12 });
       sceneTorus.end();
     }
   };
@@ -160,7 +159,7 @@ export function createViz() {
           { color: PALETTE.accent, label: 'K > 0（外圈）' },
           { color: NEG, label: 'K < 0（内圈）' },
         ]);
-        hint(host, '环面 $\chi=0$，总曲率 0；正 $+4\pi$ 与负 $-4\pi$ 精确抵消。');
+        hint(host, '播放看负曲率带（深蓝）亮起，+4π 与 −4π 抵消。');
         drawA(lastPhaseA);
       },
       update(_t, phase) {
@@ -211,14 +210,10 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '同一个定理，两个曲面',
-          body: '总曲率 = $2\pi\chi$：球面 $4\pi$，环面 $0$。',
+          body: '总曲率 = $2\pi\chi$。',
           formula: '\\chi(S^2)=2,\\quad \\chi(T^2)=0',
         });
-        const rS = readout(host, { label: '球面 ∫K dA', value: '4π = 2π·2' });
-        const rT = readout(host, { label: '环面 ∫K dA', value: '0 = 2π·0' });
-        rS.set(`4π = ${(sphereTotalCurvature() / Math.PI).toFixed(2)}π`);
-        rT.set(`0 = ${(torusTotalCurvature() / Math.PI).toFixed(2)}π`);
-        hint(host, '把球面捏成别的样子，$K$ 会变，但积分 $\iint K\,dA$ 恒为 $4\pi$。');
+        hint(host, '旋转球面与环面，看总曲率只由 χ 决定。');
       },
       update() {
         /* 无时间轴：旋转驱动 */

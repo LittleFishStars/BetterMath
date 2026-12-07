@@ -131,7 +131,7 @@ export function createViz() {
       scene.label(
         [w1[0] + w2[0] + wOrigin[0], w1[1] + w2[1] + wOrigin[1], w1[2] + w2[2] + wOrigin[2]],
         'W',
-        { color: PALETTE.accentSoft, size: 13 },
+        { color: PALETTE.accentSoft, size: 12 },
       );
     }
 
@@ -178,7 +178,7 @@ export function createViz() {
           readout(host, { label: 'dim(U+W)' }),
           readout(host, { label: '直和？' }),
         ];
-        hint(host, '两张平面都在三维里：$2+2>3$，所以它们不可能是直和。');
+        hint(host, '播第二幕：W 刚转开，交就掉成一条线，和铺满三维。');
       },
       update(_t, phase: Phase) {
         const scene = animScene;
@@ -260,7 +260,7 @@ export function createViz() {
             redraw();
           },
         });
-        hint(host, '直线落进平面里（90°）时，交又变回一条线 —— 直和就没了。');
+        hint(host, '打开开关换成直线 L，再拖到 90°：看交变回一条线、直和破功。');
         redraw();
       },
     },

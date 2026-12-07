@@ -51,7 +51,6 @@ export function createViz(): VizDefinition {
   let svgA: SVGSVGElement | null = null;
   let gA: SVGGElement | null = null;
   let outRatio: ReturnType<typeof readout> | null = null;
-  let outCos: ReturnType<typeof readout> | null = null;
   let outX: ReturnType<typeof readout> | null = null;
 
   const drawA = (t: number): void => {
@@ -121,10 +120,10 @@ export function createViz(): VizDefinition {
     if (x > 0.3) {
       const tx = (ox + ax + bx) / 3;
       const ty = (oy + ay + by) / 3;
-      frag.append(label(tx, ty + 4, '½ sin x', { size: 11 }));
+      frag.append(label(tx, ty + 4, '½ sin x', { size: 12 }));
       const sr = 0.9 * R;
-      frag.append(label(CX + sr * Math.cos(x * 0.55), CY - sr * Math.sin(x * 0.55), '½ x', { size: 11, fill: 'var(--bm-fg-strong)' }));
-      frag.append(label(cx + 12, (by + cy) / 2 + 4, '½ tan x', { anchor: 'start', size: 11 }));
+      frag.append(label(CX + sr * Math.cos(x * 0.55), CY - sr * Math.sin(x * 0.55), '½ x', { size: 12, fill: 'var(--bm-fg-strong)' }));
+      frag.append(label(cx + 12, (by + cy) / 2 + 4, '½ tan x', { anchor: 'start', size: 12 }));
     }
 
     // 点标
@@ -159,11 +158,11 @@ export function createViz(): VizDefinition {
       el('path', { d: pathOf(ratioPts), fill: 'none', stroke: 'var(--bm-chart-line)', 'stroke-width': 2.6 }),
     );
     frag.append(
-      label(G_X0 - 10, gy(1) + 4, '1', { anchor: 'end', size: 11, fill: 'var(--bm-fg-muted)' }),
-      label(G_X0 - 10, gy(0.9) + 4, '0.9', { anchor: 'end', size: 11, fill: 'var(--bm-fg-muted)' }),
-      label(gx(0), G_Y0 + 18, '0', { size: 11, fill: 'var(--bm-fg-muted)' }),
-      label(gx(0.6), G_Y0 + 18, '0.6', { size: 11, fill: 'var(--bm-fg-muted)' }),
-      label(gx(1.2), G_Y0 + 18, '1.2', { size: 11, fill: 'var(--bm-fg-muted)' }),
+      label(G_X0 - 10, gy(1) + 4, '1', { anchor: 'end', size: 12, fill: 'var(--bm-fg-muted)' }),
+      label(G_X0 - 10, gy(0.9) + 4, '0.9', { anchor: 'end', size: 12, fill: 'var(--bm-fg-muted)' }),
+      label(gx(0), G_Y0 + 18, '0', { size: 12, fill: 'var(--bm-fg-muted)' }),
+      label(gx(0.6), G_Y0 + 18, '0.6', { size: 12, fill: 'var(--bm-fg-muted)' }),
+      label(gx(1.2), G_Y0 + 18, '1.2', { size: 12, fill: 'var(--bm-fg-muted)' }),
       label(G_X1 - 4, G_Y1 - 10, 'sin x / x', { anchor: 'end', size: 11, fill: 'var(--bm-chart-line)' }),
       label(gx(0.52), gy(Math.cos(0.52)) - 8, 'cos x', { anchor: 'start', size: 11, fill: 'var(--bm-fg-muted)' }),
       label((G_X0 + G_X1) / 2, 446, 'x', { italic: true, size: 12, fill: 'var(--bm-fg-muted)' }),
@@ -177,15 +176,13 @@ export function createViz(): VizDefinition {
     );
 
     g.replaceChildren(frag);
-    outRatio?.set(fmt(s.ratio, 6));
-    outCos?.set(fmt(s.cos, 6));
-    outX?.set(fmt(x, 3));
+    outRatio?.set(fmt(s.ratio, 3));
+    outX?.set(fmt(x, 2));
   };
 
   // ── 第二节：复利 ──
   let plotB: Plot | null = null;
   let logN = 2.5;
-  let outN: ReturnType<typeof readout> | null = null;
   let outLow: ReturnType<typeof readout> | null = null;
   let outHigh: ReturnType<typeof readout> | null = null;
 
@@ -208,16 +205,16 @@ export function createViz(): VizDefinition {
     }
     for (let v = 2.0; v <= 2.8; v += 0.2) {
       plot.segment([0, v], [6, v], { color: 'var(--bm-chart-grid)', width: 1, dash: '2 4' });
-      plot.text(-0.12, v, v.toFixed(1), { anchor: 'end', size: 11, color: 'var(--bm-fg-muted)' });
+        plot.text(-0.12, v, v.toFixed(1), { anchor: 'end', size: 12, color: 'var(--bm-fg-muted)' });
     }
     const tickLabels = ['1', '10', '100', '10³', '10⁴', '10⁵', '10⁶'];
     tickLabels.forEach((name, k) => {
-      plot.text(k, 1.9, name, { size: 11, color: 'var(--bm-fg-muted)' });
+        plot.text(k, 1.9, name, { size: 12, color: 'var(--bm-fg-muted)' });
     });
     plot.text(6.15, 1.9, 'n', { anchor: 'end', italic: true, size: 12, color: 'var(--bm-fg-muted)' });
 
     plot.segment([0, E], [6, E], { color: 'var(--bm-chart-outline)', width: 1.4, dash: '6 5' });
-    plot.text(5.9, E + 0.035, 'e = 2.71828', { anchor: 'end', size: 11, color: 'var(--bm-fg-muted)' });
+    plot.text(5.9, E + 0.035, 'e = 2.71828', { anchor: 'end', size: 12, color: 'var(--bm-fg-muted)' });
 
     plot.curve((u) => compound(10 ** u), { from: 0, to: 6, steps: 260, width: 2.8 });
     plot.segment([logN, 1.95], [logN, compound(n)], {
@@ -232,7 +229,6 @@ export function createViz(): VizDefinition {
       color: 'var(--bm-fg-default)',
     });
 
-    outN?.set(fmtN(n));
     outLow?.set(fmt(compound(n), 6));
     outHigh?.set(fmt(compoundUpper(n), 6));
   };
@@ -245,7 +241,7 @@ export function createViz(): VizDefinition {
       captions: [
         '三块面积依次变大：$\\frac12\\sin x<\\frac12 x<\\frac12\\tan x$。',
         '同除以 $\\frac12\\sin x$，得 $\\cos x<\\frac{\\sin x}{x}<1$。',
-        'x 缩到 0.12：$\\frac{\\sin x}{x}=0.99760$，两端把它夹住。',
+        'x 缩到 0.12：$\\frac{\\sin x}{x}\\approx0.998$，两端同时贴近它。',
         '两端都趋于 1，所以 $\\lim_{x\\to0}\\frac{\\sin x}{x}=1$。',
       ],
       pauseAtSegments: [1],
@@ -264,9 +260,8 @@ export function createViz(): VizDefinition {
       },
       mountPanel(host) {
         outRatio = readout(host, { label: 'sin x / x' });
-        outCos = readout(host, { label: 'cos x（下界）' });
-        outX = readout(host, { label: 'x（弧度）', hint: '上界恒为 1' });
-        hint(host, '$\\cos x<\\frac{\\sin x}{x}<1$，两端在 $x\\to0$ 时都趋于 1。');
+        outX = readout(host, { label: 'x（弧度）' });
+        hint(host, '拖动进度条改变 $x$，看右图中 $\\frac{\\sin x}{x}$ 被两条线夹住。');
         drawA(0);
       },
       update(t) {
@@ -299,16 +294,15 @@ export function createViz(): VizDefinition {
             drawB();
           },
         });
-        outN = readout(host, { label: '复利次数 n' });
         outLow = readout(host, { label: '下界 (1+1/n)ⁿ' });
         outHigh = readout(host, { label: '上界 (1+1/n)ⁿ⁺¹' });
-        hint(host, '下界单调递增、上界单调递减，两边都收敛到 $e$。');
+        hint(host, '拖滑杆增大 $n$，看两条读数从两边靠向 $e$。');
         drawB();
       },
       update() {
         // 无时间轴：滑杆驱动
       },
-      captions: ['n 到 $10^6$ 时，$(1+1/n)^n=2.718280$，离 $e$ 只差百万分之一。'],
+      captions: ['n 到 $10^6$ 时，$(1+1/n)^n$ 与 $e$ 的差小于 $2\\times10^{-6}$。'],
     },
   );
 }

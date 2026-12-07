@@ -93,7 +93,7 @@ export function createViz() {
       view.curve(greatArc(a, b, 24), { color: PALETTE.strong, width: 3.4 });
       const mid: V3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
       const len = Math.hypot(mid[0], mid[1], mid[2]) || 1;
-      view.label([mid[0] / len, mid[1] / len, mid[2] / len], `d = ${fmt(gap, 3)}`, {
+      view.label([mid[0] / len, mid[1] / len, mid[2] / len], `d = ${fmt(gap, 2)}`, {
         color: PALETTE.strong,
         size: 12,
       });
@@ -101,7 +101,7 @@ export function createViz() {
 
     // 起点 p 与两个端点
     view.point([0, 0, 1], { color: PALETTE.strong, radius: 4 });
-    view.label([0, 0, 1], 'p', { color: PALETTE.strong, size: 13 });
+    view.label([0, 0, 1], 'p', { color: PALETTE.strong, size: 12 });
     view.point(a, { color: PALETTE.accent, radius: 3.2 });
     view.point(b, { color: PALETTE.accentSoft, radius: 3.2 });
 
@@ -219,10 +219,10 @@ export function createViz() {
   return lesson(
     {
       title: '球面上走一遍',
-      intro: '从同一点出发的两条测地线，夹角只有 11°，它们会一直分开吗？',
+      intro: '从同一点出发的两条测地线，初始夹角很小，它们会一直分开吗？',
       seconds: [2.8, 3.4, 3.4],
       captions: [
-        '刚出发时它俩像在平面上：间距随弧长线性增大。',
+        '两条大圆刚出发时像在平面上：间距随弧长线性增大。',
         '半个大圆处间距最大，正好等于 ε；过了这里就开始收窄。',
         '走满 $s=\\pi$：两条大圆精确交于对径点，间距归零。',
       ],
@@ -237,7 +237,7 @@ export function createViz() {
         card(host, {
           title: '两条大圆',
           body: '从北极 $p$ 出发，初始夹角固定为 $\\varepsilon$。图为单位球面，$K=1$。',
-          formula: '\\varepsilon = 0.2 \\approx 11.5^\\circ',
+          formula: '\\varepsilon = 0.2 \\approx 11.46^\\circ',
         });
         reads = {
           s: readout(host, { label: '已走弧长 s' }),
@@ -245,7 +245,7 @@ export function createViz() {
           plane: readout(host, { label: '平面 K=0 的间距' }),
           hyperbolic: readout(host, { label: '双曲 K=−1 的间距' }),
         };
-        hint(host, '三个读数都在同一个 $s$、同一个 $\\varepsilon$ 下算：曲率一变，分离的规律就变。');
+        hint(host, '转动球面、拖进度条：同一条弧长上，三个读数各自变化。');
         drawSphere(0);
       },
       update(t) {
@@ -257,7 +257,7 @@ export function createViz() {
       intro: '这种「重新靠拢」不是巧合：法向的 Jacobi 场满足同一个二阶方程。',
       seconds: [3.6, 4.2],
       captions: [
-        '三条曲线都是 $J\'\' + KJ = 0$ 的解，差别只在 $K$ 的符号。',
+        '三条曲线都满足同一个二阶方程，差别只在 $K$ 的符号。',
         '拖 $K$：正曲率的解会回头，负曲率的解指数奔逃。',
       ],
       pauseAtSegments: [0],
@@ -294,10 +294,10 @@ export function createViz() {
         });
         card(host, {
           title: '沿测地线的 Jacobi 方程',
-          body: '法向 $J$ 的模长就是两条测地线的间距：$K>0$ 让它回头，$K<0$ 让它指数增长。',
+          body: '法向 $J$ 的模长就是两条测地线的间距；它首次归零的点叫共轭点。$K>0$ 会回头，$K<0$ 会指数增长。',
           formula: 'J\'\' + K\\,J = 0',
         });
-        hint(host, '$K>0$ 时首次归零在 $s=\\pi/\\sqrt{K}$，那一点叫共轭点。');
+        hint(host, '拖 $K$，看第一条竖虚线与「共轭点」读数一起移动。');
         drawJacobi(0);
       },
       update(t) {

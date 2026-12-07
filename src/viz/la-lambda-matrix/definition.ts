@@ -145,7 +145,7 @@ export function createViz() {
 
     const fade = index === 0 ? 1 : smoothstep(0, 0.28, local);
     if (index > 0) {
-      drawMatrix(root, REDUCTION[index - 1], 215, 235, 150, 66, 23, { opacity: 1 - fade });
+      drawMatrix(root, REDUCTION[index - 1], 215, 235, 150, 66, 20, { opacity: 1 - fade });
     }
     const highlight =
       index === 1
@@ -155,7 +155,7 @@ export function createViz() {
           : index === 3
             ? { rows: [0] }
             : undefined;
-    drawMatrix(root, REDUCTION[index], 215, 235, 150, 66, 23, {
+    drawMatrix(root, REDUCTION[index], 215, 235, 150, 66, 20, {
       opacity: fade,
       ...(index === 3 ? { accentDiagonal: true } : {}),
       ...(highlight ? { highlight } : {}),
@@ -165,7 +165,7 @@ export function createViz() {
     const label = document.createElementNS(NS, 'text');
     label.setAttribute('x', '34');
     label.setAttribute('y', '56');
-    label.setAttribute('font-size', '19');
+    label.setAttribute('font-size', '20');
     label.setAttribute('font-weight', '600');
     label.setAttribute('fill', 'var(--bm-fg-strong)');
     label.textContent = REDUCTION_LABELS[index];
@@ -174,7 +174,7 @@ export function createViz() {
     const step = document.createElementNS(NS, 'text');
     step.setAttribute('x', '34');
     step.setAttribute('y', '82');
-    step.setAttribute('font-size', '13');
+    step.setAttribute('font-size', '12');
     step.setAttribute('fill', 'var(--bm-fg-muted)');
     step.textContent = `第 ${index + 1} / 4 步`;
     root.append(step);
@@ -186,7 +186,7 @@ export function createViz() {
       done.setAttribute('x', '215');
       done.setAttribute('y', '345');
       done.setAttribute('text-anchor', 'middle');
-      done.setAttribute('font-size', '19');
+      done.setAttribute('font-size', '20');
       done.setAttribute('font-weight', '600');
       done.setAttribute('fill', 'var(--bm-accent)');
       done.setAttribute('opacity', String(doneAlpha));
@@ -197,7 +197,7 @@ export function createViz() {
       sub.setAttribute('x', '215');
       sub.setAttribute('y', '372');
       sub.setAttribute('text-anchor', 'middle');
-      sub.setAttribute('font-size', '13');
+      sub.setAttribute('font-size', '12');
       sub.setAttribute('fill', 'var(--bm-fg-muted)');
       sub.setAttribute('opacity', String(doneAlpha));
       sub.textContent = '不变因子：d₁ = 1，d₂ = (λ − 1)²';
@@ -230,7 +230,7 @@ export function createViz() {
     tag.setAttribute('x', '190');
     tag.setAttribute('y', '36');
     tag.setAttribute('text-anchor', 'middle');
-    tag.setAttribute('font-size', '13');
+    tag.setAttribute('font-size', '12');
     tag.setAttribute('fill', 'var(--bm-fg-muted)');
     tag.textContent = 'λI − A';
     root.append(tag);
@@ -239,7 +239,7 @@ export function createViz() {
     tag2.setAttribute('x', '570');
     tag2.setAttribute('y', '36');
     tag2.setAttribute('text-anchor', 'middle');
-    tag2.setAttribute('font-size', '13');
+    tag2.setAttribute('font-size', '12');
     tag2.setAttribute('fill', 'var(--bm-fg-muted)');
     tag2.textContent = 'Smith 标准形';
     root.append(tag2);
@@ -317,7 +317,7 @@ export function createViz() {
       text.setAttribute('y', '446');
       text.setAttribute('text-anchor', 'middle');
       text.setAttribute('dominant-baseline', 'central');
-      text.setAttribute('font-size', '13');
+      text.setAttribute('font-size', '12');
       text.setAttribute('fill', 'var(--bm-fg-strong)');
       text.textContent = block.label;
       root.append(text);
@@ -339,10 +339,10 @@ export function createViz() {
       intro: 'λ-矩阵也能做初等变换：每一步都在消掉一个非对角元。',
       seconds: [3.2, 3.0, 3.2, 3.4],
       captions: [
-        '先写出 λI − A：对角线上是 λ−1，右上角是 −1。',
+        '这是 λI − A：对角线上是 λ−1，右上角是 −1。',
         '把第 2 列乘 (λ−1) 加到第 1 列，左上角变成 0。',
         '交换两列、再用第 1 行消去 (2,1)，只剩对角元。',
-        '第一行乘 −1：得到 diag(1, (λ−1)²)。不变因子是 1 和 (λ−1)²。',
+        '第一行乘 −1：对角形就位，读出不变因子。',
       ],
       pauseAtSegments: [0, 1, 2],
       columns: 1,
@@ -357,7 +357,7 @@ export function createViz() {
           d1: readout(host, { label: '不变因子 d₁', value: '1' }),
           d2: readout(host, { label: '不变因子 d₂', value: '(λ − 1)²' }),
         };
-        hint(host, '初等变换不改变不变因子；$d_1\\mid d_2$，乘积等于特征多项式。');
+        hint(host, '点击关键帧逐格播放，看高亮的行与列如何被消去。');
         drawReduction(0);
       },
       update(t) {
@@ -393,7 +393,7 @@ export function createViz() {
             drawExample();
           },
         });
-        hint(host, '特征多项式相同，初等因子的「拆法」不同，Jordan 形就不同。');
+        hint(host, '拖动「例子」，对比三个矩阵的初等因子与 Jordan 块。');
         drawExample();
       },
       update() {

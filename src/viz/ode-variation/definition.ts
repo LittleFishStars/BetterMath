@@ -302,7 +302,7 @@ export function createViz() {
             else drawA(0);
           },
         });
-        hint(host, '不管 λ 取多少，$y\'\'-3y\'+2y$ 都是 0 —— 线性组合只解得了齐次方程。');
+        hint(host, '拖权重 λ，看组合曲线在两条基解之间怎样摆动。');
       },
       update(t) {
         lastTA = t;
@@ -353,7 +353,7 @@ export function createViz() {
             drawB(1);
           },
         });
-        hint(host, '$W=e^{3x}$ 是朗斯基行列式，恒不为零 —— 这正是两个解线性无关的判据。');
+        hint(host, '拖采样位置 x，看两个分量怎样首尾相接拼出 y_p。');
         if (panelB) panelB.setAttribute('aria-live', 'polite');
       },
       update(t) {

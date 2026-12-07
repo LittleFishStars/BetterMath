@@ -110,7 +110,6 @@ export function createViz(): VizDefinition {
       const glen = Math.hypot(g.x, g.y) || 1;
       const dir = { x: -g.y / glen, y: g.x / glen };
       // 画一条过 u 的等高线
-      const val = valAB;
       plot.segment(
         [u.x - dir.x * 2.6, u.y - dir.y * 2.6],
         [u.x + dir.x * 2.6, u.y + dir.y * 2.6],
@@ -128,11 +127,6 @@ export function createViz(): VizDefinition {
         width: 2.4,
         opacity: alpha,
         label: 'B(·, v) 的梯度',
-      });
-      plot.text(u.x + 0.2, u.y - 0.4, `B(u,v)=${val.toFixed(2)}`, {
-        size: 12,
-        color: 'var(--bm-fg-muted)',
-        anchor: 'start',
       });
     }
 
@@ -232,13 +226,12 @@ export function createViz(): VizDefinition {
         drawA(0);
       },
       mountPanel(host) {
-        card(host, {
-          title: '度量矩阵',
-          body: '$B(e_i,e_j)$ 填成矩阵，配对就变成矩阵乘法。',
-          formula: 'A=\\begin{pmatrix}B(e_1,e_1) & B(e_1,e_2)\\\\ B(e_2,e_1) & B(e_2,e_2)\\end{pmatrix}',
-        });
+          card(host, {
+            title: '度量矩阵',
+            body: '$B(e_i,e_j)$ 填成矩阵，配对就变成矩阵乘法。',
+          });
         readB = readout(host, { label: 'B(u, v)' });
-        hint(host, '固定一边，另一边就是线性函数 —— 这是「双线性」名字的由来。');
+        hint(host, '看等高线与梯度方向，对比读数 B(u,v)。');
       },
       update(t) {
         drawA(t);
@@ -247,7 +240,7 @@ export function createViz(): VizDefinition {
     {
       title: '二、拖动两个向量',
       intro: '度量矩阵 A 固定，拖动 u、v，看 B(u,v) 如何响应。',
-      captions: ['拖 u、v 的端点：$B(u,v)=u^{\\mathsf T}Av$ 的读数实时变化。'],
+      captions: ['拖 u、v 的端点，看 B(u,v) 读数实时变化。'],
       columns: 1,
       mountFigure(host) {
         plotB = new Plot(host, {
@@ -286,7 +279,7 @@ export function createViz(): VizDefinition {
           b: readout(host, { label: 'B(u, v)' }),
           qu: readout(host, { label: 'q(u) = B(u, u)' }),
         };
-        hint(host, '$B(u,u)$ 只由矩阵的对称部分决定；反对称部分对它没有贡献。');
+        hint(host, '拖 u、v 的端点，看读数与等高线变化。');
         drawB();
       },
       update() {

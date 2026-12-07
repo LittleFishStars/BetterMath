@@ -83,12 +83,12 @@ export function createViz() {
         node.setAttribute('opacity', String(coilAlpha));
         g.append(node);
       }
-      plot.text(0.8, 0.3, 'θ', { anchor: 'start', size: 13, color: 'var(--bm-fg-muted)' });
+      plot.text(0.8, 0.3, 'θ', { anchor: 'start', size: 12, color: 'var(--bm-fg-muted)' });
     }
 
     const phi = flux(B_FIELD, useTheta);
-    readPhi.node?.set(phi.toFixed(3));
-    readCos.node?.set(Math.cos(useTheta).toFixed(3));
+    readPhi.node?.set(phi.toFixed(2));
+    readCos.node?.set(Math.cos(useTheta).toFixed(2));
 
     // 第三幕：右下角摆一条 Φ(θ) 曲线，并标当前点
     if (t >= bA1) {
@@ -145,7 +145,7 @@ export function createViz() {
     // 磁铁：随 d 从远处靠近线圈
     const mx = cx - 1.05 - d * 0.62;
     plot.rect(mx - 1.0, -0.42, 1.0, 0.84, { fill: 'var(--bm-chart-fill)', rx: 3 });
-    plot.text(mx - 0.5, 0.06, 'N', { anchor: 'middle', size: 15, color: 'var(--bm-fg-strong)' });
+    plot.text(mx - 0.5, 0.06, 'N', { anchor: 'middle', size: 14, color: 'var(--bm-fg-strong)' });
     plot.text(mx - 0.5, -0.22, 'S', { anchor: 'middle', size: 12, color: 'var(--bm-fg-muted)' });
 
     // 磁感线：从磁铁指向线圈，强度随 d 增大（蓝色深浅）
@@ -190,9 +190,9 @@ export function createViz() {
       });
     }
 
-    readB.node?.set(B.toFixed(3));
-    readPhiB.node?.set(flux(B, 0).toFixed(3));
-    readE.node?.set(e.toFixed(3));
+    readB.node?.set(B.toFixed(2));
+    readPhiB.node?.set(flux(B, 0).toFixed(2));
+    readE.node?.set(e.toFixed(2));
     readDir.node?.set(!moving ? '静止' : dir > 0 ? '同向' : '反向');
   };
 
@@ -226,7 +226,7 @@ export function createViz() {
         });
         readPhi.node = readout(host, { label: '磁通量 Φ' });
         readCos.node = readout(host, { label: 'cos θ' });
-        hint(host, '线圈侧对磁场时 $\\theta=90°$，没有磁感线穿过，$\\Phi=0$。');
+        hint(host, '拖夹角 θ，让线圈侧对磁场，看磁通 Φ 读数降到零。');
         card(host, {
           title: '磁通量',
           body: '只看穿过线圈的那部分磁场。',
@@ -241,7 +241,7 @@ export function createViz() {
       seconds: [...TIMER_B],
       captions: [
         '磁铁在线圈外，磁通稳定，没有感应电流。',
-        '靠近时磁通增大：' + '感应电流反向，阻碍增大。',
+        '靠近时磁通增大，感应电流反向阻碍它。',
         '拉开磁铁，磁通减小，感应电流方向跟着翻转。',
       ],
       columns: 1,
@@ -266,7 +266,7 @@ export function createViz() {
         readPhiB.node = readout(host, { label: '磁通 Φ' });
         readE.node = readout(host, { label: '电动势 ε' });
         readDir.node = readout(host, { label: '感应场方向' });
-        hint(host, '暖色箭头是感应电流：增大则反抗、减小则补偿。');
+        hint(host, '拖磁铁距离 d，看暖色箭头何时翻转。');
         card(host, {
           title: 'Faraday + 楞次',
           body: '负号表示感应电动势总反抗磁通的变化。',

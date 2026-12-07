@@ -43,7 +43,6 @@ export function createViz() {
   let lastBasicT = 0;
   let readTruth: ReturnType<typeof readout> | null = null;
   let readEst: ReturnType<typeof readout> | null = null;
-  let readMoment: ReturnType<typeof readout> | null = null;
   let sliderN: ReturnType<typeof slider> | null = null;
 
   /** 四种例子的参数与估计，全部返回「总体矩 = 样本矩」的两个数 */
@@ -89,16 +88,16 @@ export function createViz() {
 
     // 左边：总体矩（真值）—— 一条蓝色的满格
     p.rect(0.08, 0.3, 0.28, 0.32, { fill: 'var(--bm-chart-fill)', rx: 8 });
-    p.text(0.22, 0.72, '总体矩', { anchor: 'middle', size: 13, color: 'var(--bm-fg-default)' });
-    p.text(0.22, 0.46, theoryMoment.toFixed(2), { anchor: 'middle', size: 22, color: 'var(--bm-fg-strong)' });
+    p.text(0.22, 0.72, '总体矩', { anchor: 'middle', size: 12, color: 'var(--bm-fg-default)' });
+    p.text(0.22, 0.46, theoryMoment.toFixed(2), { anchor: 'middle', size: 14, color: 'var(--bm-fg-strong)' });
 
     // 中间：等号
-    p.text(0.5, 0.48, '=', { anchor: 'middle', size: 32, color: 'var(--bm-fg-muted)' });
+    p.text(0.5, 0.48, '=', { anchor: 'middle', size: 14, color: 'var(--bm-fg-muted)' });
 
     // 右边：样本矩（由样本算出）—— 用虚线轮廓表示「观测到的数」
     p.rect(0.76, 0.3, 0.28, 0.32, { fill: 'var(--bm-chart-area)', rx: 8 });
-    p.text(0.9, 0.72, '样本矩', { anchor: 'middle', size: 13, color: 'var(--bm-fg-default)' });
-    p.text(0.9, 0.46, sampleMoment.toFixed(2), { anchor: 'middle', size: 22, color: 'var(--bm-fg-strong)' });
+    p.text(0.9, 0.72, '样本矩', { anchor: 'middle', size: 12, color: 'var(--bm-fg-default)' });
+    p.text(0.9, 0.46, sampleMoment.toFixed(2), { anchor: 'middle', size: 14, color: 'var(--bm-fg-strong)' });
 
     // 反解箭头
     p.segment([0.28, 0.18], [0.84, 0.18], {
@@ -118,7 +117,6 @@ export function createViz() {
 
     readTruth?.set(theta.toFixed(3));
     readEst?.set(estimate.toFixed(3));
-    readMoment?.set(moment);
     sliderN?.set(nBasic);
     void t;
   };
@@ -231,7 +229,7 @@ export function createViz() {
       intro: '总体矩里藏着 θ，可我们只有样本 —— 那就把样本矩代进去。',
       seconds: [3.0, 4.4, 3.4],
       captions: [
-        '总体矩是参数的函数，比如 $E[X]=\\theta/2$。',
+        '总体矩是参数的函数：参数 θ 决定 $E[X]$、$E[X^2]$ 等。',
         '令总体矩等于样本矩，就得到一个关于 $\\theta$ 的方程。',
         '反解这个方程得到 $\\hat\\theta$；$n$ 越大，估得越准。',
       ],
@@ -249,7 +247,6 @@ export function createViz() {
       mountPanel(host) {
         readTruth = readout(host, { label: '真值 θ', value: '—' });
         readEst = readout(host, { label: '矩估计 θ̂', value: '—' });
-        readMoment = readout(host, { label: '当前矩方程', value: '—' });
 
         // 用四个按钮切换例子（button 而非 div，符合无障碍要求）
         const bar = document.createElement('div');
@@ -300,7 +297,7 @@ export function createViz() {
             drawBasic(lastBasicT);
           },
         });
-        hint(host, '样本矩 $A_k=\\frac1n\\sum X_i^k$ 能算，总体矩 $\\mu_k(\\theta)$ 含参数。');
+        hint(host, '拖 $n$ 或换例子，看样本矩 $A_k$ 贴向含参数的总体矩 $\\mu_k(\\theta)$。');
         card(host, {
           title: '矩估计',
           body: '令 $\\mu_k(\\theta)=A_k$，反解即得 $\\hat\\theta$。',
@@ -349,7 +346,7 @@ export function createViz() {
             drawGamma(lastGammaT);
           },
         });
-        hint(host, '真值 $\\alpha=2,\\beta=3$；$\\alpha$ 的估计无偏，$\\beta=A_1/\\hat\\alpha$ 略偏低。');
+        hint(host, '拖 $n$，看零点 $\\hat\\alpha$ 贴向真值 α=2，直方图收窄。');
         card(host, {
           title: '消元反解',
           formula: '\\hat\\alpha=\\frac{A_1^2}{A_2-A_1^2},\\quad \\hat\\beta=\\frac{A_1}{\\hat\\alpha}',
@@ -366,4 +363,3 @@ export function createViz() {
     },
   );
 }
-

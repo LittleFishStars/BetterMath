@@ -113,7 +113,7 @@ export function createViz() {
     dst.axes({ grid: false, arrows: false, xTicks: 4, yTicks: 3 });
     drawGrid(dst, m, 1, 'var(--bm-chart-line)');
     drawCorners(dst, INITIAL, p, index === 2);
-    timedRead?.set(`det H = ${determinant(m).toFixed(3)}`);
+    timedRead?.set(`det H ≈ ${determinant(m).toFixed(2)}`);
   }
 
   // ── 第二节：拖四个像点 ──────────────────────────────────
@@ -142,7 +142,7 @@ export function createViz() {
     if (m) drawGrid(dst, m, 1, 'var(--bm-chart-line)');
     drawCorners(dst, quad, 1, true);
 
-    liveRead?.set(m ? `det H = ${determinant(m).toFixed(3)}` : '映射退化');
+    liveRead?.set(m ? `det H ≈ ${determinant(m).toFixed(2)}` : '映射退化');
     if (liveBadge) {
       liveBadge.textContent = good ? '四点一般位置：映射唯一' : '三点共线：退化';
       liveBadge.className = good ? 'kit-badge kit-badge--accent' : 'kit-badge kit-badge--warm';

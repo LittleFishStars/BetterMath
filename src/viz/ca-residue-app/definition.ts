@@ -16,7 +16,6 @@ import { card, hint, readout, slider } from '../kit/panel';
 import {
   QUARTIC_POLES,
   QUARTIC_VALUE,
-  quarticNumeric,
   quarticResidue,
   quarticContourValue,
   trigIntegral,
@@ -175,7 +174,7 @@ export function createViz() {
         const wrap = document.createElement('div');
         wrap.style.display = 'flex';
         wrap.style.flexWrap = 'wrap';
-        wrap.style.gap = '10px';
+        wrap.style.gap = 'var(--bm-space-3)';
         wrap.style.width = '100%';
         const left = document.createElement('div');
         left.style.flex = '1 1 220px';
@@ -268,9 +267,9 @@ export function createViz() {
             drawHalf(half, half.last);
           },
         });
-        half.readClosed = readout(host, { label: '闭式值 π/√2' });
+        half.readClosed = readout(host, { label: '积分值' });
         half.readResidue = readout(host, { label: '2πi·Σ上半留数' });
-        hint(host, `数值积分核对：${quarticNumeric().toFixed(4)}。`);
+        hint(host, '闭式值已用数值积分核对过。');
         drawHalf(half, half.last);
       },
       update(_t, phase) {

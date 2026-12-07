@@ -68,7 +68,7 @@ export function createViz() {
       color: 'var(--bm-chart-line)',
       width: 2.6,
     });
-    p.text(2.35, 0.9, 'F(x)', { anchor: 'start', size: 13, color: 'var(--bm-chart-line)' });
+    p.text(2.35, 0.9, 'F(x)', { anchor: 'start', size: 12, color: 'var(--bm-chart-line)' });
 
     // 经验分布：一架 0→1 的阶梯，每级 1/n
     const pts: Array<readonly [number, number]> = [];
@@ -117,7 +117,7 @@ export function createViz() {
     readN?.set(String(n));
     readK?.set(`k = ${k}`);
     readXk?.set(xk.toFixed(3));
-    readGap?.set(ks.toFixed(4));
+    readGap?.set(ks.toFixed(3));
     sliderN?.set(n);
   };
 
@@ -166,7 +166,7 @@ export function createViz() {
       color: 'var(--bm-fg-muted)',
     });
 
-    readD?.set(last.d.toFixed(4));
+    readD?.set(last.d.toFixed(3));
     readScale?.set(expectedDistanceScale(1000).toFixed(4));
     void t;
   };
@@ -209,7 +209,7 @@ export function createViz() {
             drawStep(lastStepT);
           },
         });
-        hint(host, '阶梯是右连续的：$F_n(x)=\\frac1n\\sum \\mathbf{1}\\{X_i\\le x\\}$。');
+        hint(host, '拖 $n$，看台阶变细、贴住 $F(x)$；高亮 $X_{(k)}$ 是第 k 级台阶的起点。');
         card(host, {
           title: '经验分布函数',
           formula: 'F_n(x)=\\frac{1}{n}\\sum_{i=1}^{n}\\mathbf{1}\\{X_i\\le x\\}',
@@ -249,7 +249,7 @@ export function createViz() {
         readD = readout(host, { label: 'D₁₀₀₀', value: '—' });
         readScale = readout(host, { label: '理论参考值 √(ln ln n ⁄ 2n)', value: '—' });
         drawConverge(0);
-        hint(host, '$D_n=\\sup_x|F_n(x)-F(x)|$，最大值一定落在某个样本点上。');
+        hint(host, '拖 $n$，看 $D_n$ 一路下降、贴合虚线 $\\sqrt{\\ln\\ln n/2n}$。');
         card(host, {
           title: '收敛速度',
           formula: 'D_n\\approx\\sqrt{\\tfrac{\\ln\\ln n}{2n}}\\to 0',
@@ -265,4 +265,3 @@ export function createViz() {
     },
   );
 }
-

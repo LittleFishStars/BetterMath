@@ -111,15 +111,15 @@ export function createViz() {
     root.replaceChildren();
 
     const tableAlpha = index === 0 ? smoothstep(0, 0.35, local) : 0.55;
-    txt(root, 36, 42, 'σ 把每个数送到哪里？', 22, 'var(--bm-fg-default)', 'start', tableAlpha);
+    txt(root, 36, 42, 'σ 把每个数送到哪里？', 20, 'var(--bm-fg-default)', 'start', tableAlpha);
     for (let i = 0; i < 5; i += 1) {
       const x = 118 + i * 112;
       const hot = (index === 1 && i < 3) || (index === 2 && i >= 3);
       const fill = hot ? 'var(--bm-brand-a18)' : 'var(--bm-brand-a05)';
       root.append(el('rect', { x: x - 27, y: 62, width: 54, height: 48, rx: 14, fill, opacity: tableAlpha }));
       root.append(el('rect', { x: x - 27, y: 126, width: 54, height: 48, rx: 14, fill, opacity: tableAlpha }));
-      txt(root, x, 94, String(i + 1), 22, 'var(--bm-fg-strong)', 'middle', tableAlpha);
-      txt(root, x, 158, String(SIGMA[i] ?? 0), 22, 'var(--bm-fg-strong)', 'middle', tableAlpha);
+      txt(root, x, 94, String(i + 1), 20, 'var(--bm-fg-strong)', 'middle', tableAlpha);
+      txt(root, x, 158, String(SIGMA[i] ?? 0), 20, 'var(--bm-fg-strong)', 'middle', tableAlpha);
       if (tableAlpha > 0.1) {
         const path = el('path', {
           d: `M ${x} 114 C ${x} 118, ${x} 122, ${x} 126`,
@@ -142,7 +142,7 @@ export function createViz() {
         [506, 292],
       ];
       if (index === 1) {
-        txt(root, 36, 218, '从 1 出发：1 → 2 → 3 → 1', 19, 'var(--bm-fg-muted)', 'start', a1);
+        txt(root, 36, 218, '从 1 出发：1 → 2 → 3 → 1', 14, 'var(--bm-fg-muted)', 'start', a1);
         dot(root, p[0]?.[0] ?? 0, p[0]?.[1] ?? 0, '1', a1);
         dot(root, p[1]?.[0] ?? 0, p[1]?.[1] ?? 0, '2', a2);
         dot(root, p[2]?.[0] ?? 0, p[2]?.[1] ?? 0, '3', a3);
@@ -165,7 +165,7 @@ export function createViz() {
         ];
         const q1 = smoothstep(0.04, 0.34, local);
         const q2 = smoothstep(0.32, 0.68, local);
-        txt(root, 36, 218, '剩下 4 与 5 互换，再成一个轮换', 19, 'var(--bm-fg-muted)', 'start', q1);
+        txt(root, 36, 218, '剩下 4 与 5 互换，再成一个轮换', 14, 'var(--bm-fg-muted)', 'start', q1);
         dot(root, b[0]?.[0] ?? 0, b[0]?.[1] ?? 0, '4', q1);
         dot(root, b[1]?.[0] ?? 0, b[1]?.[1] ?? 0, '5', q2);
         edge(root, b[0]?.[0] ?? 0, b[0]?.[1] ?? 0, b[1]?.[0] ?? 0, b[1]?.[1] ?? 0, 'var(--bm-accent)', q2);
@@ -188,8 +188,8 @@ export function createViz() {
           opacity: a,
         }),
       );
-      txt(root, 360, 300, `σ = ${cycleText(CYCLES)}`, 30, 'var(--bm-accent)', 'middle', a);
-      txt(root, 360, 338, '不相交轮换，顺序无关，分解唯一', 17, 'var(--bm-fg-muted)', 'middle', a);
+      txt(root, 360, 300, `σ = ${cycleText(CYCLES)}`, 28, 'var(--bm-accent)', 'middle', a);
+      txt(root, 360, 338, '不相交轮换，顺序无关，分解唯一', 14, 'var(--bm-fg-muted)', 'middle', a);
     }
   };
 
@@ -211,8 +211,8 @@ export function createViz() {
     const s = sign(p);
 
     txt(root, 40, 46, '一个置换，可以写成好几种对换的乘积', 20, 'var(--bm-fg-default)', 'start');
-    txt(root, 40, 96, `轮换分解　${cycleText(c)}`, 24, 'var(--bm-accent)', 'start');
-    txt(root, 40, 152, alt ? '第二种拆法' : '第一种拆法', 16, 'var(--bm-fg-muted)', 'start');
+    txt(root, 40, 96, `轮换分解　${cycleText(c)}`, 20, 'var(--bm-accent)', 'start');
+    txt(root, 40, 152, alt ? '第二种拆法' : '第一种拆法', 14, 'var(--bm-fg-muted)', 'start');
     const perRow = 4;
     ts.forEach((item, i) => {
       const x = 52 + (i % perRow) * 158;
@@ -227,7 +227,7 @@ export function createViz() {
           fill: 'var(--bm-brand-a05)',
         }),
       );
-      txt(root, x + 66, y + 39, `(${item[0]} ${item[1]})`, 24, 'var(--bm-fg-strong)');
+      txt(root, x + 66, y + 39, `(${item[0]} ${item[1]})`, 20, 'var(--bm-fg-strong)');
     });
     root.append(
       el('rect', {
@@ -244,7 +244,7 @@ export function createViz() {
       360,
       389,
       `${transText(ts)}　共 ${ts.length} 个对换　→　${s === 1 ? '偶置换' : '奇置换'}`,
-      19,
+      14,
       'var(--bm-fg-strong)',
     );
     parityRead?.set(s === 1 ? '偶  +1' : '奇  −1');
@@ -257,7 +257,7 @@ export function createViz() {
       intro: '两行写法只告诉你每个数去哪，结构藏在箭头里。',
       seconds: SECONDS,
       captions: [
-        '两行写法看得见去向，却看不出结构。',
+        '这是置换 σ 的两行写法：只看出每个数去哪，看不出结构。',
         '从 1 追下去：$1\\to2\\to3\\to1$，首尾接成一个轮换。',
         '剩下的 $4$ 与 $5$ 互换，再成一个轮换。',
         '$\\sigma=(1\\,2\\,3)(4\\,5)$：不相交轮换唯一，顺序不计。',
@@ -280,7 +280,7 @@ export function createViz() {
           body: '从任意元素出发反复作用，回到起点就得到一个轮换；不相交的轮换彼此独立。',
           formula: '\\sigma=(1\\,2\\,3)(4\\,5)',
         });
-        hint(host, '不动点在轮换分解里通常省略不写。');
+        hint(host, '看箭头首尾相接处，就是一条轮换；不动点通常省略。');
       },
       update(t) {
         drawDecomposition(t);
@@ -328,7 +328,7 @@ export function createViz() {
         });
         parityRead = readout(host, { label: '奇偶' });
         countRead = readout(host, { label: '对换个数' });
-        hint(host, '点开关切换拆法，拖动滑杆换置换：偶数个对换的全体构成 $A_n$。');
+        hint(host, '点开关换拆法，拖滑杆换置换，看对换个数的奇偶变不变。');
         drawParity();
       },
     },

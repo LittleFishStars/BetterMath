@@ -18,8 +18,8 @@ export interface OneForm {
   b: number;
 }
 
-/** 主角：ω = dx + 0.65 dy */
-export const OMEGA: OneForm = { a: 1, b: 0.65 };
+/** 主角：ω = dx + 0.5 dy */
+export const OMEGA: OneForm = { a: 1, b: 0.5 };
 
 /** 余向量的模长 */
 export const formNorm = (f: OneForm): number => Math.hypot(f.a, f.b);
