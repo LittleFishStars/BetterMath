@@ -4,6 +4,6 @@ export const meta: VizMeta = {
   chapter: 'differential-geometry',
   title: '活动标架法与曲面论',
   description: '把曲面局部几何编码进活动标架的运动方程',
-  group: '活动标架与结构方程',
+  group: '第三章 活动标架与结构方程',
   order: 11,
 };

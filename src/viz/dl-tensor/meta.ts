@@ -4,6 +4,6 @@ export const meta: VizMeta = {
   chapter: 'differential-geometry',
   title: '张量与张量场',
   description: '椭圆不动，分量随坐标轴一起转',
-  group: '张量与外代数',
+  group: '第五章 张量与外代数',
   order: 17,
 };

@@ -4,6 +4,6 @@ export const meta: VizMeta = {
   chapter: 'differential-geometry',
   title: 'Levi-Civita 联络',
   description: '两条条件钉死 Γ；联络非零不等于空间弯曲',
-  group: '联络与曲率',
+  group: '第七章 联络与曲率',
   order: 25,
 };

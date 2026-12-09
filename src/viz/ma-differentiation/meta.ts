@@ -5,5 +5,5 @@ export const meta: VizMeta = {
   title: '求导法则',
   description: '两层放大倍数相乘；反函数的斜率互为倒数',
   group: '第五章 导数与微分',
-  order: 13,
+  order: 502,
 };
