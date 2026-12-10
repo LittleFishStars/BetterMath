@@ -92,7 +92,7 @@ function interactiveSection() {
     title: '五个联结词',
     intro: '真值决定命题 — 每个命题要么真、要么假。',
     seconds: [],
-    captions: ['点选一行，五个联结词同时亮出该组合的真假。'],
+    captions: ['点表上任一行，看该行五个联结词列的真假。比如第 3 行：p 真、q 假 —— 只有 p→q 是假，其余四个全真。'],
     columns: 1,
     mountFigure(host) {
       const svg = el('svg', { viewBox: `0 0 ${W} 320`, role: 'img', 'aria-label': '五个命题联结词的真值表' });
@@ -119,7 +119,7 @@ function interactiveSection() {
       draw();
     },
     mountPanel(host) {
-      hint(host, '点表上任一行，切换 A、B 的取值组合。');
+      hint(host, '点表上任一行，切换 A、B 的取值组合。盯住 p→q 那列：只有 p 真、q 假那行它才亮暖色。');
       card(host, {
         title: '口诀',
         body: '“且”全真才真；“或”一真即真；“蕴涵”只有前真后假才假。',
@@ -174,9 +174,9 @@ function implicationSection() {
     intro: 'p → q 的 4 种取值里，哪一行是假？',
     seconds: [1.8, 2.6, 3.2],
     captions: [
-      'p→q 只在 p 真、q 假时取假，其余恒真。',
-      '关键：p 假时，蕴涵一律为真，不看 q。',
-      '“p→q 为假”≡ “p 真且 ¬q”，其余全真。',
+      'p→q 只有 p 真、q 假时才假（第 3 行暖色标出），其余三行全真。',
+      '第 1、2 行：p 假时蕴涵一律为真，不看 q 是真是假。',
+      '四行看完：p→q 为假只对应「p 真且 ¬q」这一行，其余三行全真。',
     ],
     pauseAtSegments: [2],
     columns: 1,

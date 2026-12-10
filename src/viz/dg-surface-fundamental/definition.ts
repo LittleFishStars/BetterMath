@@ -195,11 +195,11 @@ export function createViz() {
   return lesson(
     {
       title: '同一张纸，不同的弯法',
-      intro: '把纸卷成筒，长度、角度都没变 —— 第一基本形式一模一样。变的只有第二基本形式。',
+      intro: '卷纸不改长度角度，$II$ 怎么变？',
       seconds: [4.0, 4.4],
       captions: [
-        '一张纸被卷成圆筒：每一格都弯了，可边长还是 1，$I$ 一点没变。',
-        '同一张 $I$：配上 $II=0$ 是平面，配上 $II=k_1\\,du^{2}$ 是圆筒。',
+        '纸卷成筒：边长仍为 1，$I=du^{2}+dv^{2}$ 没变。',
+        '$I$ 相同：$II=0$ 是平面，$II=k_1\\,du^{2}$ 是圆筒。',
       ],
       pauseAtSegments: [0],
       columns: 1,
@@ -228,8 +228,8 @@ export function createViz() {
     },
     {
       title: '两张表能不能配得上',
-      intro: '固定 $I=du^{2}+dv^{2}$，只让 $II=k_1du^{2}+k_2dv^{2}$ 变：大多数组合拼不出曲面。',
-      captions: ['两张表要拼成曲面：此特例里须有 $k_1k_2=0$，两条积分路径才合得上。'],
+      intro: '$II=k_1du^{2}+k_2dv^{2}$ 都能拼成曲面吗？',
+      captions: ['拖 $k_1,k_2$：须 $k_1k_2=0$，两条路径才接上。'],
       columns: 1,
       mountFigure(host) {
         const built = stageOf(host, '从同一点出发的两条积分路径与它们的缺口', 0.5);
@@ -275,9 +275,9 @@ export function createViz() {
     },
     {
       title: '定理说的是什么',
-      intro: '两张表 + 一组可积性方程 = 一片曲面，而且是唯一的一片。',
+      intro: '两张表凭什么定出唯一的曲面？',
       seconds: [4.2],
-      captions: ['满足 Gauss-Codazzi，就能积分出来；出来的曲面差一个刚体运动是同一个。'],
+      captions: ['满足 Gauss-Codazzi 才可积；曲面唯一，差一个刚体运动。'],
       columns: 0,
       mountFigure(host) {
         const built = stageOf(host, '可展曲面族：平面到圆筒的连续弯折', 0.44);

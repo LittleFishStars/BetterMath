@@ -167,7 +167,7 @@ export function createViz() {
   return lesson({
     title: '空间几何体与三视图',
     intro: '转一转左边的长方体，对照右边的三视图读出长、宽、高。',
-    captions: ['拖 $a$、$b$、$h$：三视图跟着变，体积永远是 $V=Sh$。'],
+    captions: ['拖 $a$、$b$、$h$ 时，盯住三视图的虚线：主视图只随长和高变，俯视图只随长和宽变，侧视图只随宽和高变。底面涂蓝是底面积 $S$，竖直箭头是高 $h$，体积永远是 $V=Sh$。'],
     columns: 1,
 
     mountFigure(host) {
@@ -235,7 +235,7 @@ export function createViz() {
       readS.node = readout(host, { label: '底面积 S' });
       readV.node = readout(host, { label: '体积 V' });
       readA.node = readout(host, { label: '表面积 A' });
-      hint(host, '主视图看 $a$ 与 $h$，俯视图看 $a$ 与 $b$，侧视图看 $b$ 与 $h$。');
+      hint(host, '主视图看 $a$ 与 $h$，俯视图看 $a$ 与 $b$，侧视图看 $b$ 与 $h$。拖动时盯着对应虚线有没有跟着移动。');
       card(host, {
         title: '体积 = 底面积 × 高',
         body: '$V=S_{底}\\cdot h$；长方体表面积 $S_{表}=2(ab+ah+bh)$。',

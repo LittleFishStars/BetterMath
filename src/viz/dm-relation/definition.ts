@@ -135,7 +135,7 @@ function matrixSection() {
     title: '点格子编辑关系',
     intro: '补最少几条边，一个关系就能变成自反 / 对称 / 传递。',
     seconds: [],
-    captions: ['点矩阵格子，看闭包即时变化。'],
+    captions: ['点左边 3×3 矩阵的格子切换关系边。盯住对角线三格：全亮才自反；右下半与左上半对称才对称；右边三个闭包小矩阵告诉你各补了哪些边。'],
     columns: 1,
     mountFigure(host) {
       const svg = el('svg', { viewBox: `0 0 ${W} 560`, role: 'img', 'aria-label': '关系的邻接矩阵与闭包' });
@@ -162,7 +162,7 @@ function matrixSection() {
       draw();
     },
     mountPanel(host) {
-      hint(host, '点矩阵格子切换关系边，看三个闭包。');
+      hint(host, '点格子切换边。盯住对角线三格是否全亮（自反），再对比下方三个闭包矩阵补了什么。');
       card(host, {
         title: '三种闭包',
         body: '自反：补满对角线；对称：补上反向边；传递：补上多步可达边。',
@@ -246,9 +246,9 @@ function transitiveSection() {
     intro: '一次走一步，直到不再产生新边——就是传递闭包。',
     seconds: [2.4, 3.0, 3.4],
     captions: [
-      '原关系 R 只有三条边。',
-      'R² 里两步可达出现新边，补进去。',
-      '再走一步没有新边：I ∪ R ∪ R² 就是传递闭包。',
+      '原关系 R：1→2、2→3、3→1 三条边，对角线全空。',
+      '走两步：1→3、2→1、3→2 出现新边，补进矩阵。',
+      '再走没有新边：对角线补满，I∪R∪R² 就是传递闭包。',
     ],
     pauseAtSegments: [1, 2],
     columns: 1,

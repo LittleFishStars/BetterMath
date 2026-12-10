@@ -291,12 +291,12 @@ export function createViz() {
   return lesson(
     {
       title: '切平面看不出弯曲',
-      intro: '同一个点，切平面是唯一的；可曲面往哪边弯、弯多少，第一基本形式一个字也说不出。',
+      intro: '切平面一样，$II$ 为何还能量弯曲？',
       seconds: [3.4, 4.4, 5.4],
       captions: [
-        '先把曲面压到切平面上：一阶近似里，它是平的。',
-        '用过 $P$ 的法平面切一刀，截线的曲率就是法曲率 $k_n$。',
-        '法平面转一圈：同一个点，不同方向的法截线弯得不一样。',
+        '一阶近似把曲面压平：切平面看不出弯曲。',
+        '过 $P$ 的法平面切一刀，截线曲率就是 $k_n$。',
+        '法平面转一圈：虚线密切圆变，$k_n$ 跟着变。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -328,9 +328,8 @@ export function createViz() {
     },
     {
       title: '把它交给读者：变号的弯曲',
-      intro:
-        '顶点处 $I=du^{2}+dv^{2}$、$II=a\\,du^{2}+b\\,dv^{2}$，法曲率就是 $a\\cos^{2}\\varphi+b\\sin^{2}\\varphi$。',
-      captions: ['把 $b$ 拖到负数：法截线翻到切平面另一侧，$k_n$ 也跟着变号。'],
+      intro: '$I=du^2+dv^2$、$II=a du^2+b dv^2$，$k_n$？',
+      captions: ['$k_n=a\\cos^{2}\\varphi+b\\sin^{2}\\varphi$。'],
       columns: 1,
       mountFigure(host) {
         const built = stageOf(host, '顶点处的法截线与密切圆，随形状参数变化', 0.5);
@@ -388,9 +387,9 @@ export function createViz() {
     },
     {
       title: '一句话收住',
-      intro: '两个基本形式分工明确：一个管长度，一个管弯曲。',
+      intro: '两种形式各管什么？',
       seconds: [4.0],
-      captions: ['$k_n=II/I$：方向变了、截线变了，但这两个形式没变。'],
+      captions: ['$k_n=II/I$：$I$ 量长度、$II$ 量弯曲。'],
       columns: 0,
       mountFigure(host) {
         const built = stageOf(host, '同一点处一串不同方向的法截线', 0.44);

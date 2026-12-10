@@ -239,7 +239,7 @@ export function createViz() {
     {
       title: '方程变成方程组',
       intro:
-        '二阶方程 $y\'\'+3y\'+2y=0$ 令 $x_1=y$、$x_2=y\'$ 就成了一阶方程组 $x\'=Ax$，$A=\\begin{pmatrix}0&1\\\\-2&-3\\end{pmatrix}$。',
+        '二阶方程只能一个解一个解地求；拆成两个一阶方程，解就能写成一个矩阵指数 —— 它怎么算？',
       seconds: [3.2, 5.0, 3.0],
       captions: [
         '实线是 $e^{At}x_0$，虚线是直接解方程 —— 两条轨道完全重合。',
@@ -300,7 +300,7 @@ export function createViz() {
     {
       title: '矩阵指数是级数',
       intro:
-        '取旋转生成元 $A=\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$。$e^{At}=I+At+\\frac{(At)^2}{2!}+\\cdots$，每加一项都更靠近旋转矩阵。',
+        '$e^{At}$ 只是一串幂级数的和。加到第几项，才够准？',
       seconds: [3.0, 5.4, 3.0],
       captions: [
         '只取 $I$：单位阵，什么也没转。',
@@ -347,7 +347,7 @@ export function createViz() {
     },
     {
       title: '特征值决定形态',
-      intro: '换一个矩阵，$e^{At}$ 的样子就换一种：鞍点、节点、中心、焦点，只看特征值落在哪儿。',
+      intro: '同样解得出，有的散、有的收、有的绕圈。差别只藏在特征值里 —— 在哪儿？',
       seconds: [2.4, 2.4, 2.4, 2.4],
       captions: [
         '实特征值异号：一个方向放大、一个方向收缩 —— 鞍点。',

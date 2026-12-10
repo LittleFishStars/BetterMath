@@ -739,12 +739,11 @@ export function createViz() {
   return lesson(
     {
       title: '坐标卡：把形式拉回欧氏空间',
-      intro:
-        '流形上的区域本身没有坐标，形式没法直接积分。取一张坐标卡把形式拉回标准区域，积分就变成普通的多重积分。',
+      intro: '流形上没有坐标，怎么给 $\\omega$ 积分？',
       seconds: SEGMENT_SECONDS_A,
       captions: [
-        '左边的 $D$ 是标准区域，右边的 $M=\\varphi(D)$ 是流形上的区域：它自己没有坐标。',
-        '坐标卡 $\\varphi$ 把网格一起拉过去，形式也跟着拉回：$\\varphi^{*}\\omega=J\\,du\\wedge dv$；切得越细，越贴住 $5/4$。',
+        '左边 $D$ 是标准区域（普通重积分），右边 $M$ 无坐标。',
+        '$\\varphi^*\\omega=Jdu\\wedge dv$；逼近 $5/4$。',
       ],
       pauseAtSegments: [0, 1],
       columns: 1,
@@ -840,12 +839,11 @@ export function createViz() {
     },
     {
       title: '定向决定符号',
-      intro:
-        '在平面上取具体的 $\\omega=x^2\\,dy-y^2\\,dx$：沿边界积分一次，在区域上积分 $d\\omega$ 一次，两条路给出同一个数。',
+      intro: '边界与区域两条路，为何给出同一个数？',
       seconds: SEGMENT_SECONDS_B,
       captions: [
-        '逐边看：底 $0$、右 $+1$、顶 $+1$、左 $0$，加起来是 $+2$；区域上的 $d\\omega$ 也是 $+2$。',
-        '把有序对 $(\\partial x,\\partial y)$ 交换一下，定向翻转：两个数同时变号，绝对值不变。',
+        '$\\omega=x^{2}\\,dy-y^{2}\\,dx$：边界积分 $+2$。',
+        '区域上 $d\\omega=+2$；交换有序对，两数同时变号。',
       ],
       pauseAtSegments: [0, 1],
       columns: 1,

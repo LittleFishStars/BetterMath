@@ -150,6 +150,16 @@ export function createViz() {
         '拖起点 $x_0$：切线仍能很快把点送回根附近。',
       ],
       pauseAtSegments: [0],
+      // 先看 x0=2 的切线把交点送到 1.5，再问：再切一次会更近吗？下一幕回答。
+      checkpoints: [
+        {
+          atSegment: 0,
+          prompt: '切线交 $x$ 轴得到的 $x_1=1.5$，比起点 $2$ 离根更近吗？',
+          options: ['更近了', '更远了', '刚好一样'],
+          answer: 0,
+          explain: '$\\sqrt2\\approx1.414$：$|2-\\sqrt2|\\approx0.586$，$|1.5-\\sqrt2|\\approx0.086$ —— 一步就近了近七倍。',
+        },
+      ],
       columns: 1,
       mountFigure(host) {
         plotA = new Plot(host, {

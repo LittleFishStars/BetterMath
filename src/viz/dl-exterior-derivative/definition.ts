@@ -527,13 +527,12 @@ export function createViz() {
   return lesson(
     {
       title: 'd 的坐标公式：梯度垂直于等高线',
-      intro:
-        '把一张地形图交给 d，它吐出每一处的坡度；同一个 d，换一张地图读，坡度数字会变，但「往哪边升」这件事不会变。',
+      intro: '等高线上哪边升得最快？d 给出梯度。',
       seconds: D_SECONDS,
       captions: [
-        '等高线一层层扫过平面：$f=\\tfrac12xy+x+\\tfrac12y$ 的等值线是一族以 $(−1,−2)$ 为心的双曲线。',
-        '在 $P=(1,2)$ 处，$d$ 给出梯度 $(f_x,f_y)=(2,1)$ —— 它垂直于 $f=3$ 那条等高线。',
-        '沿方向 $v$ 走一小步，$df(v)$ 就是 $f$ 的增量率：$df(v)=f_xv_x+f_yv_y$。',
+        '$f=xy/2+x+y/2$ 的等高线扫过平面，以 $(-1,-2)$ 为心。',
+        '在 $P=(1,2)$，梯度 $(f_x,f_y)=(2,1)$ 垂直于等高线。',
+        '沿 $v$ 走一小步：$df(v)=f_xv_x+f_yv_y$ 是增量率。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -593,13 +592,12 @@ export function createViz() {
     },
     {
       title: '换一张坐标卡：d 不变',
-      intro:
-        '同一片曲面，换一张网格去读，坡度的数字全变了；可「沿某个方向升高多少」这个数，谁去读都一样。',
+      intro: '换一张坐标卡，$df(v)$ 还会是同一个数吗？',
       seconds: I_SECONDS,
       captions: [
-        '坐标卡 $B$：$p=x$，$q=y+cx^{2}$。虚线是 $q=\\mathrm{const}$ 的抛物线 —— 网格被掰弯了。',
-        '同一条等高线，$A$ 卡读出 $dy/dx=-2$，$B$ 卡读出 $dq/dp=2c-2$：斜率全在变。',
-        '可 $df(v)$ 在两张卡上算出的是同一个数：$d$ 与坐标无关。',
+        '$p=x,\\ q=y+cx^{2}$：B 卡把网格掰成抛物线。',
+        '同一条等高线：$dy/dx=-2$，$dq/dp=2c-2$，读数在变。',
+        '但 $df(v)$ 两卡相同 —— $d$ 与坐标无关。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -659,13 +657,12 @@ export function createViz() {
     },
     {
       title: 'd² = 0：两次 d 什么也不剩',
-      intro:
-        '1-形式 ω = P dx + Q dy 画成一对箭头：横箭头长 P、竖箭头长 Q。dω 的系数是 Q_x − P_y —— 两个「长度变化率」之差。',
+      intro: '把 $\\omega$ 画成箭头，$d^{2}=0$ 什么时候成立？',
       seconds: S_SECONDS,
       captions: [
-        '一般的 $\\omega=x^{2}y\\,dx+xy^{2}\\,dy$：$Q_x=y^{2}=4$，$P_y=x^{2}=1$，$d\\omega$ 的系数是 $3$。',
-        '换成 $\\omega=df$：$Q_x=f_{yx}=\\tfrac12$，$P_y=f_{xy}=\\tfrac12$ —— 两个变化率一样，差为 $0$。',
-        '绕矩形走一圈：四段积分首尾相接，总和恰为 $0$ —— 这就是 $d^{2}=0$。',
+        '$\\omega=P\\,dx+Q\\,dy$：横 $P$ 竖 $Q$ 的箭头场。',
+        '$d\\omega$ 系数 $Q_x-P_y$；在 $P$ 处为 $3$。',
+        '换成 $df$：$f_{yx}=f_{xy}=1/2$，绕矩形总和 $0$。',
       ],
       pauseAtSegments: [1],
       columns: 1,

@@ -94,7 +94,7 @@ export function createViz() {
   return lesson({
     title: '形状不变，只是挪了',
     intro: '旋转和反射都「刚体」：变换前后，图形的边长、夹角一个都不变。',
-    captions: ['拖动角度、切换旋转/反射，看房子形状如何保持不变。'],
+    captions: ['拖动角度、切换旋转/反射：虚线是原房子，实色是变换后的。边长和夹角两个读数前后不变 —— 这就是正交变换：只挪位置或翻面，形状不动。行列式 +1 是旋转，−1 是反射。'],
     columns: 1,
     mountFigure(host) {
       plot = new Plot(host, {
@@ -149,7 +149,7 @@ export function createViz() {
       readDet = readout(host, { label: 'det Q' });
       readLength = readout(host, { label: '边长（前 → 后）' });
       readAngle = readout(host, { label: '夹角（前 → 后）' });
-      hint(host, '切换旋转 / 反射并拖角度，看边长与夹角前后读数字不变。');
+      hint(host, '切换旋转 / 反射并拖角度，盯住「边长」和「夹角」两行的前后数字 —— 它们应该始终相等。');
       draw();
     },
     update() {

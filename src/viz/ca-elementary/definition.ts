@@ -88,9 +88,9 @@ export function createViz() {
 
   const part1 = {
     title: '指数映射',
-    intro: '$e^z=e^x(\\cos y+i\\sin y)$：实部管伸缩，虚部管转角。',
+    intro: '实部管伸缩、虚部管转角：$e^z$ 怎么卷圆？',
     seconds: [] as const,
-    captions: ['竖直线卷成圆；虚部走过 $2\\pi$，像转满一圈。'],
+    captions: ['$e^z=e^x(\\cos y+i\\sin y)$ 把竖线卷成圆。'],
     columns: 1,
     mountFigure(host: HTMLElement) {
       const [left, right] = panes(host, 'z 平面 · x+iy', 'w = e^z · 像');
@@ -171,9 +171,9 @@ export function createViz() {
 
   const part2 = {
     title: '对数的多值',
-    intro: '$\\log z=\\ln|z|+i(\\operatorname{Arg}z+2\\pi k)$，$k$ 任取整数。',
+    intro: '$k$ 取整数、主值 $k=0$，$\\log z$ 为何还多值？',
     seconds: [] as const,
-    captions: ['主值只取 $k=0$ 那一叶，割线沿负实轴。'],
+    captions: ['$\\log z=\\ln|z|+i(\\arg z+2\\pi k)$，割线负实轴。'],
     columns: 1,
     mountFigure(host: HTMLElement) {
       const [left, right] = panes(host, 'z 平面 · 原像', 'w 平面 · 对数的叶');
@@ -234,9 +234,9 @@ export function createViz() {
 
   const part3 = {
     title: '幂的主值',
-    intro: '$z^a=\\exp(a\\operatorname{Log}z)$，主支用主值对数。',
+    intro: '$z^a$ 的主值用哪个对数？',
     seconds: [] as const,
-    captions: ['指数 $a$ 一变，模与辐角跟着按 $a$ 倍缩放。'],
+    captions: ['$z^a=\\exp(a\\mathrm{Log}z)$ 随 $a$ 缩放模与辐角。'],
     columns: 1,
     mountFigure(host: HTMLElement) {
       const [left, right] = panes(host, 'z 平面 · 底数', 'w = z^a · 主值');

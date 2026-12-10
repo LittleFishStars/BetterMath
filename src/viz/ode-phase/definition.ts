@@ -215,7 +215,7 @@ export function createViz() {
     intro:
       '相平面上每一点都带着一个速度 $Ax$。把 $A$ 当成某个非线性系统在平衡点处的雅可比 —— 这里看到的，就是原点附近真正发生的事。',
     // 无时间轴：由滑杆与拖拽驱动
-    captions: ['拖动画布上的 $x$，或调 $a$、$b$，看平衡点怎样从焦点变成中心。'],
+    captions: ['拖动画布上的 $x$ 看它被矩阵送到哪里，或调 $a$、$b$。焦点 = 轨道绕着收进来；中心 = 轨道闭合成圈；$a$ 穿过 0 时焦点变中心。右图的迹–行列式平面标出当前矩阵的位置。'],
     columns: 1,
     mountFigure(host) {
       plot = new Plot(host, {
@@ -324,7 +324,7 @@ export function createViz() {
 
       hint(
         host,
-        '拖画布上的 $x$，或调 $a$、$b$，看平衡点在焦点与中心之间怎样切换。',
+        '拖画布上的 $x$，盯住蓝色箭头：它的长度就是 $|Ax|$。调 $a$ 过零时看轨道从螺旋收成闭合圈。',
       );
       const note = document.createElement('p');
       note.className = 'kit-hint';

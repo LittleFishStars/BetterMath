@@ -112,7 +112,7 @@ function interactiveSection() {
     title: '点选元素判量词',
     intro: '量词管住域里的每个元素，看 ∀ 与 ∃ 怎么翻转。',
     seconds: [],
-    captions: ['点元素切换 P(x)，∀ 与 ∃ 即时给出判定。'],
+    captions: ['点元素卡切换 P(x)。全真时 ∀ 和 ∃ 都亮；一旦有一个变假，∀x P(x) 立刻塌成假，∃x P(x) 只要还剩一个真就仍然是真。'],
     columns: 1,
     mountFigure(host) {
       const svg = el('svg', { viewBox: `0 0 ${W} 350`, role: 'img', 'aria-label': '一阶量词 ∀ 与 ∃ 的判定' });
@@ -143,7 +143,7 @@ function interactiveSection() {
       draw();
     },
     mountPanel(host) {
-      hint(host, '点任一元素，切换它是否满足 P(x)。');
+      hint(host, '点任一元素卡，看它变假时下面两个判定框怎么翻转 —— ∀ 先塌，∃ 最后倒。');
       card(host, {
         title: '量词含义',
         body: '∀：每个元素都成立；∃：至少一个元素成立。',
@@ -224,9 +224,9 @@ function negationSection() {
     intro: '量词的否定等价关系：¬∀x P(x) ≡ ∃x ¬P(x)。',
     seconds: [2.4, 2.6, 3.2],
     captions: [
-      '¬∀x P(x)：不是所有元素都满足 P。',
-      '∃x ¬P(x)：至少有一个元素不满足 P。',
-      '两者在任何取值下等价，构成量词否定律。',
+      '左边先亮：¬∀x P(x) 说的是「不是所有元素都满足 P」。',
+      '右边跟上：∃x ¬P(x) 说的是「至少有一个元素不满足 P」。',
+      '底部例子：P=(真,真,假,真)，c 不满足 —— 两边都判真，完全等价。',
     ],
     pauseAtSegments: [2],
     columns: 1,

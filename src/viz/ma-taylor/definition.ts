@@ -108,6 +108,16 @@ export function createViz() {
       '拖动阶数 $n$：阶数越高，贴合的范围越宽，误差带越窄。',
     ],
     pauseAtSegments: [2],
+    // 只取一阶时先在原点附近看它准，再问「走远了呢」——下一幕加项会给出答案
+    checkpoints: [
+      {
+        atSegment: 0,
+        prompt: '只取一阶 $x$（过原点的切线），在 $x=3$ 附近还准吗？',
+        options: ['仍然很准', '已经偏得很远', '完全重合'],
+        answer: 1,
+        explain: '切线只在展开点附近贴合；$\\sin 3\\approx0.14$，而一阶只给 $3$ —— 走远了必须加高阶项。',
+      },
+    ],
     columns: 1,
     mountFigure(host) {
       plot = new Plot(host, {

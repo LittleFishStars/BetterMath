@@ -148,11 +148,11 @@ export function createViz() {
   return lesson(
     {
       title: '一族变换，把点推着走',
-      intro: '单参数变换群 $\\varphi_t$ 满足 $\\varphi_0=\\mathrm{id}$ 与 $\\varphi_{s+t}=\\varphi_s\\circ\\varphi_t$。先看旋转群。',
+      intro: '$\\varphi_t$ 把点沿流线推走：群性质是什么？',
       seconds: [4.4, 4.6],
       captions: [
-        '旋转群把每个点沿以原点为心的圆周推着走，一圈正好回到原位。',
-        '先走 $t$ 再走 $s$，等于直接走 $s+t$：这就是群性质。',
+        '旋转群 $\\varphi_0=\\mathrm{id}$：点沿同心圆回到原位。',
+        '先 $t$ 后 $s$ 等于直接走 $s+t$。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -184,8 +184,8 @@ export function createViz() {
     },
     {
       title: '四种群，自己拖',
-      intro: '切换单参数群、拖动 $t$，看流线怎么变；打开向量场看生成元。',
-      captions: ['拖动 $t$ 与滑杆：流线、生成元与群种类同步变化。'],
+      intro: '换一个群，生成元 $X$ 在哪里？',
+      captions: ['拖 $t$、换群、开向量场：箭头即生成元 $X$。'],
       columns: 1,
       mountFigure(host) {
         plotB = new Plot(host, {

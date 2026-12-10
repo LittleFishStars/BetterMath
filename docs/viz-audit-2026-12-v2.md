@@ -47,7 +47,7 @@
 | 导入语 | 中位 **61 字**（P10=29，P90=100，最长 290） |
 | 公式渲染失败 | **0 / 3803** |
 | 无公式页 | 5 页（`dm-functions`、`ma-completeness`、`mv-change`、`mv-differential`、`mv-triple`——它们用 Unicode 上标如 `2h²`，属 AGENTS.md 10.8 允许的简单表达式） |
-| checkpoint 页 | **9 页 / 9 处**（riemann、la-eigen、ma-derivative、dg-geodesic、dm-euler、hs-power、ag-quadric、up-newton、pr-clt） |
+| checkpoint 页 | **12 页 / 12 处**（上述 9 页 + 2026-12-11 补的 `na-newton-raphson`、`pr-lln`、`ma-taylor`） |
 
 ### 幕数分布
 
@@ -243,7 +243,7 @@
 | 单幕时长 | 中位 3.5s（说"不够读"） | 中位 3.5s（说"略紧但可接受"） | v2 考虑了 0.75× 播放 + 幕内淡化的实际停留 |
 | A/B/C 比例 | 1/3 A、1/2 B、1/6 C | **1/2 A、1/3 B、1/8 C** | v2 抽样更深（110 页 vs 80 页），且 v1 把「需要动手玩」的交互页误判为 C |
 | 导入语问题 | 「约 30 页抛术语」 | **17 页 >120 字 + 35 页前 30 字含术语** | v2 量化了长度分布，区分「太长」和「太术语」两个问题 |
-| checkpoint | 未统计 | **9 页 / 9 处，功能正常** | v2 新增统计与实测 |
+| checkpoint | 未统计 | **9 页 / 9 处，功能正常**（后补到 12 页） | v2 新增统计与实测 |
 
 **总体判断**：v1 报告的方向正确（「教材配图不是从零讲懂」），但**低估了站点质量**——公式已全修、无时间轴页被误判、交互页被误判为 C。v2 的结论更准确：这是一个**结构健康、内容扎实、局部有可修瑕疵**的站，不是「一半页看不懂」。
 
@@ -255,3 +255,76 @@
 - `docs/viz-audit/extract-v2.mjs`：抽取脚本（可重跑）
 - `docs/viz-audit/katex-check-v2.mjs`：公式检查脚本（可重跑）
 - 截图：`/tmp/riemann*.png`、`/tmp/conditional.png`、`/tmp/marginal.png`、`/tmp/aa-group.png`、`/tmp/dg-geodesic.png`、`/tmp/na-newton.png`、`/tmp/dm-set.png`、`/tmp/matrix-multiply.png`、`/tmp/pr-clt-cp.png`
+
+---
+
+## 十一、按本报告做的「降低理解难度」修改（2026-12-11）
+
+原则：**降的是第一屏的门槛，不是数学的深度。** 读者定位仍是「学过一点但吃力」的学生，
+不解释基础术语、不简化结论，只把「整章知识点压缩成一段」的导入语改成「一句能读进去的问题」。
+
+### 11.1 P0：17 页超长导入语全部压缩
+
+| 页 | 原（源码字符） | 现（单节最长） | 删掉的内容去了哪 |
+| --- | ---: | ---: | --- |
+| `fa-dual-space` | 248（4 节） | 58 | Hölder 构造→§2 幕 1、Riesz/测度→右栏卡片与 §3 幕 1 |
+| `ode-system` | 112（3 节） | 36 | 矩阵、幂级数→右栏 `formula` 卡片与幕 2 |
+| `ode-variation` | 85（2 节） | 32 | 齐次解/两个待定函数→右栏卡片 |
+| `ode-lyapunov` | 83（2 节） | 40 | $V=x^2+y^2$、Van der Pol 能量→幕 1 与右栏卡片 |
+| `pde-wellposed` | 160 | 39 | 适定三条件→幕 2/3；反向方程→幕 1/2 |
+| `pde-poisson-green` | 135 | 40 | 线性性、点源、等值线→各幕说明 |
+| `pde-classify` | 128 | 42 | 主部公式、$B=0$→幕 1/2 |
+| `ra-nonmeasurable` | 135 | 40 | 等价类代表、三条件→幕 1/2 |
+| `la-inertia` | 131 | 40 | 椭圆→双曲线→无实点演进→幕 1 三幕 |
+| `fa-compact-operator` | 130 | 39 | $T=\mathrm{diag}(1,1/2,\dots)$→幕 2 |
+| `dl-exterior-derivative` | 176 | 40（9 幕逐句） | 地形图类比→幕 1/2；箭头场与 $Q_x-P_y$→幕 3 |
+| `dl-kahler` | 168 | 39 | φ 定度量、$g(0)=1$、$\omega$ 闭→幕 1/2 |
+| `dl-lie-transformation` | 125 | 38 | 群性质两条→幕 1/2 + 面板卡片 |
+| `cm-integration-forms` | 123 | 40 | 坐标卡/拉回→幕 1；具体 $\omega$ 两路→幕 2 |
+| `dg-second-form` | 151 | 40 | 切平面、$I/II$、$k_n$ 公式→幕 1/2/3 |
+| `dg-surface-fundamental` | 132 | 39 | 卷纸、$k_1k_2=0$、Gauss-Codazzi→幕 1/2/3 |
+| `ca-elementary` | 134 | 40 | 三个公式→各节常显说明 |
+
+结果：**单条导入语最长 90 字（`conditional`，三栏自建说明，未动），中位 33 字**；
+不再有「>120 字把整章结论塞进第一屏」的页。
+
+### 11.2 P1：三个无时间轴薄页补「你要在图上找什么」
+
+`hs-solid`、`la-orthogonal-map`、`ode-phase` 的**常显说明**从 25–36 字扩到约 65 字，
+点明关键名词（三视图各看哪两条边 / 不变量是什么 / 焦点与中心长什么样），
+并在面板 `hint` 里写「拖动时盯住哪个读数」。没有改绘图与交互
+（这类页 `part.intro` 会被外壳隐藏，所以只能改 caption + hint —— 见 `shell.ts` 的 render）。
+
+### 11.3 P2：三个逻辑页说明文字点名当前对象
+
+`dm-proplogic` / `dm-predicate` / `dm-relation` 的说明从「点选一行」改成点名具体行/格：
+
+- proplogic：「第 3 行：p 真、q 假 —— 只有 p→q 是假」
+- predicate：「P=(真,真,假,真)，c 不满足 —— 两边都判真」
+- relation：「原关系 R：1→2、2→3、3→1 三条边，对角线全空」「走两步：1→3、2→1、3→2」
+
+每个数字/边都对照 `math.ts` 的矩阵与真值表核过，不是随口写的。
+
+### 11.4 P3：检查点从 9 页补到 12 页
+
+新增 `na-newton-raphson`（切线交点比起点更近吗）、`pr-lln`（次数多了偏差会怎样）、
+`ma-taylor`（只取一阶，$x=3$ 附近还准吗）——三处都满足「答案就在下一幕画面上」的约定。
+
+### 11.5 顺带修回的一处风格回退
+
+压缩导入语时，有 5 个文件一度把 `$\varphi$` 写成 Unicode `φ`、`$\omega$` 写成 `ω`。
+这违反 AGENTS.md 10.8，已全部改回 LaTeX 命令，并跑 `check-math` 确认 0 问题。
+
+### 11.6 验收
+
+- `npx tsc --noEmit`：0 错误
+- `npm run check:viz`：338 个知识点 0 问题；公式 3731 条 0 问题
+- `npm run build`：通过；主包 205.42 kB / gzip 52.57 kB（未变）
+- 浏览器核对 `dl-kahler`：导入语一句读完，右栏 $g_{z\bar z}=\partial^2\varphi/\partial z\partial\bar z$ 正常排版（此前是 `▯arphi` 乱码）
+
+### 11.7 仍未做（有意）
+
+- 全站仍有 247 条幕说明 >45 字（`cm-laplace`、`pde-laplace-sep`、`ag-coordinate` 等），
+  属于历史遗留；本轮只保证**被改的页** ≤40 字，没有一键批量重写（那会把每一幕的
+  讲法都打乱，风险大于收益）。
+- `conditional` 的导入语 90 字未动：它是三栏交互页唯一的说明，删了会丢因果。

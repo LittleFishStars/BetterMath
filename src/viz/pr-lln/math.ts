@@ -87,6 +87,15 @@ export const partA: ExplorePart = {
     '竖直虚线标出第 n 次试验，端点读数就是此刻的频率与偏差。',
   ],
   pauseAtSegments: [1],
+  checkpoints: [
+    {
+      atSegment: 0,
+      prompt: '把试验次数从 80 加到 500，折线右端离 $p=0.5$ 的距离会怎样？',
+      options: ['变得更远', '大体变近，但会来回抖', '几乎不变'],
+      answer: 1,
+      explain: '大数定律只保证「偏差趋于 0」；具体一条路径仍会上下抖 —— 变近的是整体趋势，不是每一步都更近。',
+    },
+  ],
   xDomain: [0, N_MAX + 22],
   yDomain: [0, 1],
   xLabel: '试验次数 k',

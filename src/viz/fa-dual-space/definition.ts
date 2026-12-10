@@ -456,12 +456,12 @@ export function createDualSpaceViz() {
     {
       title: '泛函怎么「吃」一个向量',
       intro:
-        '对偶空间 $X^*$ 里全是连续线性泛函：它们把 $X$ 中的向量变成一个数。在 $\\ell^p$ 的有限维截面里，这个动作就是一次配对。',
+        '把向量喂给一个函数，得到一个数 —— 就像拿尺子量长度。对偶空间 $X^*$ 收的就是这些「量法」，哪些函数有资格当尺子？',
       seconds: [2.8, 3.4, 3.6],
       captions: [
         '泛函 $y=(1,1,1)$ 作用在 $x=(1,2,4)$ 上：逐分量相乘再求和，得 $7$。',
         '$7$ 离上界 $\\|x\\|_2\\|y\\|_2\\approx 7.94$ 还差一截 —— 范数乘积是上限，不总能顶到。',
-        '取 $y_i=\\operatorname{sgn}(x_i)|x_i|^{p-1}$：$p=2$ 时 $y=x$，比值正好到 $1$。',
+        '换成 $y_i=\\operatorname{sgn}(x_i)|x_i|^{p-1}$：$p=2$ 时 $y=x$，比值正好到 $1$。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -483,8 +483,8 @@ export function createDualSpaceViz() {
 
         card(live, {
           title: 'Hölder 不等式',
-          body: '配对永远被两个范数的乘积压住；等号能不能取到，看出的是什么元素。',
-          formula: '|\\langle y,x\\rangle|\\le\\|x\\|_p\\,\\|y\\|_q,\\quad \\tfrac1p+\\tfrac1q=1',
+          body: '配对永远被两个范数的乘积压住；共轭指数 $\\tfrac1p+\\tfrac1q=1$，等号能不能取到，看出的是什么元素。',
+          formula: '|\\langle y,x\\rangle|\\le\\|x\\|_p\\,\\|y\\|_q',
         });
         reads = {
           q: readout(live, { label: '共轭指数 q（这里 p = 2）', value: '2' }),
@@ -504,10 +504,10 @@ export function createDualSpaceViz() {
     {
       title: '换成别的 p：ℓ^p 的对偶是 ℓ^q',
       intro:
-        '拖 $p$ 看 $q=p/(p-1)$ 怎么走，再换一组 $x$。按 $y_i=\\operatorname{sgn}(x_i)|x_i|^{p-1}$ 构造的 $y$，对任何 $p$ 都把 Hölder 比顶到 $1$。',
+        '换个 $p$，还能用同一招凑出等号吗？$q$ 跟着 $p$ 怎么走，这页拖一下就看。',
       seconds: [],
       captions: [
-        '拖 $p$：$q=p/(p-1)$ 从 $\\infty$ 降到 $1$；这一族 $y$ 让比值恒为 $1$ —— 对偶范数就是 $p$ 范数。',
+        '拖 $p$：$q$ 从 $\\infty$ 降到 $1$，虚线 $y$ 跟着变，比值恒为 $1$。',
       ],
       columns: 1,
       mountFigure(host) {
@@ -568,10 +568,10 @@ export function createDualSpaceViz() {
     {
       title: 'C[0,1] 的对偶：测度',
       intro:
-        '函数空间里配对是一次积分。Riesz 表示说：每个连续线性泛函都是「对某个测度积分」。可测度不止绝对连续的那一种。',
+        '两个测度在一条直线上读出同一个数。什么时候它们是同一个泛函？',
       seconds: [],
       captions: [
-        '两个测度在 $1$ 与 $x$ 上读数相同；一换成 $x^2$，$6t\\,dt$ 给 $1.5$，$3\\delta_0+2\\delta_1$ 给 $2$。',
+        '在 $1$ 与 $x$ 上两者读数相同；一换 $x^2$，$1.5$ 对 $2$ 就分开了。',
       ],
       columns: 2,
       mountFigure(host) {
@@ -643,7 +643,7 @@ export function createDualSpaceViz() {
     {
       title: '对偶对照表',
       intro:
-        '哪些空间对偶回自己、哪些不是。点表里一行，右边写出配对式 —— 对照表不是背下来的，每一格都有一条具体算式。',
+        '哪些空间对偶回自己，哪些不是？点表里一行，右边给出它的配对式。',
       seconds: [2.2, 3.2, 3.6],
       captions: [
         '$c_0^*=\\ell^1$、$\\ell^1{}^*=\\ell^\\infty$：越往「小」的空间，对偶越大。',

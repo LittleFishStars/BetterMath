@@ -403,11 +403,11 @@ export function createCompactOperatorViz() {
   return lesson(
     {
       title: '单位球的像',
-      intro: '取 $T=\\operatorname{diag}(1,1/2,1/3,\\dots)$：每个坐标各自被缩小，越往后越小。',
+      intro: '单位球被 $T$ 压成椭圆，尾部坐标一路缩向 0 —— 有界集的像凭什么算「小」？',
       seconds: SEC_A,
       captions: [
-        '先把单位球里的一批点画出来 —— 它们撑满整个圆盘。',
-        '把 $T$ 作用上去：第 $n$ 个坐标除以 $n$，圆盘被压成椭圆。',
+        '先把单位球里的一批点画出来 —— 它们撑满整个圆盘：有界，却不「小」。',
+        '取 $T=\\operatorname{diag}(1,1/2,1/3,\\dots)$：第 $n$ 个坐标除以 $n$，圆盘被压成椭圆。',
         '再看每个坐标的幅度：不超过 $1/n$，尾部整体衰减 —— 这才是「相对紧」。',
       ],
       pauseAtSegments: [0, 1],
@@ -462,7 +462,7 @@ export function createCompactOperatorViz() {
     },
     {
       title: '谱只有 0 与离散特征值',
-      intro: '紧算子的谱比一般有界算子干净得多：除了 0，剩下的都是孤立的特征值。',
+      intro: '紧算子的谱干净得多：除了 0，剩下的都挤向 0 —— 0 自己算特征值吗？',
       seconds: SEC_B,
       captions: [
         '解 $x_n/n=\\lambda x_n$：每个坐标都要满足，答案只能是 $\\lambda=1/n$。',
@@ -506,7 +506,7 @@ export function createCompactOperatorViz() {
     },
     {
       title: 'Fredholm 二择一',
-      intro: '把 $\\lambda_0 I-T$ 的逆算子范数画出来：它只在谱点上爆掉。',
+      intro: '画出 $\\lambda_0 I-T$ 的逆范数：只在谱点处爆掉 —— 还有第三种吗？',
       seconds: SEC_C,
       captions: [
         '$\\lambda_0=2/3$：逆范数只有 $6$—— $\\lambda_0 I-T$ 可逆。',
