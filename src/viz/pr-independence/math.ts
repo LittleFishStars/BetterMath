@@ -4,11 +4,8 @@
  * 独立是概率相乘；互斥是交集为零 —— 两者完全不同。
  */
 import type { ExplorePart, ExploreFrame } from '../kit/explore';
-const L = 'var(--bm-chart-line)';
-const G = 'var(--bm-chart-gap)';
-const M = 'var(--bm-fg-muted)';
-
-
+import { CHART } from '../kit/tokens';
+const { line: L, gap: G, muted: M } = CHART;
 
 /** 独立时的联合概率 */
 export function indepJoint(pa: number, pb: number): number { return pa * pb; }

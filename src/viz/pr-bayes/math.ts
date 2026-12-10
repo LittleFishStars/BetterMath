@@ -6,13 +6,8 @@
  * 灵敏度 P(+|病) = 0.9、特异度 P(−|健康) = 0.9 固定。
  */
 import type { ExplorePart, ExploreFrame } from '../kit/explore';
-
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const D = 'var(--bm-chart-dot)';
-const G = 'var(--bm-chart-gap)';
-const MUTED = 'var(--bm-fg-muted)';
-const FG = 'var(--bm-fg-default)';
+import { CHART } from '../kit/tokens';
+const { line: L, dot: D, outline: O, gap: G, muted: MUTED, fg: FG } = CHART;
 
 /** 灵敏度 P(阳性 | 患病) */
 export const SENS = 0.9;
@@ -28,16 +23,6 @@ export function bayesEvidence(prior: number, sens: number, spec: number): number
 export function bayesPosterior(prior: number, sens: number, spec: number): number {
   const evidence = bayesEvidence(prior, sens, spec);
   return evidence <= 0 ? 0 : (sens * prior) / evidence;
-}
-
-/** 真阳性的联合概率 P(患病 ∩ 阳性) */
-export function truePositive(prior: number, sens: number): number {
-  return sens * prior;
-}
-
-/** 假阳性的联合概率 P(健康 ∩ 阳性) */
-export function falsePositive(prior: number, spec: number): number {
-  return (1 - spec) * (1 - prior);
 }
 
 /** 阳性里误报的占比 1 − 后验 */

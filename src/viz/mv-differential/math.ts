@@ -6,12 +6,8 @@
  * 线性近似 2+4h —— 误差恰好是 2h²，二阶小量。
  */
 import type { ExplorePart } from '../kit/explore';
-
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const D = 'var(--bm-chart-dot)';
-const G = 'var(--bm-chart-gap)';
-const M = 'var(--bm-fg-muted)';
+import { CHART } from '../kit/tokens';
+const { line: L, dot: D, outline: O, gap: G, muted: M } = CHART;
 
 /** 原函数 */
 export function f(x: number, y: number): number {

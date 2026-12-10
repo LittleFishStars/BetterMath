@@ -10,14 +10,8 @@
  *   · 第二节：通量随 R 走三次曲线，比面积曲线陡得多
  */
 import type { ExploreArrow, ExplorePart } from '../kit/explore';
-import { smoothstep } from '../kit/anim';
-
-const C = {
-  line: 'var(--bm-chart-line)',
-  outline: 'var(--bm-chart-outline)',
-  dot: 'var(--bm-chart-dot)',
-  muted: 'var(--bm-fg-muted)',
-} as const;
+import { sweep } from '../kit/anim';
+import { CHART as C } from '../kit/tokens';
 
 /** 散度 ∇·F，对 F=(x,y,z) 恒等于 3 */
 export function divergence(): number {
@@ -73,13 +67,6 @@ export function sourceArrows(R: number, count = 10): ExploreArrow[] {
   }
   return out;
 }
-
-/**
- * 三幕里 R 从 lo 连续扫到 hi：每幕各推三分之一，边界处首尾接得上，
- * 画面全程在动（没有静止的一幕），滑杆也不会跳。
- */
-const sweep = (lo: number, hi: number, segs: number) => (index: number, local: number): number =>
-  lo + (hi - lo) * Math.min(1, (index + smoothstep(0, 1, local)) / segs);
 
 /** 第一节：球 + 散度源，通量为正 */
 export const partA: ExplorePart = {

@@ -4,6 +4,7 @@
  * 一句话：U(0,b) 在区间上密度恒为 1/b；Exp(λ) 密度 λe^{-λx} 且尾部无记忆。
  */
 import type { ExplorePart } from '../kit/explore';
+import { CHART as C } from '../kit/tokens';
 
 /** 均匀 U(0,b) 的密度：区间内恒为 1/b，区间外为 0 */
 export function uniformPdf(x: number, b: number): number {
@@ -22,13 +23,6 @@ export function expTail(x: number, lambda: number): number {
   if (lambda <= 0 || x < 0) return 1;
   return Math.exp(-lambda * x);
 }
-
-const C = {
-  line: 'var(--bm-chart-line)',
-  dot: 'var(--bm-chart-dot)',
-  outline: 'var(--bm-chart-outline)',
-  area: 'var(--bm-chart-area)',
-};
 
 /** 第一节：拖 b，看等可能密度的矩形变化 */
 export const partUniform: ExplorePart = {

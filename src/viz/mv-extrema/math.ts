@@ -5,12 +5,8 @@
  * 最小值 u²/2；几何上就是等高圆与约束直线相切。
  */
 import type { ExplorePart } from '../kit/explore';
-
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const D = 'var(--bm-chart-dot)';
-const G = 'var(--bm-chart-gap)';
-const M = 'var(--bm-fg-muted)';
+import { CHART } from '../kit/tokens';
+const { line: L, dot: D, outline: O, gap: G, muted: M } = CHART;
 
 /** 沿约束直线 x+y=u 把 f 化成一元函数：2x²−2ux+u² */
 export function fOnLine(x: number, u: number): number {

@@ -48,12 +48,13 @@ export interface ExploreSegment {
 
 /** 一段面积填充 */
 export interface ExploreArea {
-fn: (x: number) => number;
-from: number;
-to: number;
-baseline?: number;
-color?: string;
-opacity?: number;
+  /** 面积上沿的函数 */
+  fn: ((x: number) => number) | Point[];
+  from: number;
+  to: number;
+  baseline?: number;
+  color?: string;
+  opacity?: number;
 }
 
 /** 一根柱子：概率质量、计数、频数都靠它 */
@@ -248,17 +249,14 @@ function toPart(spec: ExplorePart): PartConfig {
   let sliderHandle: SliderHandle | null = null;
 
   /**
-   * 播放时滑杆值从哪来。
+   * 播放时滑杆值从哪来。三条规则，按优先级：
+   *   1. 用户拖过滑杆 → 完全听用户的，自动推进立刻让位（否则把手会被弹回去）；
+   *   2. 页自己写了 auto → 用它，每节各推各的；
+   *   3. 没写 auto → 工厂自动插值：从 param.value 平滑扫到另一端。
    *
-   * 三条规则，按优先级：
- *   1. 用户拖过滑杆 → 完全听用户的，自动推进立刻让位（否则把手会被弹回去）；
- *   2. 页自己写了 auto → 用它，每节各推各的；
- *   3. 没写 auto → **工厂自动插值**：从 param.value 平滑扫到另一端再扫回来。
- *
- * 第 3 条是关键：早先没写 auto 的节直接返回固定初值，进度条一路走满、
- * 画面却一动不动 —— 用户看到的就是「一段很长的静止画面」。现在只要
- * 这一节有时间轴，参数就一定在变，不会再出现空转。
- */
+   * 第 3 条是关键：早先没写 auto 的节直接返回固定初值，进度条走满而画面不动 ——
+   * 用户看到的就是「一段很长的静止画面」。现在只要这一节有时间轴，参数就一定在变。
+   */
   const autoU = (index: number, local: number): number => {
     if (spec.auto) return spec.auto(index, local) ?? spec.param.value;
     const { min, max, value } = spec.param;

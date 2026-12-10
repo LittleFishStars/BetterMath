@@ -5,12 +5,8 @@
  * 取 X ∈ {1,2,3,4,5}，p(x) ∝ e^{s x}/Z；s 控制偏斜：s<0 压向左端，s>0 压向右端。
  */
 import type { ExplorePart, ExploreFrame } from '../kit/explore';
-
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const D = 'var(--bm-chart-dot)';
-const G = 'var(--bm-chart-gap)';
-const FG = 'var(--bm-fg-default)';
+import { CHART } from '../kit/tokens';
+const { line: L, dot: D, outline: O, gap: G, fg: FG } = CHART;
 
 /** X 的取值集合 */
 export const SUPPORT: readonly number[] = [1, 2, 3, 4, 5];

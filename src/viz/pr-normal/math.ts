@@ -5,6 +5,7 @@
  * 峰高 1/(σ√(2π))，分布函数用 Abramowitz–Stegun 7.1.26 的 erf 近似。
  */
 import type { ExplorePart } from '../kit/explore';
+import { CHART as C } from '../kit/tokens';
 
 /** 误差函数近似：Abramowitz & Stegun 7.1.26，最大绝对误差约 1.5e-7 */
 function erf(x: number): number {
@@ -32,14 +33,6 @@ export function normalCdf(x: number, mu: number, sigma: number): number {
 export function normalPeak(sigma: number): number {
   return sigma > 0 ? 1 / (sigma * Math.sqrt(2 * Math.PI)) : 0;
 }
-
-const C = {
-  line: 'var(--bm-chart-line)',
-  dot: 'var(--bm-chart-dot)',
-  outline: 'var(--bm-chart-outline)',
-  area: 'var(--bm-chart-area)',
-  gap: 'var(--bm-chart-gap)',
-};
 
 /** 第一节：固定 μ=0，拖 σ 看钟形宽窄与峰高 */
 export const partShape: ExplorePart = {

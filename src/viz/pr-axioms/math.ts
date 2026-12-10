@@ -5,11 +5,8 @@
  * 互斥时两块不重叠，直接相加；相交时重叠部分被算了两次，要减掉一次。
  */
 import type { ExplorePart, ExploreFrame } from '../kit/explore';
-
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const D = 'var(--bm-chart-dot)';
-const G = 'var(--bm-chart-gap)';
+import { CHART } from '../kit/tokens';
+const { line: L, dot: D, outline: O, gap: G, fg: FG, muted: MUTED } = CHART;
 
 /** Ω 这块画布的几何：左下 (0,0)，边长 1 */
 const OMEGA = { x: 0, y: 0, w: 1, h: 1 };
@@ -69,9 +66,9 @@ export const partDisjoint: ExplorePart = {
         { ...asRect(b), color: D, opacity: 0.55, fill: true },
       ],
       notes: [
-        { x: u / 2, y: 0.5, text: 'A', color: 'var(--bm-fg-default)' },
-        { x: u + pb / 2, y: 0.5, text: 'B', color: 'var(--bm-fg-default)' },
-        { x: 0.5, y: -0.06, text: 'Ω（面积 1）', color: 'var(--bm-fg-muted)', anchor: 'start' },
+        { x: u / 2, y: 0.5, text: 'A', color: FG },
+        { x: u + pb / 2, y: 0.5, text: 'B', color: FG },
+        { x: 0.5, y: -0.06, text: 'Ω（面积 1）', color: MUTED, anchor: 'start' },
       ],
       values: {
         'P(A)': u.toFixed(2),
@@ -135,8 +132,8 @@ export const partOverlap: ExplorePart = {
         { ...asRect(band), color: G, opacity: 0.65, fill: true },
       ],
       notes: [
-        { x: (bX) / 2, y: 0.5, text: 'A', color: 'var(--bm-fg-default)' },
-        { x: pa + (pb - overlap) / 2, y: 0.5, text: 'B', color: 'var(--bm-fg-default)' },
+        { x: (bX) / 2, y: 0.5, text: 'A', color: FG },
+        { x: pa + (pb - overlap) / 2, y: 0.5, text: 'B', color: FG },
         { x: bX + overlap / 2, y: -0.07, text: 'A∩B', color: G, anchor: 'middle' },
       ],
       values: {

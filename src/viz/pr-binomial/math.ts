@@ -5,6 +5,7 @@
  * 期望 np、方差 np(1-p)；p=0.5 时对称，p 偏离 0.5 时拖出长尾。
  */
 import type { ExplorePart } from '../kit/explore';
+import { CHART as C } from '../kit/tokens';
 
 /** 组合数 C(n,k)，用连乘避免阶乘溢出 */
 export function choose(n: number, k: number): number {
@@ -29,13 +30,6 @@ export function binomialMean(n: number, p: number): number {
 export function binomialVar(n: number, p: number): number {
   return n * p * (1 - p);
 }
-
-const C = {
-  line: 'var(--bm-chart-line)',
-  dot: 'var(--bm-chart-dot)',
-  outline: 'var(--bm-chart-outline)',
-  gap: 'var(--bm-chart-gap)',
-};
 
 /** 第一节：概率柱随 p 移动 */
 export const partShape: ExplorePart = {

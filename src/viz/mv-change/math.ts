@@ -5,12 +5,8 @@
  * 参数平面上的小方块 dr·dθ 被拉成扇形，面积变成 r·dr·dθ。
  */
 import type { ExplorePart } from '../kit/explore';
-
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const D = 'var(--bm-chart-dot)';
-const G = 'var(--bm-chart-gap)';
-const M = 'var(--bm-fg-muted)';
+import { CHART } from '../kit/tokens';
+const { line: L, dot: D, outline: O, gap: G, muted: M } = CHART;
 
 /** 极坐标雅可比 */
 export function jacobianPolar(r: number): number {

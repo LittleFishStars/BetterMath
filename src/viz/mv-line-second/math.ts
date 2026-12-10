@@ -10,14 +10,8 @@
  *   · 第二节两条曲线一正一负 = 同一路径反向走，积分立刻变号
  */
 import type { ExploreArrow, ExplorePart } from '../kit/explore';
-import { smoothstep } from '../kit/anim';
-
-const C = {
-  line: 'var(--bm-chart-line)',
-  outline: 'var(--bm-chart-outline)',
-  dot: 'var(--bm-chart-dot)',
-  muted: 'var(--bm-fg-muted)',
-} as const;
+import { sweep } from '../kit/anim';
+import { CHART as C } from '../kit/tokens';
 
 /** 逆时针绕圆一周的功：F=(-y,x) 时 |F|=a 且与路径同向，得 2πa² */
 export function workCCW(a: number): number {
@@ -61,13 +55,6 @@ export function tangentArrows(a: number, count = 12): ExploreArrow[] {
   }
   return out;
 }
-
-/**
- * 三幕里 a 从 lo 连续扫到 hi：每幕各推三分之一，边界处首尾接得上，
- * 画面全程在动（没有静止的一幕），滑杆也不会跳。
- */
-const sweep = (lo: number, hi: number, segs: number) => (index: number, local: number): number =>
-  lo + (hi - lo) * Math.min(1, (index + smoothstep(0, 1, local)) / segs);
 
 /** 第一节：圆 + 切向箭头，力与路径同向 */
 export const partA: ExplorePart = {

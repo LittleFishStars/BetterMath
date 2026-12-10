@@ -5,12 +5,8 @@
  * V(a)=∫₀ᵃ∫₀¹(x+y)dy dx = a²/2 + a/2（a=2 时 V=3）。
  */
 import type { ExplorePart } from '../kit/explore';
-
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const D = 'var(--bm-chart-dot)';
-const G = 'var(--bm-chart-gap)';
-const M = 'var(--bm-fg-muted)';
+import { CHART } from '../kit/tokens';
+const { line: L, dot: D, outline: O, gap: G, muted: M } = CHART;
 
 /** 顶面高度 f(x,y)=x+y */
 export function f(x: number, y: number): number {

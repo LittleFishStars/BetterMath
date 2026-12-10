@@ -5,6 +5,7 @@
  * 用递推 p0=e^{-λ}, pk=p_{k-1}·λ/k 代替阶乘，避免大 λ 时溢出。
  */
 import type { ExplorePart } from '../kit/explore';
+import { CHART as C } from '../kit/tokens';
 
 /** 泊松概率质量函数 P(X=k)，用递推避免阶乘溢出 */
 export function poissonPmf(k: number, lambda: number): number {
@@ -30,13 +31,6 @@ export function poissonCdf(k: number, lambda: number): number {
   for (let i = 0; i <= k; i += 1) sum += poissonPmf(i, lambda);
   return sum;
 }
-
-const C = {
-  line: 'var(--bm-chart-line)',
-  dot: 'var(--bm-chart-dot)',
-  outline: 'var(--bm-chart-outline)',
-  gap: 'var(--bm-chart-gap)',
-};
 
 /** 第一节：概率柱随 λ 移动 */
 export const partShape: ExplorePart = {

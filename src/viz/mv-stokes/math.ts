@@ -11,14 +11,8 @@
  *   · 盘内的 ⊙ 符号 = 旋度朝纸外、处处等于 2
  */
 import type { ExploreArrow, ExplorePart } from '../kit/explore';
-import { smoothstep } from '../kit/anim';
-
-const C = {
-  line: 'var(--bm-chart-line)',
-  outline: 'var(--bm-chart-outline)',
-  dot: 'var(--bm-chart-dot)',
-  muted: 'var(--bm-fg-muted)',
-} as const;
+import { sweep } from '../kit/anim';
+import { CHART as C } from '../kit/tokens';
 
 /** 旋度的 z 分量：对 F=(-y,x,0)，∂Q/∂x − ∂P/∂y = 1 − (−1) = 2 */
 export function curlZ(): number {
@@ -71,13 +65,6 @@ export function curlMarks(R: number): Array<readonly [number, number]> {
     [0.52 * R, -0.34 * R],
   ];
 }
-
-/**
- * 三幕里 R 从 lo 连续扫到 hi：每幕各推三分之一，边界处首尾接得上，
- * 画面全程在动（没有静止的一幕），滑杆也不会跳。
- */
-const sweep = (lo: number, hi: number, segs: number) => (index: number, local: number): number =>
-  lo + (hi - lo) * Math.min(1, (index + smoothstep(0, 1, local)) / segs);
 
 /** 第一节：圆盘边界 + 旋度朝纸外 */
 export const partA: ExplorePart = {

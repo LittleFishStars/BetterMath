@@ -7,12 +7,8 @@
  *   相加得 z'(t)=2t+3t² —— 这正是「路径求和」。
  */
 import type { ExplorePart } from '../kit/explore';
-
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const D = 'var(--bm-chart-dot)';
-const G = 'var(--bm-chart-gap)';
-const M = 'var(--bm-fg-muted)';
+import { CHART } from '../kit/tokens';
+const { line: L, dot: D, outline: O, gap: G, muted: M } = CHART;
 
 /** f(x,y)=x²+xy */
 export function f(x: number, y: number): number {

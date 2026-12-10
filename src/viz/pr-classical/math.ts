@@ -4,11 +4,8 @@
  * 掷两颗骰子，36 个格子等可能；概率就是计数比。
  */
 import type { ExplorePart, ExploreFrame } from '../kit/explore';
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const M = 'var(--bm-fg-muted)';
-
-
+import { CHART } from '../kit/tokens';
+const { line: L, outline: O, muted: M } = CHART;
 
 /** 点数和为 s 的格子数 */
 export function countSum(s: number): number {

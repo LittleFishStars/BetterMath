@@ -4,12 +4,8 @@
  * 已知 B 发生，就把样本空间缩小到 B；条件概率是 B 内 A 的占比。
  */
 import type { ExplorePart, ExploreFrame } from '../kit/explore';
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const G = 'var(--bm-chart-gap)';
-const M = 'var(--bm-fg-muted)';
-
-
+import { CHART } from '../kit/tokens';
+const { line: L, outline: O, gap: G, muted: M } = CHART;
 
 /** 条件概率 P(A|B) = P(A∩B)/P(B) */
 export function conditionalProb(pAB: number, pB: number): number {

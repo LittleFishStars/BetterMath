@@ -52,3 +52,19 @@ export function shade(hex: string, p: number): string {
   );
   return `rgb(${mixed[0]}, ${mixed[1]}, ${mixed[2]})`;
 }
+
+/**
+ * SVG 图表用的语义色（CSS 变量）。
+ *
+ * 声明式探索页里只按语义引用颜色（线/点/参考/误差/文字），
+ * 具体色值由 tokens.css 统一定义 —— 页面不要自己写裸色值或重复这张表。
+ */
+export const CHART = {
+  line: 'var(--bm-chart-line)',
+  dot: 'var(--bm-chart-dot)',
+  outline: 'var(--bm-chart-outline)',
+  gap: 'var(--bm-chart-gap)',
+  area: 'var(--bm-chart-area)',
+  muted: 'var(--bm-fg-muted)',
+  fg: 'var(--bm-fg-default)',
+} as const;

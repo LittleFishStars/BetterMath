@@ -9,23 +9,12 @@
  *   · 从球心指向球面的箭头 = 该点的外法向（法向朝外，但积分不问朝哪侧）
  */
 import type { ExploreArrow, ExplorePart } from '../kit/explore';
-import { smoothstep } from '../kit/anim';
-
-const C = {
-  line: 'var(--bm-chart-line)',
-  outline: 'var(--bm-chart-outline)',
-  dot: 'var(--bm-chart-dot)',
-  muted: 'var(--bm-fg-muted)',
-} as const;
+import { sweep } from '../kit/anim';
+import { CHART as C } from '../kit/tokens';
 
 /** 球面面积 4πR² */
 export function sphereArea(R: number): number {
   return 4 * Math.PI * R * R;
-}
-
-/** 密度取 1 时的第一型曲面积分：等于面积 */
-export function surfaceFirst(R: number): number {
-  return sphereArea(R);
 }
 
 /** 大圆（球面的轮廓） */
@@ -62,13 +51,6 @@ export function normalArrows(R: number, count = 8): ExploreArrow[] {
   }
   return out;
 }
-
-/**
- * 三幕里 R 从 lo 连续扫到 hi：每幕各推三分之一，边界处首尾接得上，
- * 画面全程在动（没有静止的一幕），滑杆也不会跳。
- */
-const sweep = (lo: number, hi: number, segs: number) => (index: number, local: number): number =>
-  lo + (hi - lo) * Math.min(1, (index + smoothstep(0, 1, local)) / segs);
 
 /** 第一节：球面 + 法向箭头 */
 export const partA: ExplorePart = {

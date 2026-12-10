@@ -5,12 +5,8 @@
  * 截面在 (1,y₀) 处的切线斜率就是 ∂f/∂x；反过来固定 x 得 ∂f/∂y。
  */
 import type { ExplorePart } from '../kit/explore';
-
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const D = 'var(--bm-chart-dot)';
-const G = 'var(--bm-chart-gap)';
-const M = 'var(--bm-fg-muted)';
+import { CHART } from '../kit/tokens';
+const { line: L, dot: D, outline: O, gap: G, muted: M } = CHART;
 
 /** 原函数 */
 export function f(x: number, y: number): number {

@@ -9,13 +9,8 @@
  * 任何事件的矩形面积都恰好等于它包含的结果数。
  */
 import type { ExplorePart, ExploreFrame } from '../kit/explore';
-
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const D = 'var(--bm-chart-dot)';
-const G = 'var(--bm-chart-gap)';
-const MUTED = 'var(--bm-fg-muted)';
-const FG = 'var(--bm-fg-default)';
+import { CHART } from '../kit/tokens';
+const { line: L, dot: D, outline: O, gap: G, muted: MUTED, fg: FG } = CHART;
 
 /** Ω 的格子数 */
 export const OMEGA_W = 11;

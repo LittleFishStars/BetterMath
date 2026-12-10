@@ -5,12 +5,8 @@
  * 大圆截面由 z=±√(R²−x²) 围出，最大截面积 πR²，体积 4πR³/3。
  */
 import type { ExplorePart } from '../kit/explore';
-
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const D = 'var(--bm-chart-dot)';
-const G = 'var(--bm-chart-gap)';
-const M = 'var(--bm-fg-muted)';
+import { CHART } from '../kit/tokens';
+const { line: L, dot: D, outline: O, gap: G, muted: M } = CHART;
 
 /** 大圆截面的上半支 z=+√(R²−x²)（越界钳到 0） */
 export function sectionZ(x: number, R: number): number {

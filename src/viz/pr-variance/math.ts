@@ -4,11 +4,8 @@
  * 方差只看离均值的距离：平移不变，缩放按平方。
  */
 import type { ExplorePart, ExploreFrame } from '../kit/explore';
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const G = 'var(--bm-chart-gap)';
-
-
+import { CHART } from '../kit/tokens';
+const { line: L, outline: O, gap: G } = CHART;
 
 /** 钟形密度 */
 export function bellAt(x: number, mu: number, sigma: number): number {

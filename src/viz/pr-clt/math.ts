@@ -6,13 +6,8 @@
  * S_n = ΣX_i，E S_n = n/2，Var S_n = n/12；Z_n = (S_n − n/2)/√(n/12)。
  */
 import type { ExplorePart, ExploreFrame } from '../kit/explore';
-
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const D = 'var(--bm-chart-dot)';
-const G = 'var(--bm-chart-gap)';
-const MUTED = 'var(--bm-fg-muted)';
-const FG = 'var(--bm-fg-default)';
+import { CHART } from '../kit/tokens';
+const { line: L, dot: D, outline: O, gap: G, muted: MUTED, fg: FG } = CHART;
 
 /** 曲线采样范围：标准正态在 |z|>4 处已经贴地 */
 const Z_MIN = -4;
@@ -44,18 +39,6 @@ function factorial(n: number): number {
 /** 标准正态密度 φ(x) */
 export function normalPdf(x: number): number {
   return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
-}
-
-/** 标准化后的均值恒为 0 */
-export function cltMean(n: number): number {
-  void n;
-  return 0;
-}
-
-/** 标准化后的方差恒为 1 */
-export function cltVar(n: number): number {
-  void n;
-  return 1;
 }
 
 /**

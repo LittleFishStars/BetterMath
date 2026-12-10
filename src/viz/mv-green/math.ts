@@ -11,14 +11,8 @@
  *   · 第二节：环量随宽度 a 走直线，斜率正是那个旋度 2
  */
 import type { ExploreArrow, ExplorePart } from '../kit/explore';
-import { smoothstep } from '../kit/anim';
-
-const C = {
-  line: 'var(--bm-chart-line)',
-  outline: 'var(--bm-chart-outline)',
-  dot: 'var(--bm-chart-dot)',
-  muted: 'var(--bm-fg-muted)',
-} as const;
+import { sweep } from '../kit/anim';
+import { CHART as C } from '../kit/tokens';
 
 /** 矩形固定高 b（取 1，面积在数值上就等于宽 a） */
 export const RECT_B = 1;
@@ -83,13 +77,6 @@ export function interiorArrows(a: number, b: number = RECT_B): ExploreArrow[] {
   }
   return out;
 }
-
-/**
- * 三幕里 a 从 lo 连续扫到 hi：每幕各推三分之一，边界处首尾接得上，
- * 画面全程在动（没有静止的一幕），滑杆也不会跳。
- */
-const sweep = (lo: number, hi: number, segs: number) => (index: number, local: number): number =>
-  lo + (hi - lo) * Math.min(1, (index + smoothstep(0, 1, local)) / segs);
 
 /** 第一节：矩形边界 + 内部的旋度 */
 export const partA: ExplorePart = {

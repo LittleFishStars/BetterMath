@@ -8,12 +8,8 @@
  * 线性混合让 cov 与 ρ 成正比，于是 Pearson 相关系数恰好等于 ρ（±1 时确为 ±1）。
  */
 import type { ExplorePart, ExploreFrame } from '../kit/explore';
-
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const G = 'var(--bm-chart-gap)';
-const MUTED = 'var(--bm-fg-muted)';
-const FG = 'var(--bm-fg-default)';
+import { CHART } from '../kit/tokens';
+const { line: L, outline: O, gap: G, muted: MUTED, fg: FG } = CHART;
 
 /** 3×3 联合分布表：ρ ∈ [−1,1] 是相关系数，ρ=0 时九格各 1/9（独立） */
 export function jointTable(rho: number): number[][] {

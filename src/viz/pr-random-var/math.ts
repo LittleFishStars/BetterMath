@@ -4,19 +4,12 @@
  * X 是映射；F(x)=P(X≤x) 单调不减，每遇一个取值跳 1/n。
  */
 import type { ExplorePart, ExploreFrame } from '../kit/explore';
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const D = 'var(--bm-chart-dot)';
-const G = 'var(--bm-chart-gap)';
-
-
+import { CHART } from '../kit/tokens';
+const { line: L, dot: D, outline: O, gap: G } = CHART;
 
 /** 离散均匀 X∈{1..n} 的分布函数 */
 export function uniformCdf(x: number, n: number): number {
   return Math.max(0, Math.min(1, Math.floor(x) / n));
-}
-export function uniformPmf(k: number, n: number): number {
-  return k >= 1 && k <= n ? 1 / n : 0;
 }
 
 export const partA: ExplorePart = {

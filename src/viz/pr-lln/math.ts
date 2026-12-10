@@ -6,12 +6,8 @@
  * 拖动进度条不会抖，也不会因为「按试验序号重新播种」而退化成规律序列。
  */
 import type { ExplorePart, ExploreFrame } from '../kit/explore';
-
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const D = 'var(--bm-chart-dot)';
-const G = 'var(--bm-chart-gap)';
-const MUTED = 'var(--bm-fg-muted)';
+import { CHART } from '../kit/tokens';
+const { line: L, dot: D, outline: O, gap: G, muted: MUTED } = CHART;
 
 /** 试验次数上限（滑杆范围） */
 export const N_MAX = 500;
@@ -44,12 +40,6 @@ const HIT_PREFIX: readonly Uint16Array[] = (() => {
   }
   return out;
 })();
-
-/** 第 n 次试验时的频率 S_n/n（默认展示路径） */
-export function frequencyAt(n: number, path = SHOWN_PATH): number {
-  const k = Math.max(1, Math.min(N_MAX, Math.round(n)));
-  return HIT_PREFIX[path][k] / k;
-}
 
 /** 前 n 次试验的频率序列 f_1..f_n */
 export function frequencies(n: number, path = SHOWN_PATH): number[] {

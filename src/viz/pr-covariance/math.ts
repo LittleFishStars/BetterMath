@@ -4,12 +4,8 @@
  * 相关系数衡量线性相关的方向与强度，取值在 −1 到 1。
  */
 import type { ExplorePart, ExploreFrame } from '../kit/explore';
-const L = 'var(--bm-chart-line)';
-const O = 'var(--bm-chart-outline)';
-const G = 'var(--bm-chart-gap)';
-const M = 'var(--bm-fg-muted)';
-
-
+import { CHART } from '../kit/tokens';
+const { line: L, outline: O, gap: G, muted: M } = CHART;
 
 /** 确定性散点云：y = ρx + 高斯噪声 */
 export function sampleCloud(rho: number): Array<readonly [number, number]> {

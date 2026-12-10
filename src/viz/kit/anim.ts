@@ -29,6 +29,18 @@ export const easeOutCubic = (p: number): number => 1 - (1 - p) ** 3;
 
 export const easeInCubic = (p: number): number => p * p * p;
 
+/**
+ * 多幕参数的连续推进器：把 [lo, hi] 均匀分给 segs 幕。
+ *
+ * 给定幕序号 index 与该幕内进度 local ∈ [0,1]，返回这一刻的参数值。
+ * 幕与幕的边界处首尾相接，不会出现跳变或静止段 —— 声明式探索页共用它，
+ * 免得每页各写一遍同样的函数。
+ */
+export function sweep(lo: number, hi: number, segs: number) {
+  return (index: number, local: number): number =>
+    lo + (hi - lo) * Math.min(1, (index + smoothstep(0, 1, local)) / segs);
+}
+
 /** 0 → 1 → 0 的钟形曲线，用来做「闪一下」的高亮 */
 export function bell(p: number): number {
   const x = clamp01(p);
