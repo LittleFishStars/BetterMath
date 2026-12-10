@@ -207,6 +207,15 @@ export function createViz(): VizDefinition {
       '斜面顶回来的就是 N=Gcosθ；摩擦最多 μN。Gsinθ 超过它，物块就滑起来。',
     ],
     pauseAtSegments: [0, 1],
+    checkpoints: [
+      {
+        atSegment: 0,
+        prompt: '斜面越陡越容易滑，是因为下面哪个量在变大？',
+        options: ['重力 $G$', '沿斜面的分量 $G\\sin\\theta$', '支持力 $N$'],
+        answer: 1,
+        explain: '$G$ 不变；沿斜面的分量 $G\\sin\\theta$ 随角度变大，而 $N=G\\cos\\theta$ 反而变小。',
+      },
+    ],
     columns: 1,
     mountFigure(host) {
       plot = new Plot(host, {

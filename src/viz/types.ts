@@ -56,6 +56,31 @@ export interface PanelWidth {
 }
 
 /**
+ * 一个「先猜、再看」的检查点。
+ *
+ * 自动播放走到 `at` 会停下，先问一个问题让读者押一个答案，再揭晓、继续演。
+ * 这是参考 Mathigon 的分步揭示和「guess before reveal」：
+ * 先押注，后面的动画才有「验证」的意味，读者不是被动看完，而是在等自己的答案被证实。
+ *
+ * 位置必须落在**段边界**（某一幕演完的那一刻）：问题针对的是刚看完的那一幕，
+ * 揭晓则交给下一幕的画面去回答。写在幕中间会变成「演到一半被打断」。
+ *
+ * 只拦自动播放：拖动进度条、点关键帧、按 End 都不受影响，也不会重复追问。
+ */
+export interface VizCheckpoint {
+  /** 内部进度（0..1），取某一幕的结尾 */
+  at: number;
+  /** 问题，一行，支持 $...$ */
+  prompt: string;
+  /** 2–3 个选项，越短越好（面板一栏放得下） */
+  options: readonly string[];
+  /** 正确项的下标 */
+  answer: number;
+  /** 揭晓后的一句话解释：为什么是它 */
+  explain: string;
+}
+
+/**
  * 一个部分：自己一套进度、图形、面板与说明文字。
  */
 export interface VizPart {
@@ -108,6 +133,13 @@ export interface VizPart {
    * 控制权交回用户。拖动进度条、点关键帧不受影响，只有自动播放会被拦。
    */
   pauseAt?: readonly number[];
+
+  /**
+   * 「先猜再看」的检查点，见 VizCheckpoint。
+   *
+   * 与 pauseAt 同时落在一点时，先提问；答完继续播放才轮到暂停。
+   */
+  checkpoints?: readonly VizCheckpoint[];
 
   /**
    * 下一节的按钮文案。外壳统一渲染「上一节 / 下一节」，

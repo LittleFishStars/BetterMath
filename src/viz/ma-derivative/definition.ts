@@ -168,6 +168,15 @@ export function createViz() {
         '换成 $|x^2-1|$：左右割线分别趋于 −2 与 2，尖点处没有切线。',
       ],
       pauseAtSegments: [0, 1],
+      checkpoints: [
+        {
+          atSegment: 0,
+          prompt: '让第二个点沿曲线滑向 $x_0$，割线最后会停在哪里？',
+          options: ['变成曲线在 $x_0$ 处的切线', '变成一条水平线', '跟着点一起消失'],
+          answer: 0,
+          explain: '两点重合时，割线只剩下「在这一点贴着曲线」这一个极限位置 —— 这就是切线，斜率就是导数。',
+        },
+      ],
       columns: 1,
       mountFigure(host) {
         plot1 = new Plot(host, { width: 720, height: 470, xDomain: [XLO, XHI], yDomain: [YLO, YHI] });

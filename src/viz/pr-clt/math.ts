@@ -84,6 +84,15 @@ export const partA: ExplorePart = {
     '暖色竖线量出两条曲线的最大缝隙 —— 它随 $n$ 增大而缩短。',
   ],
   pauseAtSegments: [0],
+  checkpoints: [
+    {
+      atSegment: 0,
+      prompt: '把 $n$ 从 1 加到 12，实线与虚线的最大缝隙会怎样？',
+      options: ['一直变小', '先变小再变大', '基本不变'],
+      answer: 0,
+      explain: '中心极限定理说的就是这个：$n$ 越大，和的分布越贴近正态，缝隙单调地缩小。',
+    },
+  ],
   xDomain: [-4.2, 4.2],
   yDomain: [0, 0.46],
   xLabel: '标准化和 z',

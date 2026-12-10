@@ -274,6 +274,15 @@ export function createViz() {
       '$k<0$ 时曲线不过原点：$x=0$ 没有定义，但它仍然过 $(1,1)$。',
     ],
     pauseAtSegments: [0, 1],
+    checkpoints: [
+      {
+        atSegment: 0,
+        prompt: '把 $x$ 换成 $0.5$，$x^{0.5}$ 和 $x^{3}$ 谁更大？',
+        options: ['$x^{3}$ 大', '$x^{0.5}$ 大', '一样大'],
+        answer: 1,
+        explain: '$0.5^{0.5}\\approx0.71$，而 $0.5^{3}=0.125$。指数越大，在 $(0,1)$ 里压得越低；过了 $(1,1)$ 才反超。',
+      },
+    ],
     columns: 1,
     mountFigure(host) {
       plot = new Plot(host, {

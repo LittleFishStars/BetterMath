@@ -187,6 +187,15 @@ export function createViz() {
         '换到这两个方向做坐标轴，矩阵就只剩两个伸缩倍数：对角化。',
       ],
       pauseAtSegments: [1],
+      checkpoints: [
+        {
+          atSegment: 1,
+          prompt: '椭圆的长轴、短轴方向上，向量被 $A$ 作用后方向会变吗？',
+          options: ['会，只是偏得少', '不会，只被拉长或压短', '两个方向都转 90°'],
+          answer: 1,
+          explain: '这两个方向就是特征方向：$Av=\\lambda v$ —— 只乘一个倍数，方向不动。',
+        },
+      ],
       columns: 1,
       mountFigure(host) {
         plot = new Plot(host, {

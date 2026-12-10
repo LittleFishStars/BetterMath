@@ -18,7 +18,13 @@
 import { h } from './svg';
 import { preloadMath, renderMathText } from './math-text';
 import { Timeline } from './timeline';
-import { partsOf, type PanelWidth, type VizContext, type VizDefinition, type VizPart } from './types';
+import {
+  partsOf,
+  type PanelWidth,
+  type VizContext,
+  type VizDefinition,
+  type VizPart,
+} from './types';
 
 /** 导入语淡出、说明文字淡入的统一时序（各部分共用，保证节奏一致） */
 const T_INTRO_OUT_START = 0.04;
@@ -99,6 +105,12 @@ export class VizShell {
   /** 上一次渲染的说明文字原文，用来避免每帧重算 KaTeX */
   private lastCaption = '';
 
+  /**
+   * 当前打开的「先猜再看」卡片：属于哪个部分、停在哪一个检查点上。
+   * 播放停在检查点上，同一时刻只可能有一张。
+   */
+  private openCheckpoint: { part: number; at: number; node: HTMLElement } | null = null;
+
   constructor(def: VizDefinition, onBack: () => void) {
     this.parts = partsOf(def);
 
@@ -176,6 +188,8 @@ export class VizShell {
           segments: part.segments,
           keyframes: part.keyframes,
           pauseAt: part.pauseAt,
+          checkpoints: part.checkpoints?.map((cp) => cp.at),
+          onCheckpoint: (at) => this.showCheckpoint(index, at),
           // 每个部分只更新自己那一份，切走的那个不碰 DOM
           onProgress: (t) => this.render(index, t),
         });
@@ -238,6 +252,106 @@ export class VizShell {
     });
   }
 
+  /**
+   * 弹出一张「先猜再看」卡片，播放已停在这一幕的结尾。
+   *
+   * 参考 Mathigon 的分步揭示和「guess before reveal」：先让读者押一个答案，
+   * 下一幕才是**验证**，而不是「又播了一段」。答错不惩罚，只把正确项标出来
+   * 并给一句为什么 —— 这一步的目的是让他带着问题看下一幕。
+   *
+   * 只拦自动播放：拖动、点关键帧、End 都不会弹；同一处也只问一次。
+   */
+  private showCheckpoint(partIndex: number, at: number): void {
+    const part = this.parts[partIndex];
+    const cp = part.checkpoints?.find((item) => Math.abs(item.at - at) < 1e-6);
+    if (!cp) return;
+
+    this.hideCheckpoint();
+    this.timelines[partIndex]?.stop();
+
+    const node = h('div', {
+      class: 'viz__checkpoint',
+      role: 'group',
+      'aria-live': 'polite',
+    });
+
+    const tag = h('p', { class: 'viz__checkpoint-tag' });
+    tag.textContent = '先猜一下';
+
+    const ask = h('p', { class: 'viz__checkpoint-ask' });
+    ask.innerHTML = renderMathText(cp.prompt);
+
+    const options = h('div', { class: 'viz__checkpoint-options' });
+    const explain = h('p', { class: 'viz__checkpoint-explain' });
+    const foot = h('div', { class: 'viz__checkpoint-foot' });
+
+    // 「跳过」→ 揭晓后变成「继续播放」。都只做一件事：关卡片、接着播。
+    const goBtn = h('button', { class: 'viz__checkpoint-go', type: 'button' }) as HTMLButtonElement;
+    goBtn.textContent = '跳过';
+    const resume = (): void => {
+      this.hideCheckpoint();
+      this.timelines[partIndex]?.play();
+    };
+    goBtn.addEventListener('click', resume);
+    foot.append(goBtn);
+
+    const buttons: HTMLButtonElement[] = [];
+    cp.options.forEach((label, i) => {
+      const btn = h('button', {
+        class: 'viz__checkpoint-option',
+        type: 'button',
+      }) as HTMLButtonElement;
+      btn.innerHTML = renderMathText(label);
+      btn.addEventListener('click', () => {
+        const right = i === cp.answer;
+        buttons.forEach((b, j) => {
+          b.disabled = true;
+          if (j === cp.answer) b.classList.add('is-right');
+          else if (j === i) b.classList.add('is-wrong');
+        });
+        node.classList.add(right ? 'is-right' : 'is-wrong');
+        const explainText = right ? cp.explain : `不对。${cp.explain}`;
+        explain.dataset.text = explainText;
+        explain.innerHTML = renderMathText(explainText);
+        explain.classList.add('is-shown');
+        goBtn.textContent = '继续播放 →';
+        goBtn.classList.add('is-primary');
+        goBtn.focus();
+      });
+      buttons.push(btn);
+      options.append(btn);
+    });
+
+    node.append(tag, ask, options, explain, foot);
+    node.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') resume();
+    });
+
+    // 卡片是在播放中途弹出的，那一刻 KaTeX 多半还没到 —— 题干里的 $x_0$ 会先显示成
+    // 等宽原文。到货后按当前状态补渲染一次：只重画文本，不动已经选中的项。
+    void preloadMath().then(() => {
+      if (this.openCheckpoint?.node !== node || !node.isConnected) return;
+      ask.innerHTML = renderMathText(cp.prompt);
+      buttons.forEach((btn, i) => {
+        btn.innerHTML = renderMathText(cp.options[i]);
+      });
+      if (explain.classList.contains('is-shown')) {
+        explain.innerHTML = renderMathText(explain.dataset.text ?? '');
+      }
+    });
+
+    this.figureHosts[partIndex].append(node);
+    this.openCheckpoint = { part: partIndex, at, node };
+  }
+
+  /** 关掉当前卡片（没有就什么都不做） */
+  private hideCheckpoint(): void {
+    const open = this.openCheckpoint;
+    if (!open) return;
+    open.node.remove();
+    this.openCheckpoint = null;
+  }
+
   /** 设置返回按钮上的文字（通常是内容条目名） */
   setTitle(text: string): void {
     const label = this.root.querySelector('.viz__back-label');
@@ -253,6 +367,7 @@ export class VizShell {
   private switchTo(index: number): void {
     if (index < 0 || index >= this.parts.length || index === this.currentPart) return;
 
+    this.hideCheckpoint();
     this.timelines.forEach((timeline) => timeline?.stop());
     this.currentPart = index;
     // 换部分后栏数可能完全不同（0 栏 / 1 栏 / 多栏）。
@@ -328,6 +443,15 @@ export class VizShell {
     const part = this.parts[index];
     part.update(t);
 
+    // 卡片开着时用户拖了进度条：收起卡片 —— 问题已经对不上画面了
+    if (
+      this.openCheckpoint &&
+      this.openCheckpoint.part === index &&
+      Math.abs(t - this.openCheckpoint.at) > 0.03
+    ) {
+      this.hideCheckpoint();
+    }
+
     // 说明文字可能含 $...$ 公式。只在原文变化时重算 ——
     // 每帧都跑一遍 KaTeX 太浪费。
     const text = part.caption(t);
@@ -393,6 +517,7 @@ export class VizShell {
   }
 
   destroy(): void {
+    this.hideCheckpoint();
     this.timelines.forEach((timeline) => timeline?.destroy());
     this.cleanups.forEach((cleanup) => cleanup());
   }

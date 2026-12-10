@@ -146,6 +146,15 @@ export function createViz(): VizDefinition {
       'K₄ 每个点都连三条边：四个奇点。走到第 5 步就没路了，还剩一条边。',
     ],
     pauseAtSegments: [0, 1],
+    checkpoints: [
+      {
+        atSegment: 0,
+        prompt: '三角形再拖一条尾巴（正好两个奇点），还能一笔画吗？',
+        options: ['能，但回不到起点', '不能，一定会卡住', '能，而且回到起点'],
+        answer: 0,
+        explain: '奇点只能当「起点」或「终点」各用一次：两个奇点正好一头一尾，走完停在另一头。',
+      },
+    ],
     columns: 1,
     mountFigure(host) {
       plot = new Plot(host, {

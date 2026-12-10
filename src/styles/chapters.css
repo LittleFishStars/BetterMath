@@ -1754,6 +1754,137 @@
   text-align: center;
 }
 
+/* ── 「先猜再看」卡片 ──
+   自动播放停在某一幕结尾时弹出来：先让读者押一个答案，下一幕去验证。
+   浮在图的下方中间，不遮住刚演完的画面；答完就收起，接着播。 */
+.viz__checkpoint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(0.5rem, 2.5vh, 1.4rem);
+  z-index: 3;
+  transform: translateX(-50%);
+  width: min(92%, 30rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem 0.75rem;
+  border-radius: var(--bm-radius-lg);
+  /* 浮层：底色要压得住图；阴影只给浮层，这里正是浮层 */
+  background: rgba(248, 251, 255, 0.97);
+  box-shadow: var(--bm-shadow-8), inset 0 0 0 1px var(--bm-stroke-soft);
+  animation: viz-checkpoint-in var(--bm-duration-slow) var(--bm-ease-decelerate) both;
+}
+
+@keyframes viz-checkpoint-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.viz__checkpoint-tag {
+  margin: 0;
+  font-size: var(--bm-font-size-caption2);
+  letter-spacing: 0.08em;
+  color: var(--bm-accent);
+}
+
+.viz__checkpoint-ask {
+  margin: 0;
+  font-size: var(--bm-font-size-body1);
+  line-height: var(--bm-line-height-normal);
+  color: var(--bm-fg-strong);
+}
+
+.viz__checkpoint-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.1rem;
+}
+
+.viz__checkpoint-option {
+  width: 100%;
+  padding: 0.42rem 0.7rem;
+  border: 0;
+  border-radius: var(--bm-radius-md);
+  background: var(--bm-brand-a08);
+  color: var(--bm-fg-default);
+  font-family: inherit;
+  font-size: var(--bm-font-size-body1);
+  line-height: var(--bm-line-height-tight);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--bm-duration-normal) var(--bm-ease-standard);
+}
+
+.viz__checkpoint-option:hover:not(:disabled) {
+  background: var(--bm-brand-a12);
+}
+
+.viz__checkpoint-option:focus-visible {
+  outline: 2px solid var(--bm-accent);
+  outline-offset: 2px;
+}
+
+.viz__checkpoint-option:disabled {
+  cursor: default;
+}
+
+/* 对与错：暖色只表示「这里不对」，和全站的误差语义一致 */
+.viz__checkpoint-option.is-right {
+  background: var(--bm-brand-a18);
+  color: var(--bm-accent);
+  font-weight: var(--bm-font-weight-semibold);
+}
+
+.viz__checkpoint-option.is-wrong {
+  background: var(--bm-status-warning-surface);
+  color: var(--bm-status-warning);
+}
+
+.viz__checkpoint-explain {
+  display: none;
+  margin: 0.15rem 0 0;
+  font-size: var(--bm-font-size-caption1);
+  line-height: var(--bm-line-height-normal);
+  color: var(--bm-fg-default);
+}
+
+.viz__checkpoint-explain.is-shown {
+  display: block;
+}
+
+.viz__checkpoint-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.viz__checkpoint-go {
+  padding: 0.3rem 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--bm-fg-muted);
+  font-family: inherit;
+  font-size: var(--bm-font-size-caption1);
+  cursor: pointer;
+  border-radius: var(--bm-radius-sm);
+}
+
+.viz__checkpoint-go.is-primary {
+  color: var(--bm-accent);
+  font-weight: var(--bm-font-weight-semibold);
+}
+
+.viz__checkpoint-go:focus-visible {
+  outline: 2px solid var(--bm-accent);
+  outline-offset: 2px;
+}
+
 /* ── 窄屏微调 ─────────────────────────────────────────── *//* ── 窄屏微调 ─────────────────────────────────────────── */
 
 @media (max-width: 40rem) {

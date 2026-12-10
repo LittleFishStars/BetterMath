@@ -11,7 +11,7 @@
  *   export const createViz = () => exploreLesson([partA, partB]);
  */
 import type { VizDefinition } from '../types';
-import { lesson, type PartConfig } from './lesson';
+import { lesson, type PartCheckpoint, type PartConfig } from './lesson';
 import { Plot, type Point } from './plot';
 import { card, hint, legend, readout, slider, type ReadoutHandle, type SliderHandle } from './panel';
 import { smoothstep } from './anim';
@@ -112,6 +112,8 @@ export interface ExplorePart {
   seconds?: readonly number[];
   captions?: readonly string[];
   pauseAtSegments?: readonly number[];
+  /** 「先猜再看」：播到指定幕结尾时停下提问（见 lesson 的 PartCheckpoint） */
+  checkpoints?: readonly PartCheckpoint[];
   /** 图的坐标范围 */
   xDomain: readonly [number, number];
   yDomain: readonly [number, number];
@@ -304,6 +306,7 @@ function toPart(spec: ExplorePart): PartConfig {
     ...(timed ? { seconds: spec.seconds } : {}),
     ...(timed && spec.captions?.length ? { captions: spec.captions } : {}),
     ...(timed && spec.pauseAtSegments?.length ? { pauseAtSegments: spec.pauseAtSegments } : {}),
+    ...(timed && spec.checkpoints?.length ? { checkpoints: spec.checkpoints } : {}),
     columns: 1,
     mountFigure(host) {
       plot = new Plot(host, {

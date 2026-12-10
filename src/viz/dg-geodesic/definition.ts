@@ -149,6 +149,15 @@ export function createViz() {
         '压成大圆：长度 0.65，正好等于两点的球心角 —— 再压也不会更短。',
       ],
       pauseAtSegments: [1],
+      checkpoints: [
+        {
+          atSegment: 0,
+          prompt: '把这段弧朝球心方向压，航程会变短还是变长？',
+          options: ['变短', '变长', '不变'],
+          answer: 0,
+          explain: '球面上两点间最短的路是大圆的那段弧 —— 越接近大圆越短，压到大圆就不再变短。',
+        },
+      ],
       columns: 1,
       mountFigure(host) {
         const built = stage(host, '球面上两点之间的圆弧族：从纬线压向大圆', 0.38);

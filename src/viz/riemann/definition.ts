@@ -260,6 +260,18 @@ export function createRiemannViz(): VizDefinition {
       label: '深入：可积是什么意思',
     },
 
+    // 一幕演完、准备切细之前停一下：先让读者押一个数，再让下一幕那道缝去回答。
+    // 参考 Mathigon 的分步揭示与「guess before reveal」，见 AGENTS.md 第 7 节。
+    checkpoints: [
+      {
+        at: T_KF_RECT,
+        prompt: '把区间从 1 段切成 16 段，露出来的缝会变成原来的多少？',
+        options: ['约 1/2', '约 1/4', '约 1/16'],
+        answer: 2,
+        explain: '每段宽度缩到 1/16，缝的总量也大致按 1/16 缩小 —— 只是「大致」：曲线越弯，差得越多。',
+      },
+    ],
+
     mountFigure(host: HTMLElement): void {
       const svg = el('svg', {
         class: 'viz__plot', viewBox: `0 0 ${VIEW_W} ${VIEW_H}`,

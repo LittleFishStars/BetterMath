@@ -311,3 +311,69 @@ node katex-check.mjs      # 公式渲染检查
   `ode-phase`、`ma-newton` 等仍是单幕页。
 - 大学物理（`up-*`）只改了 `up-newton`；其余 14 页的信息密度仍不均。
 - 与「差生」无关的深水区（`dl-*`、`cm-*`）没有动：它们的门槛是概念本身，不是节奏。
+
+---
+
+## 十、参考其它可视化项目后的一轮改进（2026-12-10 晚）
+
+这轮不是「再改几页」，而是去看了几类成熟的可视化/科普项目，把其中**本站能吸收**的做法搬进来。
+先说看了什么、结论是什么，再说落地了什么。
+
+### 10.1 看了什么，能学什么
+
+| 项目 | 它的做法 | 本站能不能直接搬 |
+| --- | --- | --- |
+| [3Blue1Brown 的 Manim](https://www.madio.live/blog/3blue1brown-style-without-coding) | 小调色板、逐项揭示、公式**变形**而不是淡入淡出、镜头尽量不动，给足停留时间 | 调色板和停留时间本站已有；公式变形成本太高，**只吸收「一帧只动一处」和克制** |
+| [Mathigon](https://mathigon.io/studio/markdown.html) | 课程拆成 step，前一步的练习做完才揭示后一步；reveal 是叙事的一部分 | 能搬：本站已有分段进度条，缺的是**幕与幕之间的主动参与** |
+| [Nicky Case：How I Make Explorable Explanations](https://blog.ncase.me/how-i-make-an-explorable-explanation/) | 先用问题勾住读者（"先爱上问题"）；从具体经验沿抽象阶梯往上爬；结尾放 sandbox 让人问自己的问题 | 第一条本站最缺：导入语常以定义开场。已写进 `AGENTS.md` 第 7 节 |
+| [Bret Victor：Explorable Explanations](https://worrydream.com/ExplorableExplanations/) | 读者能改作者的前提、立刻看到后果，"文本成为思考的环境" | 本站的滑杆/拖拽已经在做，保持 |
+| [Sam Goto：Explorable Design Patterns](https://code.sgo.to/2018/03/05/explorables-design-patterns.html) | 开场讲**问题**不讲解法；每一步用 BUT / THEREFORE 串起来，不是 AND THEN | 写进 `AGENTS.md`：一幕必须提供上一幕没有的信息（本站已有），并向因果连接靠拢 |
+| [Guess before reveal](https://design-repository-production.up.railway.app/visualizations/principles/guess-before-reveal/) | 读者**先押一个答案**，再看数据/动画去验证 | 这是本站最值得补的一块 —— 现有页面全是"播给你看" |
+| [Seeing Theory (Brown)](https://seeing-theory.brown.edu/) | 一个概念一张可控图，单位/章节边界清楚 | 本站的章节与内容条目已经对齐，未改 |
+
+### 10.2 落地：先猜再看（checkpoint）
+
+新增一个外壳级能力：**播放走到某一幕结尾时停下，问一句、给两三个选项，
+答完（或跳过）再继续**。答案交给下一幕的画面去验证 —— 读者从"被播"变成"在等验证"。
+
+- 契约：`VizPart.checkpoints`（`src/viz/types.ts`）；`lesson`/`explore` 只需写 `atSegment`，边界由工厂换算。
+- 时间轴：只拦自动播放；拖进度条、点关键帧、`End` 都不弹；同一处只问一次；
+  与 `pauseAt` 落同一点时**先提问**（否则暂停后再播就跨过去了，问题永远问不出来）。
+- 外壳：卡片浮在图的下方（不遮住刚演完的画面），正确项蓝底、错误项暖色 ——
+  与全站"暖色只表示不对"的语义一致；答完无论对错都给一句"为什么是它"。
+- 选项/题干支持 `$...$`；KaTeX 异步到货后再补渲染一次（见 `AGENTS.md` 10.18）。
+- 样式写在 `chapters.css` 的 `.viz__checkpoint*`，无边框、大圆角、阴影只给浮层。
+
+已在 9 页落地，每页只放 1 处，问的都是**下一幕真的会画出来**的答案：
+
+| 页 | 问的是什么 | 下一幕怎么回答 |
+| --- | --- | --- |
+| `riemann` | 切成 16 段，缝会缩到原来的多少 | 逐段切细，误差读数同步掉 |
+| `ma-derivative` | 第二个点滑向 $x_0$，割线停在哪 | 割线转成切线 |
+| `la-eigen` | 椭圆长/短轴方向上的向量方向会变吗 | 两个主方向被标出来 |
+| `dm-euler` | 两个奇点还能一笔画吗 | 从奇点出发走完整条尾巴 |
+| `hs-power` | $x=0.5$ 时 $x^{0.5}$ 和 $x^3$ 谁大 | 两条竖线上的点上下颠倒 |
+| `up-newton` | 斜面变陡，是哪个量在变大 | $G\sin\theta$ 的分量被画出来 |
+| `ag-quadric` | 单叶双曲面的截线会缩成一个点吗 | 刀扫过腰部，半径最小也不为零 |
+| `dg-geodesic` | 把弧往球心压，航程变短吗 | 压到大圆，长度读数变小 |
+| `pr-clt` | $n$ 变大，缝隙怎么变 | 最大缝隙单调缩小 |
+
+`AGENTS.md` 第 7 节新增第 4 条写作原则，第 8.5 节给出完整用法与三条约定
+（问在段边界 / 答案必须下一幕画得出来 / 只拦自动播放）。
+
+### 10.3 没搬的
+
+- **公式 morph（3Blue1Brown 的招牌）**：要把 $\sum m_i\Delta x_i$ 的笔画插值成积分号，
+  本站是静态页 + 无框架，成本和体积都不划算 —— 继续用"逐步换式 + 停留"。
+- **Nicky Case 的结尾 sandbox**：本站多数页面第二/多部分本身就是可拖的实验室，
+  再加一层"沙盒入口"是重复；只把「让学生问自己的问题」写进提示文案。
+- **整套新主题/新配色**：与"全站只有蓝"的硬约束冲突，保持现状。
+
+### 10.4 验收
+
+- `npx tsc --noEmit`：0 错误
+- `npm run check:viz`：清单 338 个 0 问题，公式 3759 条 0 问题
+- `npm run build`：通过；主包 205.42 kB / gzip 52.56 kB（比上一版 +2.2 kB，来自检查点卡片与时间轴逻辑）
+- 浏览器逐页核对：`riemann`、`la-eigen`、`ma-derivative` 的检查点都能在段边界弹出；
+  答对/答错的反馈、继续播放、跳过、拖走进度条自动收起均正常；
+  `ma-derivative` 的 `pauseAt` 与检查点落在同一点，验证过"先提问、答完再继续"，没有出现"弹窗后立刻又停"。

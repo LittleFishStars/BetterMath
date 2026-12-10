@@ -9,8 +9,26 @@
  *
  * 一个知识点通常写 1~3 个 PartConfig，再用 `lesson()` 组合。
  */
-import type { VizContext, VizDefinition, VizPart } from '../types';
+import type { VizCheckpoint, VizContext, VizDefinition, VizPart } from '../types';
 import { phaseOf, timing, type Phase } from './anim';
+
+/**
+ * 「先猜再看」的检查点：写「在第几幕结尾提问」，边界由 lesson 自动换算。
+ *
+ * 位置必须是某一幕的结尾 —— 问题针对刚看完的那一幕，答案交给下一幕去演。
+ */
+export interface PartCheckpoint {
+  /** 在第几幕结束时提问（0 起的幕序号） */
+  atSegment: number;
+  /** 问题，一行，支持 $...$ */
+  prompt: string;
+  /** 2–3 个选项，越短越好 */
+  options: readonly string[];
+  /** 正确项下标 */
+  answer: number;
+  /** 揭晓后的一句话解释 */
+  explain: string;
+}
 
 export interface PartConfig {
   /** 节标题（多节时显示在返回链接下面） */
@@ -25,6 +43,13 @@ export interface PartConfig {
   captions?: readonly string[];
   /** 播到第几幕末尾自动暂停（0 起的幕序号），必须落在段边界 */
   pauseAtSegments?: readonly number[];
+  /**
+   * 「先猜再看」：播到指定幕结尾时停下提问，答完继续。
+   *
+   * 两种写法都收：写 `atSegment`（第几幕）由这里换算，或者直接给
+   * `VizCheckpoint`（带 `at`）原样透传 —— 后者是给那些自己算边界的页用的。
+   */
+  checkpoints?: readonly (PartCheckpoint | VizCheckpoint)[];
   /** 面板栏数，缺省 1；结论幕传 0 */
   columns?: number | { count: number; min?: number; flex?: number };
   mountFigure: (host: HTMLElement, ctx: VizContext) => void | (() => void);
@@ -54,6 +79,25 @@ export function part(config: PartConfig): VizPart {
           pauseAt: config.pauseAtSegments
             .filter((index) => index >= 0 && index < timer.ends.length)
             .map((index) => timer.ends[index]),
+        }
+      : {}),
+
+    // 检查点位置从幕边界推，作者只写「第几幕」——和秒数一样，只留一处真源
+    ...(config.checkpoints && timer
+      ? {
+          checkpoints: config.checkpoints
+            .map((cp) => ({
+              cp,
+              at: 'at' in cp ? cp.at : timer.ends[cp.atSegment],
+            }))
+            .filter(({ at }) => typeof at === 'number' && Number.isFinite(at))
+            .map(({ cp, at }) => ({
+              at: at as number,
+              prompt: cp.prompt,
+              options: cp.options,
+              answer: cp.answer,
+              explain: cp.explain,
+            })),
         }
       : {}),
 

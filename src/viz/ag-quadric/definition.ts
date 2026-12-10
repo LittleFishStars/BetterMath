@@ -124,6 +124,15 @@ export function createViz(): VizDefinition {
       '双叶：中间那一层根本没有截线 —— 半径 √(z₀²−1) 在 |z₀|<1 时无解。',
     ],
     pauseAtSegments: [0, 1],
+    checkpoints: [
+      {
+        atSegment: 0,
+        prompt: '换成单叶双曲面，同一把刀切下去，截线还会缩成一个点吗？',
+        options: ['会，两头都缩成点', '不会，腰部最细但始终是一圈', '会整个消失'],
+        answer: 1,
+        explain: '单叶的截线半径是 $\\sqrt{1+z_0^2}$，$z_0=0$ 时最小也只有 1 —— 永远不会缩成点。',
+      },
+    ],
     columns: 1,
     mountFigure(host) {
       scene = stageOf(host, '二次曲面与水平截线三维示意');

@@ -31,6 +31,16 @@ export interface TimelineOptions {
    * 把控制权交回去。拖动、点关键帧不受影响 —— 只有播放会被拦。
    */
   pauseAt?: readonly number[] | undefined;
+  /**
+   * 「先猜再看」的检查点位置（内部进度）。
+   *
+   * 自动播放跨过时停在该点并回调 onCheckpoint，由外壳弹问题；
+   * 同一个位置只问一次 —— 答完接着播，不会反复打断。
+   * 拖动进度条跨过不算，只有播放会触发。
+   */
+  checkpoints?: readonly number[] | undefined;
+  /** 跨过检查点（见 checkpoints）时通知外壳 */
+  onCheckpoint?: ((t: number) => void) | undefined;
   /** 进度变化（拖动 / 播放 / 跳转都会触发） */
   onProgress: (t: number) => void;
 }
@@ -58,7 +68,12 @@ export class Timeline {
   private readonly segments: readonly VizSegment[];
   private readonly keyframes: readonly number[];
   private readonly pauseAt: readonly number[];
+  private readonly checkpoints: readonly number[];
+  private readonly onCheckpoint: ((t: number) => void) | undefined;
   private readonly onProgress: (t: number) => void;
+
+  /** 已经问过的检查点：重播不再追问 */
+  private readonly asked = new Set<number>();
 
   private t = 0;
   private playing = false;
@@ -83,6 +98,8 @@ export class Timeline {
     this.segments = options.segments;
     this.keyframes = options.keyframes;
     this.pauseAt = [...(options.pauseAt ?? [])].sort((a, b) => a - b);
+    this.checkpoints = [...(options.checkpoints ?? [])].sort((a, b) => a - b);
+    this.onCheckpoint = options.onCheckpoint;
     this.onProgress = options.onProgress;
     // 秒数是小数，直接累加会带出 18.799999999999997 这种噪声，
     // 它会出现在进度条的 aria-valuemax 上。取两位小数即可。
@@ -298,7 +315,10 @@ export class Timeline {
     // 但只要这个值因为任何一次换算落成 0.1799999…（暂停点 0.18），
     // 第一帧立刻就会被判成「又跨过了一次」，表现为「点了播放马上又停」。
     // 推过那一点就没有这个边界可言了。
-    if (this.pauseAt.some((p) => Math.abs(this.t - p) < 1e-9)) {
+    if (
+      this.pauseAt.some((p) => Math.abs(this.t - p) < 1e-9) ||
+      this.checkpoints.some((p) => Math.abs(this.t - p) < 1e-9)
+    ) {
       this.t = Math.min(1, this.t + 1e-6);
       this.paintTrack();
     }
@@ -322,15 +342,24 @@ export class Timeline {
       const seconds = this.tToTime(this.t) + (dt / 1000) * SPEEDS[this.speedIndex];
       this.t = seconds >= this.totalSeconds ? 1 : this.timeToT(seconds);
 
-      // 跨过某个暂停点就停在该点，把控制权交回用户。
+      // 跨过某个暂停点 / 检查点就停在该点，把控制权交回用户。
       // 用「before < p <= t」判断，暂停后再点播放不会立刻又停（before 已等于 p）。
+      // 两者落在同一个点时先提问：答完继续播，暂停点已被越过，不会再拦一次。
       const pause = this.pauseAt.find((p) => before < p && this.t >= p);
+      const ask = this.checkpoints.find((p) => before < p && this.t >= p && !this.asked.has(p));
 
-      if (pause !== undefined) {
-        this.t = pause;
+      // 同一个点时让提问优先：否则先停在暂停点，再开播就跨过了它，问题永远问不出来
+      const next = ask !== undefined && (pause === undefined || ask <= pause) ? ask : pause;
+
+      if (next !== undefined) {
+        this.t = next;
         this.paintTrack();
         this.onProgress(this.t);
         this.stop();
+        if (ask === next) {
+          this.asked.add(next);
+          this.onCheckpoint?.(next);
+        }
         return;
       }
 
