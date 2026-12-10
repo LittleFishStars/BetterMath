@@ -48,12 +48,44 @@ export interface ExploreSegment {
 
 /** 一段面积填充 */
 export interface ExploreArea {
-  fn: (x: number) => number;
-  from: number;
-  to: number;
-  baseline?: number;
+fn: (x: number) => number;
+from: number;
+to: number;
+baseline?: number;
+color?: string;
+opacity?: number;
+}
+
+/** 一根柱子：概率质量、计数、频数都靠它 */
+export interface ExploreBar {
+  x: number;
+  /** 柱顶高度 */
+  y: number;
+  /** 柱宽，缺省 0.62 */
+  w?: number;
   color?: string;
   opacity?: number;
+}
+
+/** 一个矩形：样本空间、事件区域、约束带 */
+export interface ExploreRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  color?: string;
+  opacity?: number;
+  /** 缺省只描边不填充 */
+  fill?: boolean;
+  dash?: string;
+}
+
+/** 一支箭头：向量、梯度、法向、流 */
+export interface ExploreArrow {
+  from: Point;
+  to: Point;
+  color?: string;
+  width?: number;
 }
 
 /** 一帧画面：给定滑杆值 u，返回这一刻要画的东西 */
@@ -62,6 +94,9 @@ export interface ExploreFrame {
   dots?: ExploreDot[];
   segments?: ExploreSegment[];
   areas?: ExploreArea[];
+  bars?: ExploreBar[];
+  rects?: ExploreRect[];
+  arrows?: ExploreArrow[];
   /** 图上文字（世界坐标） */
   notes?: Array<{ x: number; y: number; text: string; color?: string; anchor?: 'start' | 'middle' | 'end' }>;
   /** 读数：与滑杆同源，避免「图上/读数错峰」 */
@@ -132,6 +167,61 @@ function drawFrame(p: Plot, f: ExploreFrame): void {
       ...(s.color ? { color: s.color } : {}),
       ...(s.width === undefined ? {} : { width: s.width }),
       ...(s.dash ? { dash: s.dash } : {}),
+    });
+  }
+  // 矩形：样本空间、事件区域、约束带。先画填充再画描边，
+  // 顺序固定，免得半透明块盖住后面的线。
+  for (const r of f.rects ?? []) {
+    const pts: Point[] = [
+      [r.x, r.y],
+      [r.x + r.w, r.y],
+      [r.x + r.w, r.y + r.h],
+      [r.x, r.y + r.h],
+      [r.x, r.y],
+    ];
+    if (r.fill !== false) {
+      p.area(pts, {
+        ...(r.color ? { fill: r.color } : {}),
+        ...(r.opacity === undefined ? {} : { opacity: r.opacity }),
+        baseline: r.y,
+        from: r.x,
+        to: r.x + r.w,
+      });
+    }
+    p.curve(pts, {
+      ...(r.color ? { color: r.color } : {}),
+      width: 1.4,
+      ...(r.dash ? { dash: r.dash } : {}),
+      opacity: r.fill === false ? 1 : 0.75,
+    });
+  }
+  // 柱子：概率质量、计数。用细矩形堆出来，顶端不封口。
+  for (const b of f.bars ?? []) {
+    const w = b.w ?? 0.62;
+    const pts: Point[] = [
+      [b.x - w / 2, 0],
+      [b.x - w / 2, b.y],
+      [b.x + w / 2, b.y],
+      [b.x + w / 2, 0],
+    ];
+    p.area(pts, {
+      ...(b.color ? { fill: b.color } : {}),
+      ...(b.opacity === undefined ? {} : { opacity: b.opacity }),
+      baseline: 0,
+      from: b.x - w / 2,
+      to: b.x + w / 2,
+    });
+    p.curve([pts[0], pts[1], pts[2], pts[3]], {
+      ...(b.color ? { color: b.color } : {}),
+      width: 1.2,
+      opacity: 0.8,
+    });
+  }
+  // 箭头：向量、梯度、法向。Plot.arrow 已带箭头头。
+  for (const a of f.arrows ?? []) {
+    p.arrow(a.from, a.to, {
+      ...(a.color ? { color: a.color } : {}),
+      ...(a.width === undefined ? {} : { width: a.width }),
     });
   }
   for (const d of f.dots ?? []) {
