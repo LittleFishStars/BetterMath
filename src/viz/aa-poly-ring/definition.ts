@@ -166,7 +166,7 @@ export function createViz() {
       intro: '域上的多项式可以像整数一样做除法，余式次数更低。',
       seconds: SECONDS,
       captions: [
-        `先消最高次项 $x^4$：减去 $x^2\cdot b$，次数从 4 降到 3。`,
+        `先消最高次项 $x^4$：减去 $x^2\\cdot b$，次数从 4 降到 3。`,
         '再消最高次项：次数继续降。',
         '一直降下去，最后余式的次数比除式低。',
         `得到 $a=qb+r$，其中 $\\deg r<\\deg b$。`,
@@ -224,7 +224,7 @@ export function createViz() {
           },
         });
         pidRead = readout(host, { label: '多项式环' });
-        hint(host, '切到 $\mathbb{Z}$，看暖色的 PID 那格 —— 这是反例。');
+        hint(host, '切到 $\\mathbb{Z}$，看暖色的 PID 那格 —— 这是反例。');
         drawChain();
       },
     },

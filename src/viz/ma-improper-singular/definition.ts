@@ -224,7 +224,7 @@ export function createViz() {
       intro: '被积函数在端点冲到无穷，积分还可能存在 —— 只要它爆得够快。',
       seconds: SECONDS_1,
       captions: [
-        '曲线在 0 处冲到无穷，可 $1/\sqrt{x}$ 的面积只有 2。',
+        '曲线在 0 处冲到无穷，可 $1/\\sqrt{x}$ 的面积只有 2。',
         '指数一到 1，面积就涨不停 —— 这就是发散。',
         '只差 0.1：$p=0.9$ 收敛到 10，$p=1.1$ 发散。',
       ],
@@ -244,8 +244,8 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '瑕积分',
-          body: '先积到 $\varepsilon$，再让 $\varepsilon\to0^+$：$p<1$ 时面积停在有限值，$p\ge1$ 时涨不停。',
-          formula: '\int_0^1\frac{\mathrm{d}x}{x^{p}}=\frac{1}{1-p}\;(p<1)',
+          body: '先积到 $\\varepsilon$，再让 $\\varepsilon\\to0^+$：$p<1$ 时面积停在有限值，$p\\ge1$ 时涨不停。',
+          formula: '\\int_0^1\\frac{\\mathrm{d}x}{x^{p}}=\\frac{1}{1-p}\;(p<1)',
         });
         readEpsA = readout(host, { label: '当前 ε', value: '—' });
         readAreaA = readout(host, { label: '积到 ε 为止的面积', value: '—' });
@@ -281,7 +281,7 @@ export function createViz() {
         card(host, {
           title: '比较判别法',
           body: '用已知曲线把未知的夹住：$g$ 可积则 $f$ 可积，$g$ 发散则 $f$ 发散。',
-          formula: '0\le f\le g\;\Rightarrow\;\int f\le\int g',
+          formula: '0\\le f\\le g\;\\Rightarrow\;\\int f\\le\\int g',
         });
         slider(host, {
           label: 'ε = 10⁻ᵏ（k）',

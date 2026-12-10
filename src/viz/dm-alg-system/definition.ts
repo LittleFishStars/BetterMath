@@ -331,7 +331,7 @@ export function createViz(): VizDefinition {
           formula: 'e*a=a,\\quad a*a^{-1}=e',
         });
         levelRead = readout(host, { label: '当前到达', value: '半群' });
-        hint(host, '$\mathbb Z_4$ 的加法三条都满足，所以它是群。');
+        hint(host, '$\\mathbb Z_4$ 的加法三条都满足，所以它是群。');
         drawPartOne(0);
       },
       update(t) {
@@ -340,7 +340,7 @@ export function createViz(): VizDefinition {
     },
     {
       title: '二、同态要保运算',
-      captions: ['选两个元素，验证 $\\varphi(a+b)=\varphi(a)+\varphi(b)$ 是否成立。'],
+      captions: ['选两个元素，验证 $\\varphi(a+b)=\\varphi(a)+\\varphi(b)$ 是否成立。'],
       columns: 1,
       mountFigure(host) {
         const svg = el('svg', {

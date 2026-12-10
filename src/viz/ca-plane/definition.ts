@@ -90,7 +90,7 @@ export function createViz() {
   };
 
   const partA = {
-    intro: '复数写成 $z = r e^{i\theta}$：一个长度，加上一个转角。',
+    intro: '复数写成 $z = r e^{i\\theta}$：一个长度，加上一个转角。',
     seconds: [] as const,
     captions: ['拖动 $z$：模是半径，辐角是它转过的角。'],
     columns: 1,

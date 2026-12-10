@@ -73,11 +73,11 @@ export function createViz() {
   return lesson(
     {
       title: 'Kähler 势：一个函数决定度量',
-      intro: '局部存在实函数 $\varphi$（Kähler 势），度量由 $g=\partial^2\varphi/\partial z\partial\bar z$ 给出。',
+      intro: '局部存在实函数 $\\varphi$（Kähler 势），度量由 $g=\\partial^2\\varphi/\\partial z\\partial\\bar z$ 给出。',
       seconds: [3.2, 3.4],
       captions: [
-        '势 $\varphi=r^2+\varepsilon r^4$：$\varepsilon=0$ 是平坦 $\mathbb{C}$，$\varepsilon>0$ 让势的碗边翘起。',
-        '拖动 $\varepsilon$：势的形状决定度量，度量在原点一阶平坦。',
+        '势 $\\varphi=r^2+\\varepsilon r^4$：$\\varepsilon=0$ 是平坦 $\\mathbb{C}$，$\\varepsilon>0$ 让势的碗边翘起。',
+        '拖动 $\\varepsilon$：势的形状决定度量，度量在原点一阶平坦。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -89,7 +89,7 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: 'Kähler 势',
-          body: '$\varphi=|z|^2+\varepsilon|z|^4$，$|z|^2=x^2+y^2$。',
+          body: '$\\varphi=|z|^2+\\varepsilon|z|^4$，$|z|^2=x^2+y^2$。',
           formula: 'g_{z\\bar z}=\\frac{\\partial^2\\varphi}{\\partial z\\partial\\bar z}',
         });
         slider(host, {
@@ -113,11 +113,11 @@ export function createViz() {
     },
     {
       title: '度量一阶平坦，ω 闭',
-      intro: '度量 $g=1+4\varepsilon r^2$ 在原点一阶平坦；Kähler 形式 $\omega=i\partial\bar\partial\varphi$ 自动闭。',
+      intro: '度量 $g=1+4\\varepsilon r^2$ 在原点一阶平坦；Kähler 形式 $\\omega=i\\partial\\bar\\partial\\varphi$ 自动闭。',
       seconds: [3.2, 3.4],
       captions: [
-        '度量 $g=1+4\varepsilon r^2$：原点处 $g(0)=1$、$\nabla g(0)=0$，一阶平坦。',
-        '无论 $\varepsilon$ 多大，$\omega=i\partial\bar\partial\varphi$ 都满足 $d\omega=0$。',
+        '度量 $g=1+4\\varepsilon r^2$：原点处 $g(0)=1$、$\\nabla g(0)=0$，一阶平坦。',
+        '无论 $\\varepsilon$ 多大，$\\omega=i\\partial\\bar\\partial\\varphi$ 都满足 $d\\omega=0$。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -129,7 +129,7 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: 'Kähler 条件 dω = 0',
-          body: '$\omega(u,v)=g(Ju,v)$；由势给出的 $\omega$ 自动闭。',
+          body: '$\\omega(u,v)=g(Ju,v)$；由势给出的 $\\omega$ 自动闭。',
           formula: '\\omega=\\tfrac{i}{2}g_{z\\bar z}\\,dz\\wedge d\\bar z,\\qquad d\\omega=0',
         });
         readsB = {

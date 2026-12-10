@@ -153,7 +153,7 @@ export function createViz() {
       title: '自己调 ε 与 N',
       intro: '把容差和起点都交给你 —— 坏点集的大小正好是 $1-\\varepsilon^{1/N}$。',
       columns: 1,
-      captions: ['$\varepsilon$ 再小、$N$ 再大，坏点集都能压到任意小；挖掉之后误差就是 $\varepsilon$。'],
+      captions: ['$\\varepsilon$ 再小、$N$ 再大，坏点集都能压到任意小；挖掉之后误差就是 $\\varepsilon$。'],
       mountFigure(host) {
         plot2 = newPlot(host, '可调容差与起点的坏点集');
         paint();

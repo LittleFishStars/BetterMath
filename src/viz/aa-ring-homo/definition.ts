@@ -303,7 +303,7 @@ export function createViz() {
     {
       title: '核与像',
       intro: '改模数，或者把定义域缩到 $2\\mathbb{Z}$ —— 像就不再是整环。',
-      captions: ['商掉核就等于像；缩到 $2\mathbb{Z}$ 后不满射，像是真子环。'],
+      captions: ['商掉核就等于像；缩到 $2\\mathbb{Z}$ 后不满射，像是真子环。'],
       columns: 1,
       mountFigure(host) {
         figB = newFigure('模 n 环上的核与像');

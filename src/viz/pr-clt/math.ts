@@ -112,7 +112,8 @@ export const partA: ExplorePart = {
         // z=0 的对称轴
         { a: [0, 0], b: [0, 0.42], color: MUTED, width: 1, dash: '3 5' },
       ],
-      dots: [{ x: z, y: yTop, color: G, r: 3.4, label: `最大缝隙 ${dev.toFixed(4)}` }],
+      // 峰值处不写「最大缝隙」文字：缝隙很小时它会和下面的 Δ 叠在一起，读数里已有
+      dots: [{ x: z, y: yTop, color: G, r: 3.4 }],
       notes: [
         { x: z + 0.12, y: (yTop + yBot) / 2, text: `Δ=${dev.toFixed(4)}`, color: G, anchor: 'start' },
         { x: -3.9, y: 0.4, text: `n = ${n}`, color: FG, anchor: 'start' },

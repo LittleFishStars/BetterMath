@@ -52,7 +52,7 @@ export function createViz() {
       p.curve((x: number) => x ** 3, { from: -1, to: 1, color: 'var(--bm-chart-line)', width: 2.8 });
       p.area((x: number) => x ** 3, { baseline: 0, fill: 'var(--bm-chart-fill)', opacity: 0.3 });
       p.segment([-1, 0], [1, 0], { color: 'var(--bm-chart-axis)', width: 1.2 });
-      p.text(0, 1.18, '$\int_{-1}^{1}x^3\\,dx=0$', {
+      p.text(0, 1.18, '$\\int_{-1}^{1}x^3\\,dx=0$', {
         anchor: 'middle',
         size: 14,
         color: 'var(--bm-accent)',
@@ -168,7 +168,7 @@ export function createViz() {
     intro: '把节点放在 Legendre 多项式的根上，n 点就能精确算到 2n−1 次。',
     seconds: SECONDS,
     captions: [
-      '2 点节点是 $\\pm1/\sqrt3$、权重各 $1$，对 $x^3$ 精确到 $0$。',
+      '2 点节点是 $\\pm1/\\sqrt3$、权重各 $1$，对 $x^3$ 精确到 $0$。',
       '阶梯图上，$m\\le 2n-1$ 是蓝（精确），$m>2n-1$ 是暖（不精确）。',
       '拖动点数 $n$：代数精度 $2n-1$，$x^{2n}$ 恰好越界。',
     ],

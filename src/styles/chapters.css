@@ -1744,8 +1744,9 @@
   margin: 0;
   padding: 1rem 1.5rem;
   border-radius: 16px;
-  /* 曲线在开场就有半可见度，文字压在上面需要一个衬底才读得清 */
-  background: rgba(248, 251, 255, 0.88);
+  /* 曲线在开场就有半可见度，文字压在上面需要一个衬底才读得清。
+     太透会让图从字后面透出来，读起来发花 —— 0.94 刚好压得住。 */
+  background: rgba(248, 251, 255, 0.94);
   font-size: clamp(0.92rem, 1.6vw, 1.06rem);
   line-height: 1.95;
   letter-spacing: 0.015em;

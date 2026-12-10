@@ -229,7 +229,7 @@ export function createViz() {
         },
       });
 
-      hint(host, '拖初值 $y_0$，看左右两个积分读数怎样同步增长；再留意那条被除掉的 $y\equiv0$。');
+      hint(host, '拖初值 $y_0$，看左右两个积分读数怎样同步增长；再留意那条被除掉的 $y\\equiv0$。');
     },
     update(t) {
       lastT = t;

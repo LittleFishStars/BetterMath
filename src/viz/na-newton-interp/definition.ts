@@ -205,7 +205,7 @@ export function createViz() {
       intro: '差商是差商的差商：一阶是相邻斜率，高阶是上一行的差商的差商。',
       seconds: SECONDS_1,
       captions: [
-        '取 $f(x)=\mathrm{e}^x$ 的 4 个点值，先摆好零阶差商。',
+        '取 $f(x)=\\mathrm{e}^x$ 的 4 个点值，先摆好零阶差商。',
         '一阶差商就是相邻两点的斜率 $f[x_i,x_{i+1}]$。',
         '逐行递推，行数每加一，差商阶数加一。',
         '取首列做系数，逐项乘 $(x-x_i)$ 就拼出 $P(x)$。',
@@ -232,8 +232,8 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '差商递推',
-          body: '$f[x_i,\\dots,x_{i+k}]=\dfrac{f[x_{i+1},\dots,x_{i+k}]-f[x_i,\dots,x_{i+k-1}]}{x_{i+k}-x_i}$，阶数每升一，再做一次差。',
-          formula: 'P(x)=f[x_0]+f[x_0,x_1](x-x_0)+\dots+f[x_0..x_n]\prod_{i<n}(x-x_i)',
+          body: '$f[x_i,\\dots,x_{i+k}]=\\dfrac{f[x_{i+1},\\dots,x_{i+k}]-f[x_i,\\dots,x_{i+k-1}]}{x_{i+k}-x_i}$，阶数每升一，再做一次差。',
+          formula: 'P(x)=f[x_0]+f[x_0,x_1](x-x_0)+\\dots+f[x_0..x_n]\\prod_{i<n}(x-x_i)',
         });
         readDD = readout(host, { label: '差商阶数', value: '—' });
         readTerm = readout(host, { label: '多项式项数', value: '—' });
@@ -268,7 +268,7 @@ export function createViz() {
       mountPanel(host, ctx) {
         card(host, {
           title: '增量式求值',
-          body: '记 $\\Delta_k=f[x_0..x_k]\\prod_{i<k}(x-x_i)$，则 $P(x)=\sum\\Delta_k$。$n$ 次多项式由 $n+1$ 个节点确定。',
+          body: '记 $\\Delta_k=f[x_0..x_k]\\prod_{i<k}(x-x_i)$，则 $P(x)=\\sum\\Delta_k$。$n$ 次多项式由 $n+1$ 个节点确定。',
           formula: '\\Delta_k=f[x_0,\\dots,x_k]\\prod_{i=0}^{k-1}(x-x_i)',
         });
         slider(host, {

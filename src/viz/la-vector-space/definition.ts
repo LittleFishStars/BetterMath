@@ -262,7 +262,7 @@ export function createViz() {
         });
         card(overlay, {
           title: '维数',
-          body: '基里向量的个数。$\det=0$ 时两个向量只张成一条线，维数从 2 掉到 1。',
+          body: '基里向量的个数。$\\det=0$ 时两个向量只张成一条线，维数从 2 掉到 1。',
         });
       },
     },

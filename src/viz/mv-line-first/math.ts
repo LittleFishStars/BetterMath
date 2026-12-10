@@ -74,7 +74,7 @@ export const partA: ExplorePart = {
   captions: [
     '半圆 $L:x^2+y^2=a^2$ 就是积分路径，$ds$ 是弧上的一小段。',
     '弧外那几支箭头是每一点的密度：长度正比于 $f=x^2+y^2=a^2$，虚线轮廓就是它连成的边。',
-    '密度沿弧处处相同，所以 $\int_L f\\,ds=a^2\cdot\pi a=\pi a^3$。',
+    '密度沿弧处处相同，所以 $\\int_L f\\,ds=a^2\\cdot\\pi a=\\pi a^3$。',
   ],
   pauseAtSegments: [0, 1],
   xDomain: [-3.15, 3.15],

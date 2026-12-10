@@ -212,9 +212,9 @@ export function createViz() {
       intro: '1-形式是「等值线的密度」：等值线越密，它越大。星算子把它转 90°。',
       seconds: [3.4, 4.2, 3.6],
       captions: [
-        '一族等距直线就是 1-形式 $\omega=a\,dx+b\,dy$：相邻两条线的间距是 $1/|\omega|$。',
-        '$\star\omega$ 就是 $\omega$ 转 90°：两者张成的平行四边形面积是 $|\omega|^2$。',
-        '星算子是二维的自映射：$\star\star=-1$，1-形式送回 1-形式。',
+        '一族等距直线就是 1-形式 $\\omega=a\,dx+b\,dy$：相邻两条线的间距是 $1/|\\omega|$。',
+        '$\\star\\omega$ 就是 $\\omega$ 转 90°：两者张成的平行四边形面积是 $|\\omega|^2$。',
+        '星算子是二维的自映射：$\\star\\star=-1$，1-形式送回 1-形式。',
       ],
       pauseAtSegments: [0, 1],
       columns: 1,
@@ -256,11 +256,11 @@ export function createViz() {
         readNorm = readout(host, { label: '|ω|' });
         readSpacing = readout(host, { label: '等值线间距 1/|ω|' });
         readWedge = readout(host, { label: 'ω∧⋆ω 的系数' });
-        hint(host, '拖 $a$、$b$：$\star\omega$ 始终与 $\omega$ 垂直，张成的平行四边形面积就是 $|\omega|^2$。');
+        hint(host, '拖 $a$、$b$：$\\star\\omega$ 始终与 $\\omega$ 垂直，张成的平行四边形面积就是 $|\\omega|^2$。');
         card(host, {
           title: '星算子',
-          body: '平面上 $\star$ 就是把 1-形式转 $90°$，而且 $\star\star=-1$。',
-          formula: '\omega\wedge\star\omega=|\omega|^{2}\,\mathrm{vol}',
+          body: '平面上 $\\star$ 就是把 1-形式转 $90°$，而且 $\\star\\star=-1$。',
+          formula: '\\omega\\wedge\\star\\omega=|\\omega|^{2}\,\\mathrm{vol}',
         });
       },
       update(t) {
@@ -269,11 +269,11 @@ export function createViz() {
     },
     {
       title: '环面上的本征值',
-      intro: '$\Delta_H=d\\delta+\\delta d$；在环面上本征函数把环面切成格，本征值由格数决定。',
+      intro: '$\\Delta_H=d\\delta+\\delta d$；在环面上本征函数把环面切成格，本征值由格数决定。',
       seconds: [3.6, 4.6, 4.4],
       captions: [
         '环面 $T^2$ 的坐标是 $u$、$v$ 两个方向：$u$ 走大圈，$v$ 走小圈。',
-        '本征函数 $\\sin(mu)\sin(nv)$ 的节线把环面切成 $m\\times n$ 格。',
+        '本征函数 $\\sin(mu)\\sin(nv)$ 的节线把环面切成 $m\\times n$ 格。',
         '$\\Delta_H f=\\lambda f$，$\\lambda=m^2/R^2+n^2/r^2$：只由整数决定。',
       ],
       pauseAtSegments: [0, 1],

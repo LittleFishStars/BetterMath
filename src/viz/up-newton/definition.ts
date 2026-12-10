@@ -1,19 +1,25 @@
 /**
- * 牛顿运动定律 · 受力分析
+ * 牛顿运动定律 · 斜面上的受力分析
  *
- * 斜面上的物块受三个力：重力 G=mg、支持力 N、静/动摩擦 f。
- * 自由体图把 G 沿「平行斜面 / 垂直斜面」分解：
- *   下滑 G·sinθ，压向斜面 G·cosθ（N 与后者平衡）。
- * 沿斜面合力 F_net = G·sinθ − μN，由 F=ma 得加速度。
- * 当 G·sinθ ≤ μN 时静摩擦足够，物块不动（a=0）。
- * 拖角度 θ、摩擦系数 μ 与质量 m，即时看到力的分解、合力与加速度。
+ * 一句话：斜面上真正的力只有重力；支持力和摩擦是斜面「抵住」物块才出现的，
+ * 而它们的大小又由重力的垂直分量决定。
+ *
+ * 三幕：
+ *   0  只画重力：物块上唯一「真的有」的力，竖直向下
+ *   1  把重力拆成两块：沿斜面下滑的 G·sinθ、压向斜面的 G·cosθ
+ *   2  斜面顶回来：N = G·cosθ，摩擦最多 μN；G·sinθ 一旦超过它，就滑起来
+ *
+ * 拖 θ、μ、m 会立刻重画，三幕只是「逐步把力画出来」，不改变物理。
  */
-import { fmt } from '../kit/anim';
+import { fmt, smoothstep, timing } from '../kit/anim';
 import { lesson } from '../kit/lesson';
-import { card, hint, readout, slider, toggle } from '../kit/panel';
+import { card, hint, readout, slider } from '../kit/panel';
 import { Plot } from '../kit/plot';
 import type { VizDefinition } from '../types';
 import { analyze, radOf } from './math';
+
+const TIMER = timing([4.2, 5.6, 5.4]);
+const ENDS = TIMER.ends;
 
 export function createViz(): VizDefinition {
   let plot: Plot | null = null;
@@ -21,121 +27,186 @@ export function createViz(): VizDefinition {
   let deg = 30;
   let mu = 0.2;
   let mass = 2;
-  let showDecomp = true;
 
   let outG: ReturnType<typeof readout> | null = null;
-  let outN: ReturnType<typeof readout> | null = null;
   let outF: ReturnType<typeof readout> | null = null;
-  let outNet: ReturnType<typeof readout> | null = null;
   let outAcc: ReturnType<typeof readout> | null = null;
 
-  const draw = (): void => {
+  let lastT = 0;
+
+  const draw = (t: number): void => {
     const p = plot;
     if (!p) return;
-    p.clear();
-    // 无坐标轴：自由体图用等比例，让角度与力方向真实
+    lastT = t;
+
     const rad = radOf(deg);
     const a = analyze(mass, rad, mu);
-
+    const weight = mass * 9.8;
     const cosT = Math.cos(rad);
     const sinT = Math.sin(rad);
-    // 沿斜面向上 u，斜面法线向外 n
+
+    // 沿斜面向上 u、斜面法线向外 n
     const u: readonly [number, number] = [cosT, sinT];
     const n: readonly [number, number] = [-sinT, cosT];
 
-    // 斜面（过原点，方向 u），画成一条长线
+    // 三幕的显隐：幕 0 只有重力；幕 1 加分解；幕 2 加支持力与摩擦。
+    // 起止从段边界推，不写字面量。
+    const aDecomp = smoothstep(ENDS[0], ENDS[0] + 0.05, t);
+    const aContact = smoothstep(ENDS[1], ENDS[1] + 0.05, t);
+
+    p.clear();
+
+    // ── 斜面 ──
     const L = 8.5;
     p.segment([-L * u[0], -L * u[1]], [L * u[0], L * u[1]], {
       color: 'var(--bm-chart-outline)',
       width: 3,
     });
 
-    // 物块：以原点为中心、贴着斜面的小方块（用两条边示意）
-    const h = 0.9;
-    const o = 0.45;
-    // 四个角：沿斜面 ±h，法线方向 o..o+尺寸
+    // ── 物块 ──
+    const h = 0.8;
+    const o = 0.4;
     const corner = (su: number, sn: number): readonly [number, number] => [
       su * u[0] + sn * n[0],
       su * u[1] + sn * n[1],
     ];
-    const c1 = corner(-h, o);
-    const c2 = corner(h, o);
-    const c3 = corner(h, o + 1.4);
-    const c4 = corner(-h, o + 1.4);
-    p.area([c1, c2, c3, c4], { fill: 'var(--bm-chart-fill)', opacity: 1 });
+    p.area([corner(-h, o), corner(h, o), corner(h, o + 1.2), corner(-h, o + 1.2)], {
+      fill: 'var(--bm-chart-fill)',
+      opacity: 1,
+    });
 
-    // 物块的质心：法线方向 o+0.7
-    const co = o + 0.7;
-    const cx = co * n[0];
-    const cy = co * n[1];
+    const co = o + 0.6;
+    const at = (dx: number, dy: number): readonly [number, number] => [co * n[0] + dx, co * n[1] + dy];
 
-    const S = 0.28; // N → 世界长度
-    const at = (dx: number, dy: number): readonly [number, number] => [cx + dx, cy + dy];
+    const S = 0.34; // N → 世界长度
 
-    // 重力 G = mg 竖直向下
-    p.arrow(at(0, 0), at(0, -mass * 9.8 * S), {
+    // ── 重力（第一幕起就有）──
+    const gLen = weight * S;
+    p.arrow(at(0, 0), at(0, -gLen), {
       color: 'var(--bm-chart-line)',
-      width: 2.6,
-      label: `G=${fmt(mass * 9.8, 1)}N`,
+      width: 2.8,
+    });
+    p.textAt(p.sx(co * n[0]), p.sy(co * n[1] - gLen) + 16, `G=${fmt(weight, 1)}N`, {
+      size: 12,
+      color: 'var(--bm-chart-line)',
     });
 
-    // 支持力 N 沿法线向外
-    const nLen = mass * 9.8 * Math.cos(rad) * S;
-    p.arrow(at(0, 0), at(n[0] * nLen, n[1] * nLen), {
-      color: 'var(--bm-accent)',
-      width: 2.6,
-      label: `N=${fmt(mass * 9.8 * Math.cos(rad), 1)}N`,
-    });
-
-    // 摩擦 f：沿斜面向上，大小 fs
-    const fLen = a.fs * S;
-    p.arrow(at(0, 0), at(u[0] * fLen, u[1] * fLen), {
-      color: 'var(--bm-chart-fill)',
-      width: 2.4,
-      label: `f=${fmt(a.fs, 1)}N`,
-    });
-
-    // 重力的两分量（暖色，受力分解）
-    if (showDecomp) {
-      const gsLen = a.gs * S;
-      const gnLen = mass * 9.8 * Math.cos(rad) * S;
-      // 平行分量（沿斜面向下） = -u，垂直分量（压向斜面） = -n
+    // ── 分解：沿斜面向下 + 压向斜面（暖色虚线，只表示「拆开看」）──
+    if (aDecomp > 0.01) {
+      const gsLen = a.gs * S * aDecomp;
+      const gnLen = weight * cosT * S * aDecomp;
       p.arrow(at(0, 0), at(-u[0] * gsLen, -u[1] * gsLen), {
-        color: 'var(--bm-chart-outline)',
-        width: 1.8,
-        dash: '5 4',
-        label: `G∥=${fmt(a.gs, 1)}N`,
+        color: 'var(--bm-chart-gap)',
+        width: 2,
+        dash: '6 4',
       });
+      p.textAt(
+        p.sx(co * n[0] - u[0] * gsLen) - 6,
+        p.sy(co * n[1] - u[1] * gsLen) + 14,
+        `Gsinθ=${fmt(a.gs, 1)}N`,
+        { size: 12, anchor: 'end', color: 'var(--bm-status-warning)' },
+      );
       p.arrow(at(0, 0), at(-n[0] * gnLen, -n[1] * gnLen), {
-        color: 'var(--bm-chart-outline)',
-        width: 1.8,
-        dash: '5 4',
-        label: `G⊥=${fmt(mass * 9.8 * Math.cos(rad), 1)}N`,
+        color: 'var(--bm-chart-gap)',
+        width: 2,
+        dash: '6 4',
       });
+      p.textAt(
+        p.sx(co * n[0] - n[0] * gnLen) + 8,
+        p.sy(co * n[1] - n[1] * gnLen) + 4,
+        `Gcosθ=${fmt(weight * cosT, 1)}N`,
+        { size: 12, anchor: 'start', color: 'var(--bm-status-warning)' },
+      );
+      // 平行四边形的两条辅助线：G 的箭尖分别落到两个分量的箭尖上
+      if (aDecomp > 0.5) {
+        p.segment(at(0, -gLen), at(-u[0] * gsLen, -u[1] * gsLen), {
+          color: 'var(--bm-chart-gap)',
+          width: 1,
+          dash: '3 4',
+          opacity: 0.5,
+        });
+        p.segment(at(0, -gLen), at(-n[0] * gnLen, -n[1] * gnLen), {
+          color: 'var(--bm-chart-gap)',
+          width: 1,
+          dash: '3 4',
+          opacity: 0.5,
+        });
+      }
     }
 
-    // 沿斜面合力（蓝色虚线，只在滑动时出现）
-    if (a.sliding) {
-      const netLen = a.fNet * S;
-      p.arrow(at(0, 0), at(-u[0] * netLen, -u[1] * netLen), {
-        color: 'var(--bm-chart-line)',
-        width: 2.2,
-        dash: '3 4',
-        label: `合力=${fmt(a.fNet, 1)}N`,
+    // ── 支持力与摩擦（第三幕）──
+    if (aContact > 0.01) {
+      const nLen = weight * cosT * S;
+      p.arrow(at(0, 0), at(n[0] * nLen, n[1] * nLen), {
+        color: 'var(--bm-accent)',
+        width: 2.6,
+        opacity: aContact,
       });
+      p.textAt(
+        p.sx(co * n[0] + n[0] * nLen) + 10,
+        p.sy(co * n[1] + n[1] * nLen) - 4,
+        `N=${fmt(weight * cosT, 1)}N`,
+        { size: 12, anchor: 'start', color: 'var(--bm-accent)' },
+      );
+
+      const fLen = a.fs * S;
+      p.arrow(at(0, 0), at(u[0] * fLen, u[1] * fLen), {
+        color: 'var(--bm-chart-fill)',
+        width: 2.4,
+        opacity: aContact,
+      });
+      p.textAt(
+        p.sx(co * n[0] + u[0] * fLen) - 4,
+        p.sy(co * n[1] + u[1] * fLen) - 10,
+        `f=${fmt(a.fs, 1)}N`,
+        { size: 12, anchor: 'end', color: 'var(--bm-chart-fill)' },
+      );
+
+      // 恰好要滑起来时点明临界
+      if (a.sliding) {
+        const netLen = a.fNet * S;
+        p.arrow(at(0, 0), at(-u[0] * netLen, -u[1] * netLen), {
+          color: 'var(--bm-chart-line)',
+          width: 2.2,
+          dash: '3 4',
+          opacity: aContact,
+        });
+      }
     }
 
-    // 读数
-    outG?.set(`${fmt(mass * 9.8, 1)} N`);
-    outN?.set(`${fmt(mass * 9.8 * Math.cos(rad), 1)} N`);
+    // ── 右下角的判定 ──
+    if (aContact > 0.5) {
+      p.textAt(
+        20,
+        410,
+        a.sliding
+          ? `Gsinθ=${fmt(a.gs, 1)} > μN=${fmt(a.fr, 1)}：会滑动，a=${fmt(a.accel, 2)} m/s²`
+          : `Gsinθ=${fmt(a.gs, 1)} ≤ μN=${fmt(a.fr, 1)}：静摩擦顶得住，物块不动`,
+        {
+          anchor: 'start',
+          size: 13,
+          weight: 500,
+          color: a.sliding ? 'var(--bm-status-warning)' : 'var(--bm-fg-muted)',
+        },
+      );
+    }
+
+    outG?.set(`${fmt(weight, 1)} N`);
     outF?.set(`${fmt(a.fs, 1)} N`);
-    outNet?.set(`${fmt(a.fNet, 1)} N`);
     outAcc?.set(a.sliding ? `${fmt(a.accel, 2)} m/s²` : '0（静止）');
   };
 
   return lesson({
-    title: '一、把重力拆开看',
-    intro: '斜面上只有一个重力是「真力」，支持力和摩擦都要从运动状态反推。',
+    title: '一、斜面上的力：先找「真力」',
+    intro:
+      '物块放在斜面上。它受几个力？哪些是真的、哪些是斜面「抵」出来的？先把重力画出来，再一步步拆。',
+    seconds: [...TIMER.segments.map((seg) => seg.seconds)],
+    captions: [
+      '先只画重力：竖直向下，大小 mg。这是物块唯一「自带」的力。',
+      '把重力拆成两块：沿斜面向下的 Gsinθ 推它下滑，压向斜面的 Gcosθ 被斜面顶住。',
+      '斜面顶回来的就是 N=Gcosθ；摩擦最多 μN。Gsinθ 超过它，物块就滑起来。',
+    ],
+    pauseAtSegments: [0, 1],
     columns: 1,
     mountFigure(host) {
       plot = new Plot(host, {
@@ -145,19 +216,19 @@ export function createViz(): VizDefinition {
         yDomain: [-6, 7],
         equal: true,
       });
-      draw();
+      draw(0);
     },
     mountPanel(host) {
       slider(host, {
         label: '斜面角 θ',
-        min: 0,
+        min: 5,
         max: 60,
         step: 1,
         value: deg,
         format: (v) => `${fmt(v, 0)}°`,
         onInput: (value) => {
           deg = value;
-          draw();
+          draw(lastT);
         },
       });
       slider(host, {
@@ -168,7 +239,7 @@ export function createViz(): VizDefinition {
         value: mu,
         onInput: (value) => {
           mu = value;
-          draw();
+          draw(lastT);
         },
       });
       slider(host, {
@@ -180,29 +251,21 @@ export function createViz(): VizDefinition {
         format: (v) => `${fmt(v, 1)} kg`,
         onInput: (value) => {
           mass = value;
-          draw();
-        },
-      });
-      toggle(host, {
-        label: '显示重力分解',
-        value: showDecomp,
-        onChange: (value) => {
-          showDecomp = value;
-          draw();
+          draw(lastT);
         },
       });
       outG = readout(host, { label: '重力 G' });
-      outN = readout(host, { label: '支持力 N' });
       outF = readout(host, { label: '摩擦 f' });
-      outNet = readout(host, { label: '沿斜面合力' });
       outAcc = readout(host, { label: '加速度 a' });
-      hint(host, '拖斜面角 θ、摩擦系数 μ 与质量 m，看哪根箭头变长、物块是否滑动。');
-      card(host, { title: '牛顿第二定律', formula: 'F_{net}=ma \\qquad f=\\mu N' });
-      draw();
+      card(host, {
+        title: '牛顿第二定律',
+        body: '沿斜面方向：$ma = G\\sin\\theta - f$，其中 $f\\le \\mu N$。',
+        formula: 'f_{\\max}=\\mu N=\\mu mg\\cos\\theta',
+      });
+      hint(host, '把 θ 调大：Gsinθ 涨、μN 落，总会滑起来。');
     },
-    update() {
-      // 无时间轴：滑杆驱动
+    update(t) {
+      draw(t);
     },
-    captions: ['沿斜面看：重力分量减去摩擦就是合力，静止时两者恰好抵消。'],
   });
 }

@@ -695,7 +695,7 @@ export function createViz(): VizDefinition {
       seconds: [3.8, 5.4, 5.6],
       captions: [
         '区域 $D$ 上有 1-形式 $\\omega=P\\,dx+Q\\,dy$，边界 $\\partial D$ 按逆时针定向。',
-        '一条路沿边界 $\partial D$ 绕一圈，另一条在区域 $D$ 内积分 $d\omega$ —— 用「每格取中心密度」的笨办法，粗网格下两路差了近一半。',
+        '一条路沿边界 $\\partial D$ 绕一圈，另一条在区域 $D$ 内积分 $d\\omega$ —— 用「每格取中心密度」的笨办法，粗网格下两路差了近一半。',
         '换一种写法：每格拿左右两边 $Q$ 的差、上下两边 $P$ 的差 —— 内部边两两相消，剩下的正好是边界。哪怕只有一格，两路也分毫不差。',
       ],
       pauseAtSegments: [1],

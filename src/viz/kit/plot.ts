@@ -14,6 +14,19 @@ import { el } from '../svg';
 
 export type Point = readonly [number, number];
 
+/**
+ * 给文字上色要用**内联 style**，不能只写 `fill` 属性。
+ *
+ * 样式表里 `.kit-plot__text { fill: var(--bm-fg-default) }` 是 CSS 规则，
+ * 优先级高于 presentation attribute —— 页面传进来的 `color`
+ * （暖色警示、accent 强调）会被静默吃掉，全部变回默认灰。
+ */
+function paintText(node: SVGElement, color: string): SVGElement {
+  node.style.fill = color;
+  return node;
+}
+
+
 export interface PlotOptions {
   width?: number;
   height?: number;
@@ -485,6 +498,7 @@ export class Plot {
         fill: color,
       });
       label.textContent = options.label;
+      paintText(label, color);
       g.append(label);
     }
   }
@@ -526,6 +540,7 @@ export class Plot {
         class: 'kit-plot__label',
       });
       text.textContent = label;
+      paintText(text, 'var(--bm-fg-default)');
       g.append(text);
     }
   }
@@ -548,6 +563,7 @@ export class Plot {
     });
     if (italic) node.setAttribute('font-style', 'italic');
     node.textContent = content;
+    paintText(node, color);
     this.layer().append(node);
   }
 
@@ -569,6 +585,7 @@ export class Plot {
       fill: color,
     });
     node.textContent = content;
+    paintText(node, color);
     this.layer().append(node);
   }
 

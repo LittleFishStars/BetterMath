@@ -251,7 +251,7 @@ export function createViz() {
       mountPanel(host, ctx) {
         card(host, {
           title: '三弯矩方程',
-          body: "令 $M_i=S''(x_i)$，自然边界 $M_0=M_n=0$，解三对角方程 $h_{i-1}M_{i-1}+2(h_{i-1}+h_i)M_i+h_iM_{i+1}=6(\dots)$。",
+          body: "令 $M_i=S''(x_i)$，自然边界 $M_0=M_n=0$，解三对角方程 $h_{i-1}M_{i-1}+2(h_{i-1}+h_i)M_i+h_iM_{i+1}=6(\\dots)$。",
           formula: 'h_{i-1}M_{i-1}+2(h_{i-1}+h_i)M_i+h_iM_{i+1}=g_i',
         });
         slider(host, {

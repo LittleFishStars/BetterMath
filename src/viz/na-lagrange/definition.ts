@@ -180,9 +180,9 @@ export function createViz() {
       intro: '不求解系数，而是先造基函数 $L_i$：它在 $x_i$ 处为 $1$，在其余节点处为 $0$。',
       seconds: SECONDS_1,
       captions: [
-        '4 个节点取 $f(x)=\mathrm{e}^x$，问题是让多项式过这 4 个点。',
+        '4 个节点取 $f(x)=\\mathrm{e}^x$，问题是让多项式过这 4 个点。',
         '基函数 $L_i$ 逐个亮起：在 $x_i$ 处为 $1$，其余节点处为 $0$。',
-        '加权求和 $P(x)=\sum y_i L_i(x)$，自然穿过全部节点。',
+        '加权求和 $P(x)=\\sum y_i L_i(x)$，自然穿过全部节点。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -200,8 +200,8 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '基函数的定义',
-          body: '$L_i(x)=\prod_{j\\ne i}\\dfrac{x-x_j}{x_i-x_j}$。分子让它落到别处，分母让它落到自己。',
-          formula: 'P(x)=\sum_{i=0}^{n} y_i L_i(x)',
+          body: '$L_i(x)=\\prod_{j\\ne i}\\dfrac{x-x_j}{x_i-x_j}$。分子让它落到别处，分母让它落到自己。',
+          formula: 'P(x)=\\sum_{i=0}^{n} y_i L_i(x)',
         });
         readTerm = readout(host, { label: '已亮的基函数', value: '0' });
         readVal = readout(host, { label: 'P(1.5)', value: '—' });
@@ -235,8 +235,8 @@ export function createViz() {
       mountPanel(host, ctx) {
         card(host, {
           title: '插值余项',
-          body: '$f(x)-P(x)=\dfrac{f^{(n)}(\\xi)}{n!}\\prod_{i=0}^n (x-x_i)$，$\\xi$ 落在节点围成的区间内。',
-          formula: 'R(x)=\frac{f^{(n)}(\\xi)}{n!}\prod_{i=0}^{n}(x-x_i)',
+          body: '$f(x)-P(x)=\\dfrac{f^{(n)}(\\xi)}{n!}\\prod_{i=0}^n (x-x_i)$，$\\xi$ 落在节点围成的区间内。',
+          formula: 'R(x)=\\frac{f^{(n)}(\\xi)}{n!}\\prod_{i=0}^{n}(x-x_i)',
         });
         slider(host, {
           label: '考察点 x',

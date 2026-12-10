@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "check:viz": "node scripts/check-viz.mjs"
+    "check:viz": "node scripts/check-viz.mjs && node scripts/check-math.mjs"
   },
   "devDependencies": {
     "@types/katex": "^0.16.8",

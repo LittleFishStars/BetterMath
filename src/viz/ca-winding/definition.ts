@@ -124,7 +124,7 @@ export function createViz() {
     seconds: SECONDS,
     captions: [
       '动点沿圆走，射线从原点跟着转。',
-      '回到起点时，辐角累计变了整整 $2\pi$。',
+      '回到起点时，辐角累计变了整整 $2\\pi$。',
       '拖圆心 $a$：原点进圈卷数为 1，出圈为 0。',
     ],
     pauseAtSegments: [1],

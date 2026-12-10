@@ -172,9 +172,9 @@ export function createViz() {
       intro: '在一张高度场上放一个圆盘：中心值比邻域平均高还是低？',
       seconds: [3.4, 4.6, 3.4],
       captions: [
-        '凸函数 $f=x^2+y^2$：中心 $f(0)=0$ 明显低于圆盘均值 $\bar f_r$。',
-        '把圆盘缩小，差 $\bar f_r-f(0)$ 按 $r^2$ 衰减，比值稳在 $\Delta f$。',
-        '这个极限就是 $\Delta f=2(a+b)$：它度量函数局部的凹凸。',
+        '凸函数 $f=x^2+y^2$：中心 $f(0)=0$ 明显低于圆盘均值 $\\bar f_r$。',
+        '把圆盘缩小，差 $\\bar f_r-f(0)$ 按 $r^2$ 衰减，比值稳在 $\\Delta f$。',
+        '这个极限就是 $\\Delta f=2(a+b)$：它度量函数局部的凹凸。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -204,7 +204,7 @@ export function createViz() {
     },
     {
       title: '凹凸与 Δf 的符号',
-      intro: '拖动两个系数，看 $\Delta f = 2(a+b)$ 的符号如何对应曲面的凸、凹与鞍点。',
+      intro: '拖动两个系数，看 $\\Delta f = 2(a+b)$ 的符号如何对应曲面的凸、凹与鞍点。',
       captions: ['凸则正、凹则负、鞍点为零。'],
       columns: 1,
       mountFigure(host) {

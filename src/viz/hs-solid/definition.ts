@@ -238,7 +238,7 @@ export function createViz() {
       hint(host, '主视图看 $a$ 与 $h$，俯视图看 $a$ 与 $b$，侧视图看 $b$ 与 $h$。');
       card(host, {
         title: '体积 = 底面积 × 高',
-        body: '$V=S_{底}\cdot h$；长方体表面积 $S_{表}=2(ab+ah+bh)$。',
+        body: '$V=S_{底}\\cdot h$；长方体表面积 $S_{表}=2(ab+ah+bh)$。',
         formula: 'V=S h',
       });
     },

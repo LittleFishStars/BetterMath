@@ -140,7 +140,7 @@ export function createViz() {
       captions: [
         '切向量 $T$ 附着在椭圆上，随位置改变方向。',
         '把 $T$ 的端点搬到单位圆上：它沿椭圆走一圈，端点绕满一整圈。',
-        '端点绕一圈回到起点 —— 旋转指标就是 1，简单闭凸曲线恒为 $\pm 1$。',
+        '端点绕一圈回到起点 —— 旋转指标就是 1，简单闭凸曲线恒为 $\\pm 1$。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -173,7 +173,7 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '旋转指标',
-          body: '切向量端点在单位圆上转过的总角度除以 $2\pi$。',
+          body: '切向量端点在单位圆上转过的总角度除以 $2\\pi$。',
           formula: '\\mathrm{index}=\\frac{1}{2\\pi}\\oint \\mathrm{d}\\varphi',
         });
         readsA = {
@@ -192,8 +192,8 @@ export function createViz() {
       intro: '曲率沿曲线变化，它至少有几个极值点？',
       seconds: [2.6, 4.4, 2.8],
       captions: [
-        '画出曲率 $\kappa(\theta)$：它从 $\theta=0$ 起起伏伏。',
-        '依次标出极值：$\theta=0,\pi$ 是极大 $\kappa=2$，$\theta=\pi/2,3\pi/2$ 是极小 $\kappa=0.25$。',
+        '画出曲率 $\\kappa(\\theta)$：它从 $\\theta=0$ 起起伏伏。',
+        '依次标出极值：$\\theta=0,\\pi$ 是极大 $\\kappa=2$，$\\theta=\\pi/2,3\\pi/2$ 是极小 $\\kappa=0.25$。',
         '闭凸曲线至少有四个顶点 —— 这是四顶点定理。',
       ],
       pauseAtSegments: [1],

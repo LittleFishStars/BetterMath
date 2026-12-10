@@ -633,7 +633,7 @@ export function createDualSpaceViz() {
         });
         hint(
           right,
-          '右图是测度本身：$6t\,dt$ 有密度，$\delta_0+2\delta_1$ 全压在两点。'
+          '右图是测度本身：$6t\,dt$ 有密度，$\\delta_0+2\\delta_1$ 全压在两点。'
         );
         drawRiesz();
       },

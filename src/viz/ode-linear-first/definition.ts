@@ -244,7 +244,7 @@ export function createViz() {
         },
       });
 
-      hint(host, '拖初值点，看积分因子 $\mu$ 与常数 $C$ 怎样一起定下那条解。');
+      hint(host, '拖初值点，看积分因子 $\\mu$ 与常数 $C$ 怎样一起定下那条解。');
     },
     update(t) {
       lastT = t;

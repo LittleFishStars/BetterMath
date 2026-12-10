@@ -265,7 +265,7 @@ export function createViz() {
   return lesson(
     {
       title: '点积 = 投影',
-      intro: '$\\vec a\\cdot\\vec b=|\\vec a||\\vec b|\\cos\\theta$ —— 只关心「$\vec b$ 往 $\vec a$ 方向投了多少」。',
+      intro: '$\\vec a\\cdot\\vec b=|\\vec a||\\vec b|\\cos\\theta$ —— 只关心「$\\vec b$ 往 $\\vec a$ 方向投了多少」。',
       seconds: [3.4, 4.6, 4.2],
       captions: [
         '图中有 $\\vec a$、$\\vec b$ 和它们的夹角 $\\theta$。点积只看 $\\vec b$ 沿 $\\vec a$ 投了多少。',

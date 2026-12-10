@@ -35,8 +35,19 @@ export interface TimelineOptions {
   onProgress: (t: number) => void;
 }
 
-/** 倍速档位 */
-const SPEEDS = [0.5, 1, 1.5, 2] as const;
+/**
+ * 倍速档位。
+ *
+ * 默认**不是** 1×：页面里写的秒数是「按 1× 算的真实时长」，而实测（见
+ * docs/viz-audit-2026-12.md）单幕中位只有 3.5 秒，说明文字中位 32 字 ——
+ * 按中文 8–10 字/秒，眼睛在字和图之间切一次这一幕就过去了。
+ *
+ * 与其逐页改 300 多个 pages 的秒数，不如把默认播放速度压到 0.75×：
+ * 单幕实际停留从 3.5 秒变成约 4.7 秒，而用户想要快随时能点倍速。
+ */
+const SPEEDS = [0.5, 0.75, 1, 1.5, 2] as const;
+/** 默认档位：0.75×（见上） */
+const DEFAULT_SPEED_INDEX = 1;
 
 /** 段与段之间的间隙，与 CSS 的 gap 保持一致（用于圆点定位） */
 const SEGMENT_GAP = 7;
@@ -51,7 +62,7 @@ export class Timeline {
 
   private t = 0;
   private playing = false;
-  private speedIndex = 1;
+  private speedIndex = DEFAULT_SPEED_INDEX;
   private raf = 0;
   private lastFrame = 0;
 
@@ -111,7 +122,7 @@ export class Timeline {
             <line x1="19" y1="5" x2="19" y2="19" />
           </svg>
         </button>
-        <button class="viz__speed" type="button" aria-label="播放倍速">1×</button>
+        <button class="viz__speed" type="button" aria-label="播放倍速 ${SPEEDS[DEFAULT_SPEED_INDEX]}×">${SPEEDS[DEFAULT_SPEED_INDEX]}×</button>
       </div>
     `;
 

@@ -291,7 +291,7 @@ export function createViz() {
         card(host, {
           title: 'Vitali 集',
           body: '每个等价类（可数、稠密）里挑一个代表凑成 $V$；$V$ 的有理平移（模 1）互不相交并铺满整圆。',
-          formula: 'V\subset[0,1),\qquad [0,1)=\bigsqcup_{q\in\mathbb{Q}\ (\mathrm{mod}\,1)}(V+q)',
+          formula: 'V\\subset[0,1),\\qquad [0,1)=\\bigsqcup_{q\\in\\mathbb{Q}\ (\\mathrm{mod}\,1)}(V+q)',
         });
         hint(host, '看深色点：每行只有一个代表。');
       },

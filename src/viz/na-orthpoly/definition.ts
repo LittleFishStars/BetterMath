@@ -95,7 +95,7 @@ export function createViz() {
       p.curve(prod, { from: -1, to: 1, color: 'var(--bm-accent)', width: 2.6, opacity: prodIn });
       p.segment([-1, 0], [1, 0], { color: 'var(--bm-chart-axis)', width: 1.2, opacity: prodIn });
       // 标注「积分 = 0」
-      p.text(0, 1.05, '$\int_{-1}^{1}P_1P_2\\,dx=0$', {
+      p.text(0, 1.05, '$\\int_{-1}^{1}P_1P_2\\,dx=0$', {
         anchor: 'middle',
         size: 14,
         color: 'var(--bm-accent)',

@@ -35,7 +35,7 @@ const quadratic: SampleFunc = {
   name: '$f(x)=x^2-1$',
   formula: 'f(x)=x^2-1',
   naturalDomain: { lo: -6, hi: 6 },
-  rangeText: '$[-1,+\infty)$',
+  rangeText: '$[-1,+\\infty)$',
   at: (x) => x * x - 1,
 };
 
@@ -44,7 +44,7 @@ const sqrt: SampleFunc = {
   name: '$f(x)=\\sqrt{x}$',
   formula: 'f(x)=\\sqrt{x}',
   naturalDomain: { lo: 0, hi: 6 },
-  rangeText: '$[0,+\infty)$',
+  rangeText: '$[0,+\\infty)$',
   at: (x) => (x >= 0 ? Math.sqrt(x) : Number.NaN),
 };
 

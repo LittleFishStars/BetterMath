@@ -131,9 +131,9 @@ export function createViz() {
       intro: '环面外圈向外凸、内圈向内凹，曲率一正一负。',
       seconds: [3.0, 4.2, 3.0],
       captions: [
-        '外圈（蓝）$K>0$，总曲率 $+4\pi$。',
-        '内圈（深蓝）$K<0$，总曲率 $-4\pi$，正负恰好抵消。',
-        '$\iint_T K\,dA = 0 = 2\pi\cdot 0$：环面的欧拉数 $\chi=0$。',
+        '外圈（蓝）$K>0$，总曲率 $+4\\pi$。',
+        '内圈（深蓝）$K<0$，总曲率 $-4\\pi$，正负恰好抵消。',
+        '$\\iint_T K\,dA = 0 = 2\\pi\\cdot 0$：环面的欧拉数 $\\chi=0$。',
       ],
       pauseAtSegments: [1],
       columns: 1,
@@ -169,7 +169,7 @@ export function createViz() {
     {
       title: '拓扑决定总曲率',
       intro: '球面与环面形状不同，但总曲率被各自的欧拉数锁死。',
-      captions: ['球面 $\chi=2$ 总曲率 $4\pi$；环面 $\chi=0$ 总曲率 $0$。'],
+      captions: ['球面 $\\chi=2$ 总曲率 $4\\pi$；环面 $\\chi=0$ 总曲率 $0$。'],
       columns: 1,
       mountFigure(host) {
         const wrap = document.createElement('div');
@@ -210,7 +210,7 @@ export function createViz() {
       mountPanel(host) {
         card(host, {
           title: '同一个定理，两个曲面',
-          body: '总曲率 = $2\pi\chi$。',
+          body: '总曲率 = $2\\pi\\chi$。',
           formula: '\\chi(S^2)=2,\\quad \\chi(T^2)=0',
         });
         hint(host, '旋转球面与环面，看总曲率只由 χ 决定。');

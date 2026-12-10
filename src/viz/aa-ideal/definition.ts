@@ -262,7 +262,7 @@ export function createViz() {
         fieldRead = readout(host, { label: '商环' });
         domainRead = readout(host, { label: '零因子' });
         verdictRead = readout(host, { label: '理想类型' });
-        hint(host, '切到模 4，点 $2\times2$ 看乘积；切回模 5 对比。');
+        hint(host, '切到模 4，点 $2\\times2$ 看乘积；切回模 5 对比。');
         drawQuotient();
       },
     },

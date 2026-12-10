@@ -308,7 +308,7 @@ export function createViz() {
             drawB(1);
           },
         });
-        hint(host, '拖 $\mu$，看两条轨道怎样被夹到同一条闭轨上。');
+        hint(host, '拖 $\\mu$，看两条轨道怎样被夹到同一条闭轨上。');
         host.setAttribute('aria-live', 'polite');
       },
       update(t) {
