@@ -1,7 +1,7 @@
-/** 概率的公理与加法公式 */
+/** 概率的公理与加法公式：用面积看事件 */
 import { exploreLesson } from '../kit/explore';
-import { partA, partB } from './math';
+import { partDisjoint, partOverlap } from './math';
 
 export function createViz() {
-  return exploreLesson([partA, partB]);
+  return exploreLesson([partDisjoint, partOverlap]);
 }

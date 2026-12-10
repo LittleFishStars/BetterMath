@@ -262,10 +262,14 @@ function toPart(spec: ExplorePart): PartConfig {
   const autoU = (index: number, local: number): number => {
     if (spec.auto) return spec.auto(index, local) ?? spec.param.value;
     const { min, max, value } = spec.param;
-    // 初值离哪端近，就从哪端扫向另一端；两端都中则扫向大值
-    const lo = value <= (min + max) / 2 ? min : max;
-    const hi = lo === min ? max : min;
-    return smoothstep(0.08, 0.92, local) * (hi - lo) + lo;
+    // 从页面自己给的初值出发，扫向**更远的那一端**再回来。
+    // 早先写成「从 min 开始」，结果第一帧永远是 min ——
+    // 页面精心设的初值（比如重叠 0.12）根本没机会露出来。
+    const distLo = value - min;
+    const distHi = max - value;
+    const target = distLo <= distHi ? max : min;
+    const eased = smoothstep(0.06, 0.94, local);
+    return eased * (target - value) + value;
   };
 
   const currentU = (index: number, local: number): number => {
