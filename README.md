@@ -75,14 +75,6 @@ npm run dev                            # http://127.0.0.1:5178
 npm run build                          # tsc --noEmit && vite build
 ```
 
-## 部署
-
-```bash
-bash scripts/deploy.sh    # 构建 → 产物闸门 → rsync --delete → 源站健康检查
-```
-
-服务器侧布局与配置约定见 [deploy/41-math.caddy](deploy/41-math.caddy)。
-
 ## 访问统计
 
 统计跑在自己的 [GoatCounter](https://www.goatcounter.com/)（`statistics.ylxc.top`），
