@@ -14,6 +14,7 @@ import type { VizDefinition } from '../types';
 import { lesson, type PartConfig } from './lesson';
 import { Plot, type Point } from './plot';
 import { card, hint, legend, readout, slider, type ReadoutHandle, type SliderHandle } from './panel';
+import { smoothstep } from './anim';
 
 /** 一条曲线 */
 export interface ExploreCurve {
@@ -156,9 +157,30 @@ function toPart(spec: ExplorePart): PartConfig {
   const reads: Record<string, ReadoutHandle> = {};
   let sliderHandle: SliderHandle | null = null;
 
+  /**
+   * 播放时滑杆值从哪来。
+   *
+   * 三条规则，按优先级：
+ *   1. 用户拖过滑杆 → 完全听用户的，自动推进立刻让位（否则把手会被弹回去）；
+ *   2. 页自己写了 auto → 用它，每节各推各的；
+ *   3. 没写 auto → **工厂自动插值**：从 param.value 平滑扫到另一端再扫回来。
+ *
+ * 第 3 条是关键：早先没写 auto 的节直接返回固定初值，进度条一路走满、
+ * 画面却一动不动 —— 用户看到的就是「一段很长的静止画面」。现在只要
+ * 这一节有时间轴，参数就一定在变，不会再出现空转。
+ */
+  const autoU = (index: number, local: number): number => {
+    if (spec.auto) return spec.auto(index, local) ?? spec.param.value;
+    const { min, max, value } = spec.param;
+    // 初值离哪端近，就从哪端扫向另一端；两端都中则扫向大值
+    const lo = value <= (min + max) / 2 ? min : max;
+    const hi = lo === min ? max : min;
+    return smoothstep(0.08, 0.92, local) * (hi - lo) + lo;
+  };
+
   const currentU = (index: number, local: number): number => {
     if (uUser !== null) return uUser;
-    return spec.auto ? (spec.auto(index, local) ?? spec.param.value) : spec.param.value;
+    return autoU(index, local);
   };
 
   const render = (u: number): void => {
@@ -173,12 +195,23 @@ function toPart(spec: ExplorePart): PartConfig {
 
   const valueKeys = Object.keys(spec.frame(spec.param.value).values ?? {});
 
+  /**
+   * 这一节是「自动演示」还是「用户自己动手」？
+   *
+   * 判据只看一件事：参数会不会随时间变。页写了 auto、或工厂在自动插值，
+   * 就算自动演示；否则（无时间轴）就是纯交互页。
+   *
+   * 交互页的处理：**不建时间轴**，直接停在可操作态 —— 进度条空转
+   * 比没有进度条更糟，用户会以为动画卡住了。
+   */
+  const timed = (spec.seconds?.length ?? 0) > 0;
+
   return {
     ...(spec.title ? { title: spec.title } : {}),
     intro: spec.intro,
-    ...(spec.seconds?.length ? { seconds: spec.seconds } : {}),
-    ...(spec.captions?.length ? { captions: spec.captions } : {}),
-    ...(spec.pauseAtSegments?.length ? { pauseAtSegments: spec.pauseAtSegments } : {}),
+    ...(timed ? { seconds: spec.seconds } : {}),
+    ...(timed && spec.captions?.length ? { captions: spec.captions } : {}),
+    ...(timed && spec.pauseAtSegments?.length ? { pauseAtSegments: spec.pauseAtSegments } : {}),
     columns: 1,
     mountFigure(host) {
       plot = new Plot(host, {
@@ -214,8 +247,9 @@ function toPart(spec: ExplorePart): PartConfig {
       if (spec.legend?.length) legend(host, spec.legend);
     },
     update(t, phase) {
-      void t;
-      if (t <= 1e-9 && spec.auto) uUser = null;
+      // 回到起点 = 重新开始播放：把用户的滑杆接管交还给自动推进，
+      // 否则拖过一次之后，重播永远停在他上次拖到的位置。
+      if (t <= 1e-9) uUser = null;
       const u = currentU(phase.index, phase.local);
       render(u);
     },
