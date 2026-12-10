@@ -137,18 +137,3 @@ public/fonts/             Send Flowers 手写花体（自托管，latin 子集 3
 新增一个知识点页时：建 `src/viz/<slug>/`（三个文件），跑 `npm run check:viz`
 确认清单对得上，`npm run build` 通过即可 —— 注册与章节条目都由 `import.meta.glob`
 自动发现，不需要改 `registry.ts` 或 `data.ts`。
-
-
-```
-src/main.ts               入口：路由接线、视图切换
-src/chapters/             章节数据、渲染、路由、转场
-src/viz/                  可视化框架（外壳、进度条、SVG 工具、注册表）
-src/viz/riemann/          参考实现 A：定积分与黎曼和
-src/viz/integrability/    参考实现 B：可积判据（挂在 riemann 的第二部分）
-src/viz/conditional/      参考实现 C：条件分布（无时间轴的三栏对照）
-src/viz/marginal/         参考实现 D：边缘分布（有时间轴的三幕，Canvas 手写正交投影）
-src/viz/matrix-multiply/   参考实现 E：矩阵乘法（无时间轴的两栏，SVG 拖拽端点）
-src/field/                首页背景的符号场（Canvas）
-src/styles/               设计令牌、字体、页面样式
-public/fonts/             Send Flowers 手写花体（自托管，latin 子集 32KB）
-```

@@ -26,7 +26,6 @@ function paintText(node: SVGElement, color: string): SVGElement {
   return node;
 }
 
-
 export interface PlotOptions {
   width?: number;
   height?: number;

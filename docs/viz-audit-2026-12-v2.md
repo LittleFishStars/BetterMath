@@ -18,7 +18,7 @@
 
 1. **时间还是不够读**：单幕中位 **3.5 秒**，说明文字中位 **32 字**——但 0.75× 播放 + 幕内淡化让实际停留 ≈ 4.7 秒，只比读一句话略紧，不是 v1 说的"眼睛切换一次这一幕就过去了"。
 2. **一部分页的导入语是「知识点压缩」**：17 页导入语 >120 字（最长 290 字），把整个章节的结论塞进第一屏，外行第一句就被术语挡在门外。这是最该修的。
-3. **公式渲染零错误**：3803 条公式全部通过 KaTeX 真实渲染（v1 报的 21 处失败已被 `scripts/check-math.mjs` 修掉）。
+3. **公式渲染零错误**：3776 条公式全部通过 KaTeX 真实渲染（v1 报的 21 处失败已被 `scripts/check-math.mjs` 修掉）。
 
 ---
 
@@ -27,7 +27,7 @@
 | 项 | 做法 | 结果 |
 | --- | --- | --- |
 | 全量结构指标 | 重写 `docs/viz-audit/extract-v2.mjs`，TypeScript AST 抽全部 340 页的 intro/captions/幕数/秒数/checkpoints/公式，修正了 v1 漏抽的运行时拼接文本（conditional、matrix-multiply） | 覆盖 340/340 页 |
-| 公式可渲染性 | 重写 `docs/viz-audit/katex-check-v2.mjs`，KaTeX 0.19 真实渲染 **3803** 条公式（v1 只查了 3239 条静态路径；v2 补了模板字符串、`formula:` 属性、`renderMathBlock/Text` 间接调用的覆盖） | **0 处失败** |
+| 公式可渲染性 | 重写 `docs/viz-audit/katex-check-v2.mjs`，KaTeX 0.19 真实渲染 **3776** 条公式（v1 只查了 3239 条静态路径；v2 补了模板字符串、`formula:` 属性、`renderMathBlock/Text` 间接调用的覆盖） | **0 处失败** |
 | 定性抽样 | 逐页读完 **约 110 页**（19 章全覆盖，每章 3–8 页）的导入语与全部说明文字，含所有 checkpoint 提示 | 每页读全文 |
 | 实地验证 | 起 dev server（5178 端口），浏览器逐页截图 + 播放 + 答题：`riemann`、`conditional`、`marginal`、`aa-group-def`、`dg-geodesic`、`na-newton-raphson`、`dm-set`、`matrix-multiply`、`pr-clt` | 9 页 |
 | 检查点验证 | 在 `riemann`（lesson 工厂）和 `pr-clt`（explore 工厂）实测弹出、答题、解释 | 功能正常 |
@@ -45,7 +45,7 @@
 | 单幕时长 | 中位 **3.5 s**（P10=3.1，P90=4.3），最短 2.5 s |
 | 说明文字 | 中位 **32 字/幕**（P50=32，全站平均 34.5 字） |
 | 导入语 | 中位 **61 字**（P10=29，P90=100，最长 290） |
-| 公式渲染失败 | **0 / 3803** |
+| 公式渲染失败 | **0 / 3776** |
 | 无公式页 | 5 页（`dm-functions`、`ma-completeness`、`mv-change`、`mv-differential`、`mv-triple`——它们用 Unicode 上标如 `2h²`，属 AGENTS.md 10.8 允许的简单表达式） |
 | checkpoint 页 | **12 页 / 12 处**（上述 9 页 + 2026-12-11 补的 `na-newton-raphson`、`pr-lln`、`ma-taylor`） |
 
@@ -238,7 +238,7 @@
 
 | 项 | v1 报告 | v2 本报告 | 差异原因 |
 | --- | --- | --- | --- |
-| 公式渲染失败 | 21 处 / 6 文件 | **0 / 3803** | v1 之后 `scripts/check-math.mjs` 已修复；v2 覆盖更全（3803 vs 3239） |
+| 公式渲染失败 | 21 处 / 6 文件 | **0 / 3776** | v1 之后 `scripts/check-math.mjs` 已修复；v2 覆盖更全（3776 vs 3239） |
 | 无时间轴页 | 18 页 | **9 页** | v1 的 extract 脚本把「无 seconds 数组」误判为无时间轴；v2 修正了判定逻辑 |
 | 单幕时长 | 中位 3.5s（说"不够读"） | 中位 3.5s（说"略紧但可接受"） | v2 考虑了 0.75× 播放 + 幕内淡化的实际停留 |
 | A/B/C 比例 | 1/3 A、1/2 B、1/6 C | **1/2 A、1/3 B、1/8 C** | v2 抽样更深（110 页 vs 80 页），且 v1 把「需要动手玩」的交互页误判为 C |
@@ -253,7 +253,7 @@
 
 - `docs/viz-audit/pages-v2.json`：340 页全量抽取结果（intro/captions/幕数/秒数/checkpoints/公式/代码行数）
 - `docs/viz-audit/extract-v2.mjs`：抽取脚本（可重跑）
-- `docs/viz-audit/katex-check-v2.mjs`：公式检查脚本（可重跑）
+- 公式检查：`scripts/check-math.mjs`（唯一权威实现；`docs/viz-audit/katex-check-v2.mjs` 是薄壳）
 - 截图：`/tmp/riemann*.png`、`/tmp/conditional.png`、`/tmp/marginal.png`、`/tmp/aa-group.png`、`/tmp/dg-geodesic.png`、`/tmp/na-newton.png`、`/tmp/dm-set.png`、`/tmp/matrix-multiply.png`、`/tmp/pr-clt-cp.png`
 
 ---
@@ -318,7 +318,7 @@
 ### 11.6 验收
 
 - `npx tsc --noEmit`：0 错误
-- `npm run check:viz`：338 个知识点 0 问题；公式 3731 条 0 问题
+- `npm run check:viz`：338 个知识点 0 问题；公式 3776 条 0 问题
 - `npm run build`：通过；主包 205.42 kB / gzip 52.57 kB（未变）
 - 浏览器核对 `dl-kahler`：导入语一句读完，右栏 $g_{z\bar z}=\partial^2\varphi/\partial z\partial\bar z$ 正常排版（此前是 `▯arphi` 乱码）
 

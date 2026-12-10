@@ -1,13 +1,17 @@
 /**
- * 公式检查
+ * 公式检查（唯一权威实现）
  *
- * 两道关，都是踩过的坑：
+ * 三道关，都是踩过的坑：
  *   1. 字符串里的 `$...$` 必须真的能被 KaTeX 渲染（拼错、括号不配对、用了 KaTeX 不认的命令）
  *   2. `$...$` 里的反斜杠必须写两遍 —— `'$\varphi$'` 在 JS 里 `\v` 是转义字符，
- *      运行时变成垂直制表符，页面上就是 `▯arphi`。这类 bug 肉眼很难发现：
- *      有的命令（`\mathbb`）只会静默丢掉反斜杠，渲染成斜体字母。
+ *      运行时变成垂直制表符，页面上就是 `▯arphi`。有的命令（`\mathbb`）更阴：
+ *      只是静默丢掉反斜杠，渲染成斜体字母，肉眼几乎发现不了。
+ *   3. 公式不只写在静态字符串里 —— 模板字符串、常量中转、`formula:` 字段、
+ *      `renderMathBlock/Text` 的参数都要查到。
  *
  * 走 TypeScript AST 取字符串的**运行时值**，与浏览器里 math-text.ts 拿到的文本一致。
+ * `npm run check:viz` 调用本脚本；docs/viz-audit/katex-check*.mjs 是薄壳，
+ * 逻辑只此一份，避免两处实现漂移。
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,17 +30,26 @@ walk('src');
 
 /** JS 里会被解码成控制字符的转义字母 */
 const CONTROL = new Set(['b', 'f', 'n', 'r', 't', 'v', '0', 'x', 'u']);
+/** 行内公式： `${` 是模板插值，不是公式开头 */
+const INLINE = /\$(?!\{)([^$\n]{1,300}?)\$/g;
 
 const problems = [];
 let total = 0;
 
 const check = (file, tex, kind) => {
-  if (!tex.trim()) return;
+  if (!tex || !tex.trim()) return;
   total += 1;
   try {
     katex.renderToString(tex, { throwOnError: true, strict: false, displayMode: kind === 'block' });
   } catch (e) {
     problems.push(`${file}  [${kind}]  ${tex.slice(0, 70)}  → ${String(e.message).slice(0, 70)}`);
+  }
+};
+
+const checkInline = (file, text) => {
+  for (const m of text.matchAll(INLINE)) {
+    if (m[1].includes('${')) continue;
+    check(file, m[1], 'inline');
   }
 };
 
@@ -62,36 +75,67 @@ const checkEscapes = (file, node, sf) => {
   }
 };
 
+/** 模板字符串的运行时字面值：插值位置填一个合法数字，只查字面部分 */
+const templateValue = (node) =>
+  node.head.text +
+  node.templateSpans.map((span) => `1.5${span.literal.text}`).join('');
+
 for (const file of FILES) {
   const src = readFileSync(file, 'utf8');
   const sf = ts.createSourceFile(file, src, ts.ScriptTarget.Latest, true);
 
+  // 收集「被赋值的公式字符串」常量名，用于间接调用检查
+  const consts = new Map();
+  const collectConsts = (node) => {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) {
+      const init = node.initializer;
+      if (init && (ts.isStringLiteral(init) || ts.isNoSubstitutionTemplateLiteral(init))) {
+        if (/\$|\\/.test(init.text)) consts.set(node.name.text, init.text);
+      } else if (init && ts.isTemplateExpression(init)) {
+        const v = templateValue(init);
+        if (/\$|\\/.test(v)) consts.set(node.name.text, v);
+      }
+    }
+    ts.forEachChild(node, collectConsts);
+  };
+  collectConsts(sf);
+
+  const checkArg = (arg, kind) => {
+    if (!arg) return;
+    if (ts.isStringLiteral(arg) || ts.isNoSubstitutionTemplateLiteral(arg)) {
+      if (kind === 'block') check(file, arg.text, 'block');
+      else checkInline(file, arg.text);
+    } else if (ts.isTemplateExpression(arg)) {
+      const v = templateValue(arg);
+      if (kind === 'block') check(file, v, 'block');
+      else checkInline(file, v);
+    } else if (ts.isIdentifier(arg)) {
+      const v = consts.get(arg.text);
+      if (v) {
+        if (kind === 'block') check(file, v, 'block');
+        else checkInline(file, v);
+      }
+    }
+  };
+
   const visit = (node) => {
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       checkEscapes(file, node, sf);
-      for (const m of node.text.matchAll(/\$(?!\{)([^$\n]{1,300}?)\$/g)) {
-        if (m[1].includes('${')) continue;
-        check(file, m[1], 'inline');
-      }
+      checkInline(file, node.text);
     }
+
+    // 模板字符串里的 $...$（插值已由 templateValue 填成 1.5）
+    if (ts.isTemplateExpression(node)) checkInline(file, templateValue(node));
 
     // `formula:` 是裸 TeX（renderMathBlock 直接吃），整串都要能渲染
     if (ts.isPropertyAssignment(node) && node.name.getText(sf) === 'formula') {
-      const init = node.initializer;
-      if (ts.isStringLiteral(init) || ts.isNoSubstitutionTemplateLiteral(init)) {
-        check(file, init.text, 'block');
-      }
+      checkArg(node.initializer, 'block');
     }
 
     if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
       const fn = node.expression.text;
-      if (fn === 'renderMathBlock' || fn === 'renderMathText') {
-        const arg = node.arguments[0];
-        if (arg && (ts.isStringLiteral(arg) || ts.isNoSubstitutionTemplateLiteral(arg))) {
-          if (fn === 'renderMathBlock') check(file, arg.text, 'block');
-          else for (const m of arg.text.matchAll(/\$(?!\{)([^$\n]{1,300}?)\$/g)) check(file, m[1], 'inline');
-        }
-      }
+      if (fn === 'renderMathBlock') checkArg(node.arguments[0], 'block');
+      else if (fn === 'renderMathText') checkArg(node.arguments[0], 'inline');
     }
 
     ts.forEachChild(node, visit);

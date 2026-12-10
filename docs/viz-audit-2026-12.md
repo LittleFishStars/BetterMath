@@ -26,7 +26,7 @@
 
 | 项 | 做法 |
 | --- | --- |
-| 全量结构指标 | 用 TypeScript AST 抽取全部 340 页的 `intro`、`captions`、幕数、秒数、公式，见 `.tmp/viz-audit/extract.mjs` |
+| 全量结构指标 | 用 TypeScript AST 抽取全部 340 页的 `intro`、`captions`、幕数、秒数、公式，见 `docs/viz-audit/extract.mjs` |
 | 公式可渲染性 | 用项目自带的 KaTeX 0.19 **真实渲染**全部 3239 个 `$...$` 公式，捕获解析错误 |
 | 定性抽样 | 逐页读完 **约 80 页**（19 章全覆盖，每章 2–9 页）的导入语与全部说明文字 |
 | 实地验证 | 起 dev server，用浏览器逐页截图：`riemann`、`la-eigen`、`dm-graph`、`ag-quadric`、`dl-kahler`、`conditional`、`mv-double` |
@@ -158,7 +158,7 @@
 
 **后果**：`dl-kahler` 的导入语第一句就是"局部存在实函数 ▯arphi（Kähler 势）"，外行第一眼看到的是方块字。这是全站最该先修的硬伤。
 
-**修法**：统一写成 `'$\\varphi$'`；可在 CI 加一条检查——用 KaTeX 渲染所有字符串里的 `$...$`，失败即报错（脚本见 `.tmp/viz-audit/katex-check.mjs`）。
+**修法**：统一写成 `'$\\varphi$'`；可在 CI 加一条检查——用 KaTeX 渲染所有字符串里的 `$...$`，失败即报错（脚本见 `scripts/check-math.mjs`）。
 
 ### 2. 说明文字在图还在变的时候就读完了
 
@@ -226,7 +226,7 @@
 ### P0：正确性（半天内可完成）
 
 1. **修 21 处公式转义**（第六节第 1 条）。优先 `dl-kahler`（12 处，开场即坏）。
-2. **加公式 CI 检查**：把 `katex-check.mjs` 接进 `npm run check:viz`，任何 `$...$` 渲染失败即失败。
+2. **加公式 CI 检查**：把 `scripts/check-math.mjs` 接进 `npm run check:viz`，任何 `$...$` 渲染失败即失败。
 3. **抽查 `up-*` 与 `dl-*` 的幕数/秒数是否一一对应**：本次抽取发现多页 `captions` 条数比 `seconds` 多 1，需人工确认是"面板卡片文案"还是"漏了一幕的时长"。
 
 ### P1：叙事统一（每页 10–20 分钟）
@@ -251,10 +251,9 @@
 本次评估的逐页数据（含每页的 slug、章节、幕数、总时长、导入语字数、说明字数、具体指认率、术语开场标记、全部说明文字）：
 
 ```bash
-cd docs/viz-audit
-node extract.mjs          # 生成 pages.json（需在仓库根目录运行）
-python3 analyze.py        # 生成 pages.csv 与统计
-node katex-check.mjs      # 公式渲染检查
+node docs/viz-audit/extract.mjs     # 生成 pages.json（需在仓库根目录运行）
+python3 docs/viz-audit/analyze.py   # 生成 pages.csv 与统计
+npm run check:viz                   # 覆盖清单 + 公式检查
 ```
 
 `pages.csv` 可直接用表格软件打开，按"总时长""说明字数""具体指认率"排序，就能定位到最需要改的页。
