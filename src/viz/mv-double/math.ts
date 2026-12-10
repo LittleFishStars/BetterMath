@@ -50,8 +50,9 @@ export const partA: ExplorePart = {
     '所以 ∬ = 先对 y 积、再对 x 积：竖条面积加起来，就是曲顶柱体的体积。',
   ],
   pauseAtSegments: [0, 1],
-  xDomain: [0, 3.2],
-  yDomain: [0, 4.6],
+  xDomain: [0, 3.3],
+  // g(3)=9.5：视野必须盖住曲线最高点，否则柱子顶端被裁掉
+  yDomain: [0, 10.4],
   xLabel: 'x',
   yLabel: '竖条高度 g(x)',
   param: {
@@ -89,8 +90,8 @@ export const partA: ExplorePart = {
       bars,
       segments: [{ a: [0, 0], b: [width, 0], color: O, width: 1.4, opacity: 0.8 }],
       notes: [
-        { x: 0.12, y: 4.3, text: `n = ${n} 条竖条`, color: M, anchor: 'start' },
-        { x: 0.12, y: 3.9, text: '柱高 = 这一条上 ∫f dy', color: M, anchor: 'start' },
+        { x: 0.12, y: 9.9, text: `n = ${n} 条竖条`, color: M, anchor: 'start' },
+        { x: 0.12, y: 9.2, text: '柱高 = 这一条上 ∫f dy', color: M, anchor: 'start' },
       ],
       values: {
         '竖条条数 n': String(n),
@@ -108,7 +109,7 @@ export const partA: ExplorePart = {
   hint: '把竖条调到最细，看「差」掉到多少 —— 这就是积分在做的极限。',
   legend: [
     { color: L, label: '竖条与 g(x)' },
-    { color: O, label: '底域 [0,a]' },
+    { color: O, label: '底域边界' },
   ],
 };
 
