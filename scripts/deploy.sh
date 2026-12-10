@@ -61,7 +61,8 @@ for route in /chapters /chapters/mathematical-analysis /chapters/mathematical-an
   /chapters/differential-geometry /chapters/differential-geometry/surface \
   /chapters/differential-geometry/dl-manifold \
   /chapters/abstract-algebra /chapters/complex-analysis /chapters/ode \
-  /chapters/pde /chapters/statistics /chapters/analytic-geometry \
+  /chapters/pde /chapters/multivariable-calculus /chapters/multivariable-calculus/mv-green \
+  /chapters/statistics /chapters/probability/pr-binomial /chapters/analytic-geometry \
   /chapters/projective-geometry /chapters/numerical-analysis \
   /chapters/discrete-math /chapters/highschool-math /chapters/university-physics; do
   code=$(curl -sS --max-time 15 --resolve "$DOMAIN:443:$ORIGIN" -o /dev/null -w '%{http_code}' "https://$DOMAIN$route" || true)

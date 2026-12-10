@@ -22,6 +22,8 @@ const chapters = new Set([
   'complex-analysis',
   'ode',
   'pde',
+  'probability',
+  'multivariable-calculus',
   'statistics',
   'analytic-geometry',
   'projective-geometry',

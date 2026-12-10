@@ -125,6 +125,13 @@ export const CATEGORIES: readonly Category[] = [
         ready: true,
       },
       {
+        id: 'multivariable-calculus',
+        title: '多元函数微积分',
+        description: '偏导、重积分与场论三公式',
+        figure: 'surface3d',
+        ready: true,
+      },
+      {
         id: 'statistics',
         title: '数理统计',
         description: '从样本推断总体',

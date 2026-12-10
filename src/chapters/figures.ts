@@ -255,6 +255,20 @@ export const FIGURES: Record<string, Figure> = {
 
 
   // 流形上的微积分：环面与两张重叠的坐标卡
+  // 多元函数微积分：曲面 z=f(x,y) 的网格与一条切平面
+  surface3d: {
+    label: '曲面 z=f(x,y) 与切平面',
+    body: `
+      <path d="M24 78 C40 58 54 52 60 40 C66 52 80 58 96 78" ${S} opacity="0.7" />
+      <path d="M24 86 C40 70 54 64 60 52 C66 64 80 70 96 86" ${S_THIN} opacity="0.6" />
+      <path d="M24 94 C40 82 54 76 60 64 C66 76 80 82 96 94" ${S_THIN} opacity="0.5" />
+      <line x1="18" y1="100" x2="102" y2="100" ${S_THIN} opacity="0.5" />
+      <line x1="60" y1="100" x2="60" y2="18" ${S_THIN} opacity="0.5" />
+      <path d="M40 72 L80 56 L88 74 L48 90 Z" fill="url(#bm-fig-soft)" stroke="#2a4ca0" stroke-width="1" opacity="0.75" />
+      <circle cx="60" cy="70" r="2.6" fill="#12386e" />
+    `,
+  },
+
   manifold: {
     label: '环面上的局部坐标网格与重叠的坐标卡',
     body: `
